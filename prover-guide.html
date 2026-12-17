@@ -124,30 +124,25 @@ footer { color: var(--text-muted); font-size: 12px; text-align: center; margin-t
 <section class="card" id="risks">
   <h2>⚠ Risks &amp; Disclaimer (Must Read Before Starting)</h2>
   <div class="banner banner-danger">
-    <strong>1. Full subtree exposure — not just the leaked addresses.</strong><br>
-    <code>reveal.enc</code> contains the plaintext <code>coin_xprv</code> (Kaspa <code>m/44'/111111'</code> / BTC <code>m/86'/0'</code>). Once decrypted, the Verifier can derive private keys for <strong>every account and receive/change address</strong> (past, present, and future) under that path.
+    <strong>1. Empty ALL coins under the same mnemonic first.</strong><br>
+    Before using this tool, empty <strong>every asset across every coin/chain, account, and passphrase</strong> derived from the old mnemonic, and permanently retire the old wallet.
   </div>
   <div class="banner banner-danger">
-    <strong>2. <code>coin_xprv</code> — and every private key on this chain path — may become public later.</strong><br>
-    Any <code>audit-bundle.json</code> built for external audit, arbitration, or public proof (by you or the Verifier) contains plaintext <code>coin_xprv</code> and may be published. Once public, <strong>anyone</strong> can derive <strong>every private key under this chain path of your mnemonic</strong> (all Kaspa <code>m/44'/111111'</code> or BTC Taproot <code>m/86'/0'</code> accounts and addresses — past, present, and future).
+    <strong>2. All private keys on the claimed chain path will become public.</strong><br>
+    <code>reveal.enc</code> encrypts plaintext <code>coin_xprv</code> (depth-2: Kaspa <code>m/44'/111111'</code> or BTC Taproot <code>m/86'/0'</code>). After verification and public audit (<code>audit-bundle.json</code>), <strong>every address (past, present, and future) on the claimed chain path under the same mnemonic will have its private key exposed publicly</strong>, and its full address history can be linked. Never send funds to any address on that path again. <strong>If you have any concerns, do NOT use this tool.</strong>
   </div>
   <div class="banner banner-danger">
-    <strong>3. Permanently retire the old wallet first.</strong><br>
-    Hardware wallets cannot export <code>coin_xprv</code>, so deriving it offline ends chip-level isolation. <strong>Empty every asset on every chain, account, and passphrase under the old mnemonic first</strong> (including DeFi, staking, approvals, and NFTs), and never send funds to it again — remaining or future deposits can be swept immediately and cannot be recovered.
+    <strong>3. Air-gapped use only; keep secrets private &amp; anchor once.</strong><br>
+    Run only on a physically air-gapped, diskless machine and power off immediately afterwards (JS cannot guarantee complete RAM wiping). Keep the mnemonic and <code>coin_xprv</code> strictly private until paid, and <strong>never submit a second different anchor</strong> for the same <code>coin_xprv</code> (triggers <code>manual_review</code>).
   </div>
-  <div class="banner banner-danger">
-    <strong>4. Keep your mnemonic and <code>coin_xprv</code> strictly private until you are paid.</strong><br>
-    The old wallet is retired, but <strong>do not discard or share</strong> the mnemonic, passphrase, or <code>coin_xprv</code> — they are what prove you are the owner. If anyone else obtains them <strong>before your funds are returned</strong>, they can submit a competing claim for the same <code>coin_xprv</code>, which may delay or block your recovery (all targets move to manual review). Never enter them on an online device or send them to anyone; the Verifier only ever receives the encrypted <code>reveal.enc</code> on-chain.
+  <div class="banner banner-warn">
+    <strong>4. Permanent on-chain record.</strong><br>
+    <code>PAYOUT_ADDR</code> (must come from an independent new wallet), <code>affected_addrs</code>, <code>tip_pct</code>, <code>waiver</code>, and ciphertexts (<code>reveal.enc</code> and optional <code>privacy_b64</code>) are written permanently to Ethereum and cannot be changed or deleted.
   </div>
-  <ul>
-    <li><strong>Anchor once, reveal once:</strong> Do not submit a second anchor with different contents or from a different sender for the same <code>coin_xprv</code> yourself — it is treated the same as a competing claim and freezes all targets into <code>manual_review</code>. Replaying the exact same <code>eth-tx.json</code> or <code>eth-reveal-tx.json</code> is idempotent; however, once Step 3 is on-chain, broadcasting a second reveal generated in a new offline session triggers <code>reveal_conflict</code> → <code>manual_review</code>.</li>
-    <li><strong>Permanent on-chain storage:</strong> <code>PAYOUT_ADDR</code>, <code>affected_addrs</code>, <code>tip_pct</code>, and <code>waiver</code> are anchored on-chain in plaintext and locked permanently (no post-anchor edits). Encrypted ciphertexts (<code>reveal.enc</code> and optional <code>privacy_b64</code>) also live permanently on Ethereum and cannot be deleted.</li>
-    <li><strong>Dual-key separation:</strong> The public <code>VERIFIER_PUBKEY</code> encrypts <code>reveal.enc</code> (<code>coin_xprv</code>) for claim verification; its corresponding private key (<code>VERIFIER_PRIVKEY</code>) is kept secret while claims are active and may only be published after full retirement and settlement of all claims. Separately, the public <code>PRIVACY_PUBKEY</code> encrypts optional privacy messages; its corresponding private key (<code>PRIVACY_PRIVKEY</code>) and decrypted privacy messages are <strong>never</strong> published or included in <code>audit-bundle.json</code>.</li>
-    <li><strong>Custodian trust &amp; independent proof:</strong> Once the Verifier decrypts <code>coin_xprv</code>, the protocol cannot force payout; however, you can independently construct a verifiable <code>audit-bundle.json</code> anytime from public on-chain anchor data plus <code>coin_xprv</code> (for any target outside the default <code>acct 0..9 / chg 0..1 / idx 0..49</code> scan window, also retain its <code>rel_path</code> offline for <code>--target ADDR:REL_PATH</code>). Only deal with a Verifier you trust.</li>
-    <li><strong>No exclusivity across verifiers:</strong> Anyone holding <code>coin_xprv</code> (for example, after it is revealed or published) can submit conflicting anchors to other <code>SocCoinInbox</code> contracts. If several custodians hold your funds, anchor with each of them before revealing to any of them.</li>
-    <li><strong>Exposure boundary &amp; software limits:</strong> <code>coin_xprv</code> alone does not expose the mnemonic, passphrase, other chains, or other BTC branches (<code>m/84'/0'</code>, <code>m/49'/0'</code>, <code>m/44'/0'</code>), though entering the old mnemonic offline still requires retiring it completely. Browser JavaScript cannot guarantee complete RAM wiping — always use a diskless air-gapped machine and power off immediately afterwards.</li>
-  </ul>
-  <div class="banner banner-warn"><strong>Disclaimer:</strong> This guide and the associated web tools are provided <strong>AS IS</strong>, without warranty of any kind, express or implied (including merchantability, fitness for a particular purpose, or non-infringement). Submitting a claim does not guarantee eligibility, approval, or payout, and nothing here is legal, financial, or security advice. You assume all operational, cryptographic, gas, and financial risk, and the authors and operators disclaim all liability to the fullest extent permitted by law.</div>
+  <div class="banner banner-warn">
+    <strong>5. Disclaimer (AS IS).</strong><br>
+    Provided <strong>AS IS</strong> without warranty of any kind. Generating or submitting claim materials does not guarantee eligibility, approval, or payout, and is not legal, financial, or security advice; you assume all operational, cryptographic, and financial risk.
+  </div>
 </section>
 
 <!-- PREPARE -->
@@ -156,7 +151,7 @@ footer { color: var(--text-muted); font-size: 12px; text-align: center; margin-t
   <p class="progress">Local self-check only — nothing is saved or transmitted.</p>
   <ul class="check" id="prepChecklist">
     <li><input type="checkbox" id="c1"><label for="c1">
-      <strong>Locate your original mnemonic (and any BIP-39 passphrase) &amp; keep it strictly private:</strong> Retrieve the physical backup needed to derive <code>coin_xprv</code> offline in Step 1. <strong>Safeguard it carefully and never let it leak</strong> — do not photograph it, enter it on any online device, or share it with anyone, and keep it private until your funds are returned (see <a href="#risks">Risk 4</a>).
+      <strong>Locate your original mnemonic (and any BIP-39 passphrase) &amp; keep it strictly private:</strong> Retrieve the physical backup needed to derive <code>coin_xprv</code> offline in Step 1. <strong>Safeguard it carefully and never let it leak</strong> — do not photograph it, enter it on any online device, or share it with anyone, and keep it private until your funds are returned (see <a href="#risks">Risk 3</a>).
     </label></li>
     <li><input type="checkbox" id="c2"><label for="c2">
       <strong>Verify official HTML tools &amp; SHA-256 checksums:</strong> Download <code>offline-claim.html</code> and <code>online-anchor.html</code>, and verify their SHA-256 hashes (plus the Verifier's published parameters if not yet hardcoded) across two independent official channels.
@@ -185,11 +180,11 @@ footer { color: var(--text-muted); font-size: 12px; text-align: center; margin-t
   <h2><span class="step-no">1</span>Generate Claim Files Offline<span class="where off">Air-gapped PC</span></h2>
   <ol>
     <li>On the air-gapped PC, open <a href="offline-claim.html">offline-claim.html</a> (confirm network is physically disconnected).</li>
-    <li>Derive this chain's depth-2 <code>coin_xprv</code> (111-char Base58Check: Kaspa <code>m/44'/111111'</code> or BTC <code>m/86'/0'</code>) offline using a trusted open-source BIP-32 tool. <strong><code>offline-claim.html</code> accepts ONLY <code>coin_xprv</code> — never a mnemonic or passphrase.</strong></li>
-    <li>Fill in the form from top to bottom: chain, <code>PROVER_ETH_ADDR</code>, <code>coin_xprv</code>, fresh <code>PAYOUT_ADDR</code>, compromised target address(es) (<code>address</code> or <code>address:rel_path</code>), voluntary tips (0–20%), and optional encrypted privacy message. (During pre-release testing, fill the Verifier parameters in the Debug section at the bottom; in the final release they are hardcoded.)</li>
+    <li>By default, derive this chain's depth-2 <code>coin_xprv</code> (111-char Base58Check: Kaspa <code>m/44'/111111'</code> or BTC <code>m/86'/0'</code>) offline using a trusted open-source BIP-32 tool (recommended), or optionally switch to the <strong>BIP-39 Mnemonic (Optional)</strong> tab in <code>offline-claim.html</code> to derive that single-chain <code>coin_xprv</code> locally in memory. In both modes, <strong>only <code>coin_xprv</code> is encrypted into <code>reveal.enc</code></strong> — never your mnemonic or passphrase.</li>
+    <li>Fill in the form from top to bottom: chain, <code>PROVER_ETH_ADDR</code>, fresh <code>PAYOUT_ADDR</code>, key input (default <code>coin_xprv</code> or optional BIP-39 mnemonic + passphrase), compromised target address(es) (<code>address</code> or <code>address:rel_path</code>), voluntary tips (0–20%), and optional encrypted privacy message. (During pre-release testing, fill the Verifier parameters in the Debug section at the bottom; in the final release they are hardcoded.)</li>
     <li>Heed any payout-isolation warning and verify the highlighted first/last 8 characters of <code>PAYOUT_ADDR</code>.</li>
     <li>Read and accept the Legal Waiver and mandatory safety confirmation.</li>
-    <li>Export <code>eth-tx.json</code> and <code>eth-reveal-tx.json</code> to USB, then <strong>close the page and power off immediately</strong> to wipe RAM.</li>
+    <li>Export <code>1-anchor-&lt;chain&gt;-&lt;commit8&gt;.json</code> and <code>2-reveal-&lt;chain&gt;-&lt;commit8&gt;.json</code> to USB <strong>without renaming them</strong> (<code>online-anchor.html</code> strictly checks exact filenames), then <strong>close the page and power off immediately</strong> to wipe RAM.</li>
   </ol>
   <h3>Exported Files</h3>
   <div class="table-wrap">
@@ -200,18 +195,19 @@ footer { color: var(--text-muted); font-size: 12px; text-align: center; margin-t
         <th>Where to Use</th>
       </tr></thead>
       <tbody>
-        <tr><td><code>eth-tx.json</code></td>
-          <td>Public anchor tx (<code>affected_addrs</code>, <code>payout_addr</code>, <code>tip_pct</code>, <code>waiver</code>, <code>commit</code>). Zero secrets.</td>
+        <tr><td><code>1-anchor-&lt;chain&gt;-&lt;commit8&gt;.json</code></td>
+          <td>Public anchor tx (<code>affected_addrs</code>, <code>payout_addr</code>, <code>tip_pct</code>, <code>waiver</code>, <code>commit</code>). Zero secrets. Do NOT rename.</td>
           <td><span class="tag pub">online-anchor.html · Card 1</span></td></tr>
-        <tr><td><code>eth-reveal-tx.json</code></td>
-          <td>Encrypted <code>submitMessage</code> tx carrying <code>reveal.enc</code> (and optional <code>privacy_b64</code>). Zero plaintext secrets.</td>
+        <tr><td><code>2-reveal-&lt;chain&gt;-&lt;commit8&gt;.json</code></td>
+          <td>Encrypted <code>submitMessage</code> tx carrying <code>reveal.enc</code> (and optional <code>privacy_b64</code>). Zero plaintext secrets. Do NOT rename.</td>
           <td><span class="tag send">online-anchor.html · Card 5</span> After Finalized &amp; ≥64 blocks since inclusion</td></tr>
-        <tr><td><code>eth-privacy-tx.json</code> (optional)</td>
-          <td>Standalone encrypted private message. Contains no <code>coin_xprv</code> and does not replace <code>eth-reveal-tx.json</code>.</td>
+        <tr><td><code>3-private-msg-&lt;chain&gt;-&lt;commit8&gt;.json</code> (optional)</td>
+          <td>Standalone encrypted private message. Contains no <code>coin_xprv</code> and does not replace <code>2-reveal-&lt;chain&gt;-&lt;commit8&gt;.json</code>. Do NOT rename.</td>
           <td><span class="tag send">online-anchor.html · Card 5</span> After Finalized &amp; ≥64 blocks since inclusion</td></tr>
       </tbody>
     </table>
   </div>
+  <p class="progress">Archival raw ciphertext backups (<code>backup-reveal-ciphertext-*</code>, <code>backup-private-msg-ciphertext-*</code>, <code>backup-followup-private-msg-*</code>) are for offline records only — never upload them to <code>online-anchor.html</code>.</p>
 </section>
 
 <!-- STEP 2 -->
@@ -219,12 +215,12 @@ footer { color: var(--text-muted); font-size: 12px; text-align: center; margin-t
   <h2><span class="step-no">2</span>Anchor On-Chain &amp; Wait for Finality<span class="where on">Online PC</span></h2>
   <ol>
     <li>Open <a href="online-anchor.html">online-anchor.html</a> online. If your wallet does not inject on <code>file://</code>, run <code>python3 -m http.server 8765 --bind 127.0.0.1</code> and open <code>127.0.0.1:8765/online-anchor.html</code>.</li>
-    <li>Import <strong><code>eth-tx.json</code></strong> into Card 1 and verify the read-only summary (this page never touches mnemonics or plaintext <code>coin_xprv</code>).</li>
+    <li>Import <strong><code>1-anchor-&lt;chain&gt;-&lt;commit8&gt;.json</code></strong> (exact unmodified filename) into Card 1 and verify the read-only summary (this page never touches mnemonics or plaintext <code>coin_xprv</code>).</li>
     <li>Connect <code>PROVER_ETH_ADDR</code> and confirm all pre-flight checks pass (network, sender address, Direct EOA via <code>eth_getCode</code> with no EIP-7702 delegation, and on-chain <code>verifierPubkey()</code> plus optional <code>privacyPubkey()</code>).</li>
     <li>Broadcast the <code>0 ETH</code> anchor transaction (gas only).</li>
     <li>Wait until the anchor reaches Ethereum <strong>Finalized</strong> (~13 min) and at least <strong>64 blocks</strong> have elapsed since its inclusion, then save <code>eth_txid</code> / <code>eth_block_hash</code> for your records.</li>
   </ol>
-  <div class="banner banner-warn"><strong>Tx stuck or failed?</strong> Re-send the <strong>exact same</strong> <code>eth-tx.json</code> (identical replay is safe). <strong>Never</strong> change any parameter and send a second anchor — distinct commits or senders for the same <code>coin_xprv</code> freeze all targets into <code>manual_review</code>.</div>
+  <div class="banner banner-warn"><strong>Tx stuck or failed?</strong> Re-send the <strong>exact same</strong> <code>1-anchor-&lt;chain&gt;-&lt;commit8&gt;.json</code> (identical replay is safe). <strong>Never</strong> change any parameter and send a second anchor — distinct commits or senders for the same <code>coin_xprv</code> freeze all targets into <code>manual_review</code>.</div>
 </section>
 
 <!-- STEP 3 -->
@@ -233,11 +229,11 @@ footer { color: var(--text-muted); font-size: 12px; text-align: center; margin-t
   <ol>
     <li>Confirm the anchor is <strong>Finalized</strong> AND past the <strong>64-block delay</strong> (the page enforces both Ethereum Finalized and the 64-block delay, while the contract enforces the 64-block on-chain floor rather than PoS finality).</li>
     <li>Re-confirm <a href="#risks">Risks 1–3</a>: broadcasting permanently records <code>reveal.enc</code> on Ethereum, handing over this chain's subtree keys to the Verifier.</li>
-    <li>Load <strong><code>eth-reveal-tx.json</code></strong> (or a follow-up <code>eth-privacy-tx.json</code>) into <strong>Card 5</strong> of <a href="online-anchor.html">online-anchor.html</a>. If you reopened the tab, click <em>Verify Finalized Anchor On-Chain</em> first.</li>
+    <li>Load the matching <strong><code>2-reveal-&lt;chain&gt;-&lt;commit8&gt;.json</code></strong> (or an optional follow-up <code>3-private-msg-&lt;chain&gt;-&lt;commit8&gt;.json</code>) into <strong>Card 5</strong> of <a href="online-anchor.html">online-anchor.html</a> without renaming the file. Card 5 stays locked until Step 1 finishes in Card 4; if you reopened the tab after completing Step 1 earlier, check the explicit resume checkbox in Card 5 first so the page verifies your finalized anchor on-chain.</li>
     <li>Send the <code>0 ETH</code> <code>submitMessage</code> tx from the <strong>exact same <code>PROVER_ETH_ADDR</code></strong> and wait for <strong>Finalized</strong>.</li>
     <li><strong>Never</strong> send your mnemonic, plaintext <code>coin_xprv</code>, or <code>audit-bundle.json</code> to anyone — anyone asking for your mnemonic is a scammer.</li>
   </ol>
-  <div class="banner banner-warn"><strong>Reveal tx stuck or file lost?</strong> Re-sending the <strong>exact same</strong> <code>eth-reveal-tx.json</code> is idempotent. If lost <strong>before</strong> broadcast, re-running offline with identical inputs works; <strong>once on-chain, never send a second reveal generated in a new offline session</strong> (triggers <code>reveal_conflict</code> → <code>manual_review</code>).</div>
+  <div class="banner banner-warn"><strong>Reveal tx stuck or file lost?</strong> Re-sending the <strong>exact same</strong> <code>2-reveal-&lt;chain&gt;-&lt;commit8&gt;.json</code> is idempotent. If lost <strong>before</strong> broadcast, re-running offline with identical inputs works; <strong>once on-chain, never send a second reveal generated in a new offline session</strong> (triggers <code>reveal_conflict</code> → <code>manual_review</code>).</div>
 </section>
 
 <!-- AFTER -->
@@ -255,7 +251,8 @@ footer { color: var(--text-muted); font-size: 12px; text-align: center; margin-t
   <h2>FAQ</h2>
   <details><summary>Can I do this directly with a hardware wallet?</summary><p>No. Hardware wallets cannot export <code>coin_xprv</code>, so it must be derived offline from the old mnemonic — which is why the old wallet must be emptied and retired first.</p></details>
   <details><summary>Can I add a missed address or change <code>PAYOUT_ADDR</code> after anchoring?</summary><p>No. Targets and <code>PAYOUT_ADDR</code> are locked into the on-chain commitment; any change requires manual handling by the Verifier.</p></details>
-  <details><summary>Can I still build public audit proof if the Verifier refuses payout or I lose local files?</summary><p>Yes. Because <code>commit</code> is deterministic and public terms are recorded in Ethereum's finalized <code>Anchored</code> event, you can rebuild a third-party-verifiable <code>audit-bundle.json</code> anytime from on-chain anchor data plus <code>coin_xprv</code> (targets inside the default scan window <code>acct 0..9</code>, <code>chg 0..1</code>, <code>idx 0..49</code> are auto-discovered; for any out-of-window target path such as <code>12'/0/105</code>, keep a note of its <code>rel_path</code> offline to pass via <code>--target ADDR:REL_PATH</code>).</p></details>
+  <details><summary>Can I still build public audit proof if the Verifier refuses payout or I lose local files?</summary><p>Yes. Because <code>commit</code> is deterministic and public terms are recorded in Ethereum's finalized <code>Anchored</code> event, you can rebuild a third-party-verifiable <code>audit-bundle.json</code> anytime from on-chain anchor data plus <code>coin_xprv</code> (targets inside the default scan window <code>acct 0..9</code>, <code>chg 0..1</code>, <code>idx 0..49</code> are auto-discovered; for any out-of-window target path such as <code>12'/0/105</code>, keep a note of its <code>rel_path</code> offline so you can supply it when rebuilding the audit bundle).</p></details>
+  <details><summary>How are <code>VERIFIER_PUBKEY</code> and <code>PRIVACY_PUBKEY</code> separated?</summary><p>The public <code>VERIFIER_PUBKEY</code> encrypts <code>reveal.enc</code> (<code>coin_xprv</code>); its private key (<code>VERIFIER_PRIVKEY</code>) stays offline while claims are active and may only be published after full retirement and settlement of all claims. The separate public <code>PRIVACY_PUBKEY</code> encrypts optional privacy messages; its private key (<code>PRIVACY_PRIVKEY</code>) and decrypted privacy messages are <strong>never</strong> published or included in <code>audit-bundle.json</code>.</p></details>
   <details><summary>Both my Kaspa and BTC addresses leaked?</summary><p>Run the full flow once per chain — separate offline export and separate single anchor for each.</p></details>
 </section>
 

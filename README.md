@@ -6,14 +6,14 @@
 
 | 文件 | 大小（字节） | SHA-256 |
 |---|---|---|
-| `prover-guide.html` | 24532 | `4a9c331a60a1faa1a4520614447266515aea1b16812072aca5651b48a6822f19` |
-| `offline-claim.html` | 462905 | `8b6c5f7007b0d60d0dd8a42838e1350460fe08dc16d86613cab01bd3e41004e8` |
-| `online-anchor.html` | 460870 | `d5bca20d419ca42e41f4f2168638fa1af4132c5b2a39d588ac0b021666ce62c5` |
+| `prover-guide.html` | 22945 | `772fbeaa7e64dfa6dd35b42ea46f802bfa699efc6debb5d9901da18817c9ca12` |
+| `offline-claim.html` | 522322 | `16aec16b9e536fb332081368d4f7cfd6a2c2bca7c3d083022e52f7b726551cc0` |
+| `online-anchor.html` | 444249 | `4858509f6c8d6da5feb8327201a6302b7d57dd1f19fcb9c9b0c582248188a467` |
 | `verifier-profile.json` | — | 待公布 |
 
 ## 来源
 
-三个 html 原样取自 `coin-ownership-proof` 仓库提交 `8a9242e`（2026-12-16）的 `proposal-1-commit-reveal/web/` 目录，未做任何修改。
+三个 html 原样取自 `coin-ownership-proof` 仓库提交 `2141490`（2026-12-17）的 `proposal-1-commit-reveal/web/` 目录，未做任何修改。
 
 `offline-claim.html` 和 `online-anchor.html` 是通用版，没有内置验证方参数。正式发布时会换成内置验证方参数的版本，并补上 `verifier-profile.json`。
 

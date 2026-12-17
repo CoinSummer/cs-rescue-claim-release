@@ -154,6 +154,66 @@ textarea { resize: vertical; min-height: 68px; }
 }
 .input-row > input { flex: 1; }
 
+.mode-switch {
+  display: flex;
+  gap: 8px;
+  flex-wrap: wrap;
+  margin-bottom: 12px;
+  padding: 4px;
+  background: var(--surface-alt);
+  border: 1px solid var(--border);
+  border-radius: 8px;
+}
+.mode-btn {
+  flex: 1 1 200px;
+  appearance: none;
+  border: 1px solid transparent;
+  background: transparent;
+  color: var(--text-muted);
+  font-family: var(--sans);
+  font-size: 13px;
+  font-weight: 600;
+  padding: 8px 12px;
+  border-radius: 6px;
+  cursor: pointer;
+  text-align: center;
+  transition: background-color 0.12s, color 0.12s, border-color 0.12s;
+}
+.mode-btn:hover {
+  color: var(--text);
+  background: rgba(255, 255, 255, 0.7);
+}
+.mode-btn.active {
+  background: var(--surface);
+  color: var(--accent);
+  border-color: #bfdbfe;
+  box-shadow: 0 1px 2px rgba(15, 23, 42, 0.06);
+}
+.secret-masked-box {
+  width: 100%;
+  min-height: 68px;
+  padding: 12px 14px;
+  border: 1px dashed var(--border-strong);
+  border-radius: 7px;
+  background: var(--surface-alt);
+  color: var(--text-muted);
+  font-family: var(--mono);
+  font-size: 13px;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  text-align: center;
+  cursor: pointer;
+  user-select: none;
+}
+.secret-masked-box:hover,
+.secret-masked-box:focus {
+  outline: none;
+  border-color: var(--accent);
+  color: var(--text);
+  box-shadow: 0 0 0 3px rgba(29, 78, 216, 0.14);
+}
+
 .grid-2 {
   display: grid;
   grid-template-columns: 1fr 1fr;
@@ -551,13 +611,11 @@ footer.foot {
   <div id="keyExposureBanner" class="banner banner-danger">
     <strong>⚠ Private-Key Disclosure, Risks &amp; Disclaimer (Must Read):</strong>
     <ul class="disclosure-list">
-      <li><strong>Full subtree exposure:</strong> <code>reveal.enc</code> encrypts the plaintext <code>coin_xprv</code> (depth-2 extended private key: Kaspa <code>m/44'/111111'</code> / BTC <code>m/86'/0'</code>). Once decrypted, the Verifier can derive private keys for <strong>every account and receive/change address</strong> (past, present, and future) under that path.</li>
-      <li><strong>All private keys on this chain path may become public later:</strong> Any <code>audit-bundle.json</code> exported for external audit, dispute arbitration, or public proof contains the plaintext <code>coin_xprv</code> and may be published. Once public, <strong>anyone</strong> can derive <strong>every private key under this chain path of your mnemonic</strong> (every account and address — past, present, and future).</li>
-      <li><strong>Permanently burned subtree:</strong> Never send funds to any address under this path again (exchange withdrawals, mining payouts, or third-party transfers). Any remaining or future deposits can be swept immediately and cannot be recovered.</li>
-      <li><strong>No exclusivity across verifiers:</strong> Anyone holding <code>coin_xprv</code> can submit conflicting anchors on other <code>SocCoinInbox</code> contracts (triggering <code>manual_review</code>).</li>
-      <li><strong>Exposure boundary &amp; software limits:</strong> This tool accepts ONLY depth-2 <code>coin_xprv</code> (never a mnemonic or passphrase) and does not expose other chains or other BTC purpose branches (e.g. <code>m/84'/0'</code>, <code>m/49'/0'</code>, <code>m/44'/0'</code>). However, if you entered the old mnemonic offline to derive <code>coin_xprv</code>, permanently retire the entire old wallet. Browser JavaScript cannot guarantee complete RAM zeroization &mdash; always power off immediately afterwards.</li>
-      <li><strong>Permanent on-chain record:</strong> <code>PAYOUT_ADDR</code>, <code>affected_addrs</code>, <code>tip_pct</code>, <code>waiver</code>, and all submitted ciphertexts are written permanently to Ethereum and cannot be deleted.</li>
-      <li><strong>Disclaimer:</strong> Provided <strong>AS IS</strong>, without warranty of any kind, express or implied (including merchantability, fitness for a particular purpose, or non-infringement). Generating claim materials does not guarantee claim eligibility, approval, or payout, and is not legal, financial, or security advice. By continuing you accept all operational, cryptographic, and financial risk, and the authors and operators disclaim all liability to the fullest extent permitted by law.</li>
+      <li><strong>Empty ALL coins under the same mnemonic first:</strong> Before using this tool, empty <strong>every asset across every coin/chain, account, and passphrase</strong> derived from the old mnemonic, and permanently retire the old wallet.</li>
+      <li><strong>All private keys on the claimed chain path will become public:</strong> <code>reveal.enc</code> encrypts plaintext <code>coin_xprv</code> (depth-2: Kaspa <code>m/44'/111111'</code> or BTC Taproot <code>m/86'/0'</code>). After verification and public audit, <strong>every address (past, present, and future) on the claimed chain path under the same mnemonic will have its private key exposed publicly</strong>, and its full address history can be linked. Never send funds to any address on that path again. <strong>If you have any concerns, do NOT use this tool.</strong></li>
+      <li><strong>Air-gapped use only; keep secrets private &amp; anchor once:</strong> Run only on a physically air-gapped, diskless machine and power off immediately afterwards (JS cannot guarantee complete RAM wiping). Keep the mnemonic and <code>coin_xprv</code> strictly private until paid, and <strong>never submit a second different anchor</strong> for the same <code>coin_xprv</code> (triggers <code>manual_review</code>).</li>
+      <li><strong>Permanent on-chain record:</strong> <code>PAYOUT_ADDR</code> (must come from an independent new wallet), <code>affected_addrs</code>, <code>tip_pct</code>, <code>waiver</code>, and ciphertexts are written permanently to Ethereum and cannot be changed or deleted.</li>
+      <li><strong>Disclaimer (AS IS):</strong> Provided <strong>AS IS</strong> without warranty of any kind. Generating or submitting claim materials does not guarantee eligibility, approval, or payout, and is not legal, financial, or security advice; you assume all operational, cryptographic, and financial risk.</li>
     </ul>
   </div>
 
@@ -575,31 +633,67 @@ footer.foot {
 
     <div class="field">
       <div class="field-head">
+        <label class="field-label" for="payoutAddrInput">Fresh Same-Chain Payout Address (PAYOUT_ADDR)</label>
+      </div>
+      <input type="text" id="payoutAddrInput" autocomplete="off" spellcheck="false" placeholder="kaspa:q... (Schnorr/ECDSA) or kaspa:p... (P2SH)">
+      <div class="hint">Must come from a physically separate new hardware wallet — <strong>keep its mnemonic and private keys strictly safe</strong>, and verify the highlighted first &amp; last 8 chars below. Anchored on-chain in plaintext and locked into <code>commit</code> (cannot be changed automatically after anchoring).</div>
+      <div id="payoutAddrPreview"></div>
+    </div>
+
+    <div class="field">
+      <div class="field-head">
         <label class="field-label" for="proverEthAddrInput">Your ETH Sender Address (PROVER_ETH_ADDR)</label>
       </div>
       <input type="text" id="proverEthAddrInput" required autocomplete="off" spellcheck="false" placeholder="0x... (ETH EOA that will broadcast the 0 ETH anchor &amp; reveal txs)">
-      <div class="hint">Bound into the EIP-712 signature as <code>tx.from</code>. You <strong>must</strong> broadcast both the anchor and reveal transactions from this exact address.</div>
+      <div class="hint">Bound into the EIP-712 signature as <code>tx.from</code>. Use a direct EOA whose <strong>private keys are strictly secure</strong> (never compromised or EIP-7702 delegated); you <strong>must</strong> broadcast both the anchor and reveal transactions from this exact address.</div>
       <div id="proverEthStatus"></div>
     </div>
 
     <div class="field">
       <div class="field-head">
-        <label class="field-label" for="coinXprvInput">Single-Chain coin_xprv (depth=2 · 111-char Base58Check)</label>
-        <button type="button" id="toggleCoinXprvVisBtn" class="btn btn-sm">Show</button>
+        <span class="field-label" id="secretModeLabel">Key Input Mode</span>
       </div>
-      <input type="password" id="coinXprvInput" autocomplete="new-password" autocorrect="off" autocapitalize="off" spellcheck="false" data-lpignore="true" placeholder="xprv... (111-char Base58Check, Kaspa m/44'/111111')">
-      <div class="hint">Pre-derived depth-2 <code>coin_xprv</code> only (<code>m/44'/111111'</code> for Kaspa; <code>m/86'/0'</code> for BTC Taproot). Mnemonics, passphrases, master root <code>m</code>, depth-1/depth-3 keys, and wrong-chain keys are rejected.</div>
-      <div id="coinXprvStatus"></div>
-      <div id="testCoinXprvNotice" class="badge badge-warn hidden">Notice: Public test coin_xprv detected (demo only). Never use for real claims!</div>
-    </div>
+      <div class="mode-switch" role="tablist" aria-labelledby="secretModeLabel">
+        <button type="button" id="modeCoinXprvBtn" class="mode-btn active" data-secret-mode="coinXprv" role="tab" aria-selected="true" aria-controls="coinXprvModeSection">coin_xprv (Default · Recommended)</button>
+        <button type="button" id="modeMnemonicBtn" class="mode-btn" data-secret-mode="mnemonic" role="tab" aria-selected="false" aria-controls="mnemonicModeSection">BIP-39 Mnemonic (Optional)</button>
+      </div>
 
-    <div class="field">
-      <div class="field-head">
-        <label class="field-label" for="payoutAddrInput">Fresh Same-Chain Payout Address (PAYOUT_ADDR)</label>
+      <div id="coinXprvModeSection" role="tabpanel" aria-labelledby="modeCoinXprvBtn">
+        <div class="field-head">
+          <label class="field-label" for="coinXprvInput">Single-Chain coin_xprv (depth=2 · 111-char Base58Check)</label>
+          <button type="button" id="toggleCoinXprvVisBtn" class="btn btn-sm">Show</button>
+        </div>
+        <input type="password" id="coinXprvInput" autocomplete="off" data-1p-ignore="true" data-bwignore="true" data-lpignore="true" data-form-type="other" autocorrect="off" autocapitalize="off" spellcheck="false" placeholder="xprv... (111-char Base58Check, Kaspa m/44'/111111')">
+        <div class="hint">Pre-derived depth-2 <code>coin_xprv</code> only (<code>m/44'/111111'</code> for Kaspa; <code>m/86'/0'</code> for BTC Taproot). Master root <code>m</code>, depth-1/depth-3 keys, and wrong-chain keys are rejected.</div>
+        <div id="coinXprvStatus"></div>
+        <div id="testCoinXprvNotice" class="badge badge-warn hidden">Notice: Public test coin_xprv detected (demo only). Never use for real claims!</div>
       </div>
-      <input type="text" id="payoutAddrInput" autocomplete="off" spellcheck="false" placeholder="kaspa:q... (Schnorr/ECDSA) or kaspa:p... (P2SH)">
-      <div class="hint">Must come from a physically separate new hardware wallet — verify the highlighted first &amp; last 8 chars below. Anchored on-chain in plaintext and locked into <code>commit</code> (cannot be changed automatically after anchoring).</div>
-      <div id="payoutAddrPreview"></div>
+
+      <div id="mnemonicModeSection" class="hidden" role="tabpanel" aria-labelledby="modeMnemonicBtn">
+        <div class="banner banner-warn" style="margin-bottom:12px;">
+          <strong>Local Derivation Only:</strong> Your BIP-39 mnemonic and optional passphrase are used strictly locally to derive the single-chain depth-2 <code>coin_xprv</code> (Kaspa <code>m/44'/111111'</code> / BTC <code>m/86'/0'</code>). <strong>Only <code>coin_xprv</code> is encrypted into <code>reveal.enc</code></strong> — the mnemonic and passphrase are never written to any exported file. Still, ensure ALL funds across every chain, account, and passphrase of the retired wallet are emptied before entering your mnemonic offline.
+        </div>
+        <div class="field" style="margin-bottom:12px;">
+          <div class="field-head">
+            <label class="field-label" for="mnemonicInput">BIP-39 English Mnemonic (12 / 15 / 18 / 21 / 24 words)</label>
+            <button type="button" id="toggleMnemonicVisBtn" class="btn btn-sm">Show</button>
+          </div>
+          <textarea id="mnemonicInput" class="hidden" rows="3" autocomplete="off" data-1p-ignore="true" data-bwignore="true" data-lpignore="true" data-form-type="other" autocorrect="off" autocapitalize="off" spellcheck="false" placeholder="Enter your 12–24 word BIP-39 English mnemonic separated by spaces"></textarea>
+          <div id="mnemonicMaskedBox" class="secret-masked-box" tabindex="0" role="button" aria-label="Show hidden mnemonic">•••••••••••• (mnemonic hidden — click or press Enter/Space to show)</div>
+          <div class="hint">Standard BIP-39 English wordlist with checksum verification (NFKD normalized). Derived strictly locally in this air-gapped page.</div>
+          <div id="mnemonicStatus"></div>
+          <div id="testMnemonicNotice" class="badge badge-warn hidden">Notice: Public test mnemonic detected (demo only). Never use for real claims!</div>
+        </div>
+        <div class="field" style="margin-bottom:0;">
+          <div class="field-head">
+            <label class="field-label" for="passphraseInput">Optional BIP-39 Passphrase (leave blank if none)</label>
+            <button type="button" id="togglePassVisBtn" class="btn btn-sm">Show</button>
+          </div>
+          <input type="password" id="passphraseInput" autocomplete="off" data-1p-ignore="true" data-bwignore="true" data-lpignore="true" data-form-type="other" autocorrect="off" autocapitalize="off" spellcheck="false" placeholder="Optional BIP-39 passphrase (exact case &amp; spaces preserved)">
+          <div class="hint">Leave blank if your wallet did not use a 25th-word BIP-39 passphrase. Single-line UTF-8 only (leading/trailing spaces &amp; exact case preserved, NFKD normalized; CR/LF newlines are not supported in this single-line input).</div>
+          <div id="passphraseStatus"></div>
+        </div>
+      </div>
     </div>
 
     <div class="field">
@@ -634,7 +728,7 @@ footer.foot {
         <span id="privacyMsgByteCounter" class="hint" style="margin:0;font-family:var(--mono);">0 / 8190 bytes</span>
       </div>
       <textarea id="privacyMessageInput" rows="3" autocomplete="off" autocorrect="off" autocapitalize="off" spellcheck="false" placeholder="Optional private contact info or note for the Verifier (leave blank to omit)"></textarea>
-      <div class="hint">Leave blank to omit. Encrypted under <code>PRIVACY_PUBKEY</code> (padded RFC 9180 HPKE) and embedded in <code>eth-reveal-tx.json</code> — never stored in plaintext, though ciphertext lives permanently on Ethereum.</div>
+      <div class="hint">Leave blank to omit. Encrypted under <code>PRIVACY_PUBKEY</code> (padded RFC 9180 HPKE) and embedded in <code>2-reveal-&lt;chain&gt;-&lt;commit8&gt;.json</code> — never stored in plaintext, though ciphertext lives permanently on Ethereum.</div>
       <div id="privacyMsgStatus"></div>
     </div>
 
@@ -657,7 +751,7 @@ footer.foot {
 
     <label class="check-box">
       <input type="checkbox" id="clearedConfirm">
-      <span>I confirm that: (1) ALL assets under this old wallet (every chain, account, and passphrase of the retired mnemonic) have been emptied; (2) I understand <code>coin_xprv</code> (and therefore every private key under this chain path of the mnemonic) may become public and this subtree is permanently burned; and (3) I will keep the mnemonic and <code>coin_xprv</code> private until I am paid, and will NOT submit a second different anchor commit for the same <code>coin_xprv</code>.</span>
+      <span>I confirm that: (1) ALL funds across every coin/chain, account, and passphrase under the old mnemonic have been emptied; (2) I understand <code>coin_xprv</code> — and every private key &amp; address history on this claimed chain path under the same mnemonic — will be exposed publicly in the future and this path is permanently burned; (3) I will keep the mnemonic and <code>coin_xprv</code> strictly private until paid and will NOT submit a second different anchor; and (4) my new <code>PAYOUT_ADDR</code> and <code>PROVER_ETH_ADDR</code> come from secure wallets and I accept the permanent on-chain record and AS IS disclaimer above.</span>
     </label>
 
     <div class="action-bar">
@@ -679,7 +773,7 @@ footer.foot {
           <div class="k hidden" id="resPrivacyPubkeyKey">PRIVACY_PUBKEY (32B)</div><div class="v hidden" id="resPrivacyPubkey"></div>
           <div class="k hidden" id="resPrivacyMsgStatusKey">Encrypted Privacy Message (privacy_b64)</div><div class="v hidden" id="resPrivacyMsgStatus"></div>
           <div class="k">coin_root_id</div><div class="v" id="resCoinRootId"></div>
-          <div class="k">P_tag (20B EIP-55)</div><div class="v" id="resRootTag"></div>
+          <div class="k">P_tag (20B EIP-55)</div><div class="v" id="resPTag"></div>
           <div class="k">commit (32B)</div><div class="v" id="resCommit"></div>
           <div class="k">sig (65B ECDSA)</div><div class="v" id="resAnchorSig"></div>
           <div class="k">PROVER_ETH_ADDR</div><div class="v" id="resProverEthAddr"></div>
@@ -707,7 +801,7 @@ footer.foot {
           <h3>Next Steps: Offline Export → Online Anchor → Online Reveal</h3>
         </div>
         <div class="card-body">
-          <div class="sub-label">Exported Files</div>
+          <div class="sub-label">Exported Files (Do NOT rename — <code>online-anchor.html</code> strictly verifies exact filenames)</div>
           <table class="file-route-table">
             <thead>
               <tr>
@@ -718,34 +812,38 @@ footer.foot {
             </thead>
             <tbody>
               <tr>
-                <td class="mono"><strong>eth-tx.json</strong></td>
-                <td><span class="dest-pill dest-online">online-anchor.html · Card 1 (Anchor)</span></td>
-                <td>Load first on your online device to broadcast the 0 ETH <code>anchor</code> tx (contains zero secrets).</td>
+                <td class="mono"><strong id="handoffAnchorFilename">1-anchor-&lt;chain&gt;-&lt;commit8&gt;.json</strong></td>
+                <td><span class="dest-pill dest-online">online-anchor.html · Card 1 (Step 1 Anchor)</span></td>
+                <td>Load <strong>FIRST</strong> on your online device to broadcast the 0 ETH <code>anchor</code> tx (contains zero secrets).</td>
               </tr>
               <tr>
-                <td class="mono"><strong>eth-reveal-tx.json</strong></td>
-                <td><span class="dest-pill dest-verifier">online-anchor.html · Card 5 (Reveal)</span></td>
-                <td>Load <strong>ONLY AFTER</strong> the anchor reaches <strong>ETH Finalized + 64-block delay</strong>, using the exact same <code>PROVER_ETH_ADDR</code>.</td>
+                <td class="mono"><strong id="handoffRevealFilename">2-reveal-&lt;chain&gt;-&lt;commit8&gt;.json</strong></td>
+                <td><span class="dest-pill dest-verifier">online-anchor.html · Card 5 (Step 2 Reveal)</span></td>
+                <td>Load <strong>ONLY AFTER</strong> Step 1 reaches <strong>ETH Finalized + 64-block delay</strong> (~13 min), using the exact same <code>PROVER_ETH_ADDR</code>.</td>
               </tr>
             </tbody>
           </table>
 
+          <div class="banner banner-warn" style="margin:8px 0 10px;">
+            <strong>Do NOT rename exported files:</strong> Keep the exact filenames exported below (no custom names or duplicate <code>(1)</code> suffixes). <code>online-anchor.html</code> strictly checks every filename against its step, chain, and commit prefix to prevent accidental wrong-order or mismatched uploads.
+          </div>
+
           <div class="sub-label">Handoff Checklist</div>
           <ol class="handoff-steps">
-            <li><strong>Download &amp; power off:</strong> Save <code>eth-tx.json</code> and <code>eth-reveal-tx.json</code> to USB, then immediately close this page and <strong>power off</strong> the air-gapped device to wipe RAM.</li>
-            <li><strong>Broadcast Anchor (<code>eth-tx.json</code>):</strong> Open <code>online-anchor.html</code> online, load <code>eth-tx.json</code> (never private keys/mnemonics), connect <code>PROVER_ETH_ADDR</code>, and send the 0 ETH anchor tx.</li>
+            <li><strong>Download &amp; power off:</strong> Save both <code>1-anchor-*.json</code> and <code>2-reveal-*.json</code> to USB without renaming them, then immediately close this page and <strong>power off</strong> the air-gapped device to wipe RAM.</li>
+            <li><strong>Step 1 — Broadcast Anchor (<code>1-anchor-*.json</code>):</strong> Open <code>online-anchor.html</code> online, load <code>1-anchor-*.json</code> in Card 1 (never private keys/mnemonics), connect <code>PROVER_ETH_ADDR</code>, and send the 0 ETH anchor tx.</li>
             <li><strong>Wait for finality:</strong> Wait for Ethereum <strong>Finalized</strong> AND the contract's <strong>64-block delay</strong> (~13 min).</li>
-            <li><strong>Broadcast Reveal (<code>eth-reveal-tx.json</code>):</strong> From the <strong>exact same <code>PROVER_ETH_ADDR</code></strong>, load <code>eth-reveal-tx.json</code> into <code>online-anchor.html</code> and send the 0 ETH <code>submitMessage</code> tx. Keep <code>eth-tx.json</code> / <code>eth_txid</code> if you ever need to rebuild <code>audit-bundle.json</code>.</li>
+            <li><strong>Step 2 — Broadcast Reveal (<code>2-reveal-*.json</code>):</strong> From the <strong>exact same <code>PROVER_ETH_ADDR</code></strong>, load <code>2-reveal-*.json</code> into Card 5 of <code>online-anchor.html</code> and send the 0 ETH <code>submitMessage</code> tx. Keep <code>1-anchor-*.json</code> / <code>eth_txid</code> if you ever need to rebuild <code>audit-bundle.json</code>.</li>
           </ol>
         </div>
       </div>
 
-      <!-- CARD 1: ETH TX -->
+      <!-- CARD 1: STEP 1 ANCHOR TX -->
       <div class="card">
         <div class="card-header">
-          <h3>1. On-Chain Anchor Tx (eth-tx.json)</h3>
+          <h3 id="resAnchorCardTitle">1. On-Chain Anchor Tx (1-anchor-*.json)</h3>
           <div class="btn-group" style="margin:0;">
-            <button type="button" class="btn btn-sm" id="dlEthTxBtn">Download eth-tx.json</button>
+            <button type="button" class="btn btn-sm" id="dlEthTxBtn">Download 1-anchor-*.json</button>
           </div>
         </div>
         <div class="card-body">
@@ -777,46 +875,46 @@ footer.foot {
         </div>
       </div>
 
-      <!-- CARD 2: STEP 3 ON-CHAIN REVEAL (SocCoinInbox.submitMessage / eth-reveal-tx.json) -->
+      <!-- CARD 2: STEP 2 ON-CHAIN REVEAL (SocCoinInbox.submitMessage / 2-reveal-*.json) -->
       <div class="card">
         <div class="card-header">
-          <h3>2. On-Chain Encrypted Reveal Tx (eth-reveal-tx.json · After Finalized)</h3>
+          <h3 id="resRevealCardTitle">2. On-Chain Encrypted Reveal Tx (2-reveal-*.json · After Finalized)</h3>
           <div class="btn-group" style="margin:0;">
-            <button type="button" class="btn btn-sm" id="dlRevealTxBtn">Download eth-reveal-tx.json</button>
-            <button type="button" class="btn btn-sm" data-copy-target="resRevealTxJson">Copy eth-reveal-tx.json</button>
+            <button type="button" class="btn btn-sm" id="dlRevealTxBtn">Download 2-reveal-*.json</button>
+            <button type="button" class="btn btn-sm" data-copy-target="resRevealTxJson">Copy 2-reveal-*.json</button>
           </div>
         </div>
         <div class="card-body">
-          <div class="banner banner-warn"><strong>Pre-Reveal Gate:</strong> Wait until the anchor reaches <strong>ETH Finalized</strong> AND passes the <strong>64-block delay</strong> (~13 min) before sending from the <strong>exact same <code>PROVER_ETH_ADDR</code></strong>. Replaying the exact same <code>eth-reveal-tx.json</code> is idempotent, but sending a second <em>different</em> reveal for the same <code>(pTag, refCommit)</code> triggers <code>manual_review</code>. Ciphertext lives permanently on Ethereum.</div>
+          <div class="banner banner-warn"><strong>Pre-Reveal Gate:</strong> Wait until Step 1 (<code>1-anchor-*.json</code>) reaches <strong>ETH Finalized</strong> AND passes the <strong>64-block delay</strong> (~13 min) before sending from the <strong>exact same <code>PROVER_ETH_ADDR</code></strong>. Replaying the exact same <code>2-reveal-*.json</code> is idempotent, but sending a second <em>different</em> reveal for the same <code>(pTag, refCommit)</code> triggers <code>manual_review</code>. Do NOT rename the file. Ciphertext lives permanently on Ethereum.</div>
           <div id="resRevealPrivacyBadge" style="margin-bottom:8px;"></div>
-          <div class="sub-label" id="resRevealTxJsonLabel">eth-reveal-tx.json (12 fields · 0 ETH · submitMessage(address,bytes32,string,bytes) = 0x0deda8fe · zero plaintext secrets)</div>
+          <div class="sub-label" id="resRevealTxJsonLabel">2-reveal-*.json (12 fields · 0 ETH · submitMessage(address,bytes32,string,bytes) = 0x0deda8fe · zero plaintext secrets)</div>
           <div class="code-box light" id="resRevealTxJson"></div>
 
           <details style="margin-top:12px;">
-            <summary style="cursor:pointer;font-size:13px;color:var(--text-muted);">Optional Raw Ciphertext Backups (Archival Only)</summary>
-            <div class="sub-label">reveal.enc (RFC 9180 HPKE · Base64)</div>
+            <summary style="cursor:pointer;font-size:13px;color:var(--text-muted);">Optional Raw Ciphertext Backups (Archival Only — Never Upload to online-anchor.html)</summary>
+            <div class="sub-label">backup-reveal-ciphertext-*.enc / .b64 (RFC 9180 HPKE · Base64)</div>
             <div class="code-box" id="resRevealB64"></div>
             <div class="btn-group">
               <button type="button" class="btn btn-sm" data-copy-target="resRevealB64">Copy Base64</button>
-              <button type="button" class="btn btn-sm" id="dlRevealBinBtn">Download reveal.enc (Binary)</button>
-              <button type="button" class="btn btn-sm" id="dlRevealB64Btn">Download reveal.enc.b64 (Text)</button>
+              <button type="button" class="btn btn-sm" id="dlRevealBinBtn">Download backup-reveal-ciphertext-*.enc (Binary)</button>
+              <button type="button" class="btn btn-sm" id="dlRevealB64Btn">Download backup-reveal-ciphertext-*.b64 (Text)</button>
             </div>
             <div id="resPrivacyBackupBlock" class="hidden" style="margin-top:14px;">
-              <div class="sub-label">privacy.enc (PRIVACY_PUBKEY · Base64)</div>
+              <div class="sub-label">backup-private-msg-ciphertext-*.enc / .b64 (PRIVACY_PUBKEY · Base64)</div>
               <div class="code-box" id="resPrivacyB64"></div>
               <div class="btn-group">
                 <button type="button" class="btn btn-sm" data-copy-target="resPrivacyB64">Copy Base64</button>
-                <button type="button" class="btn btn-sm" id="dlPrivacyBinBtn">Download privacy.enc (Binary)</button>
-                <button type="button" class="btn btn-sm" id="dlPrivacyB64Btn">Download privacy.enc.b64 (Text)</button>
+                <button type="button" class="btn btn-sm" id="dlPrivacyBinBtn">Download backup-private-msg-ciphertext-*.enc (Binary)</button>
+                <button type="button" class="btn btn-sm" id="dlPrivacyB64Btn">Download backup-private-msg-ciphertext-*.b64 (Text)</button>
               </div>
             </div>
           </details>
-          <div class="hint">Save both JSON files and power off immediately to wipe RAM. Broadcast via <code>online-anchor.html</code> only after the anchor is Finalized + 64 blocks.</div>
+          <div class="hint">Save both JSON files without renaming them and power off immediately to wipe RAM. Broadcast via <code>online-anchor.html</code> only after Step 1 is Finalized + 64 blocks.</div>
         </div>
       </div>
 
       <div class="banner banner-ok">
-        <strong>Terms Locked On-Chain:</strong> <code>PAYOUT_ADDR</code>, <code>affected_addrs</code>, <code>tip_pct</code>, and <code>waiver</code> are deterministically bound into <code>commit</code> (post-anchor changes require manual handling). Public audit proof (<code>audit-bundle.json</code>) can be rebuilt anytime from on-chain anchor data + <code>coin_xprv</code> (default auto-discovery window: <code>acct 0..9 / chg 0..1 / idx 0..49</code>; keep a note of any out-of-window <code>rel_path</code> offline for <code>--target ADDR:REL_PATH</code>).
+        <strong>Terms Locked On-Chain:</strong> <code>PAYOUT_ADDR</code>, <code>affected_addrs</code>, <code>tip_pct</code>, and <code>waiver</code> are deterministically bound into <code>commit</code> (post-anchor changes require manual handling). Public audit proof (<code>audit-bundle.json</code>) can be rebuilt anytime from on-chain anchor data + <code>coin_xprv</code> (default auto-discovery window: <code>acct 0..9 / chg 0..1 / idx 0..49</code>; keep a note of any out-of-window <code>rel_path</code> offline for independent audit bundle reconstruction).
       </div>
     </div>
   </section>
@@ -827,7 +925,7 @@ footer.foot {
       <summary style="cursor:pointer;font-weight:700;font-size:14px;">Standalone Encrypted Privacy Message (Optional · Post-Reveal Follow-up)</summary>
       <div style="margin-top:12px;">
         <div class="banner banner-warn">
-          <strong>Purpose:</strong> Generate a follow-up <code>eth-privacy-tx.json</code> (<code>private_message</code>, encrypted to <code>PRIVACY_PUBKEY</code>, no <code>coin_xprv</code>) bound to an existing <code>ref_commit</code>, then broadcast it in <code>online-anchor.html</code>. Reuses chain, <code>PROVER_ETH_ADDR</code>, and <code>coin_xprv</code> from above, plus the Verifier parameters below.
+          <strong>Purpose:</strong> Generate a follow-up <code>3-private-msg-&lt;chain&gt;-&lt;commit8&gt;.json</code> (<code>private_message</code>, encrypted to <code>PRIVACY_PUBKEY</code>, no <code>coin_xprv</code> or mnemonic) bound to an existing <code>ref_commit</code>, then broadcast it in Card 5 of <code>online-anchor.html</code> without renaming the file. Reuses chain, <code>PROVER_ETH_ADDR</code>, and the active key input (<code>coin_xprv</code> or optional BIP-39 mnemonic) from above, plus the Verifier parameters below.
         </div>
 
         <div class="field">
@@ -835,7 +933,7 @@ footer.foot {
             <label class="field-label" for="standaloneRefCommitInput">Anchored Commitment Hash (ref_commit · 64 hex chars)</label>
             <button type="button" id="fillRefCommitFromPrepBtn" class="btn btn-sm hidden">Use commit generated above</button>
           </div>
-          <input type="text" id="standaloneRefCommitInput" autocomplete="off" spellcheck="false" placeholder="64-hex commit from eth-tx.json (optional 0x prefix)">
+          <input type="text" id="standaloneRefCommitInput" autocomplete="off" spellcheck="false" placeholder="64-hex commit from 1-anchor-*.json (optional 0x prefix)">
           <div id="standaloneRefCommitStatus"></div>
         </div>
 
@@ -849,7 +947,7 @@ footer.foot {
         </div>
 
         <div class="action-bar">
-          <button type="button" id="generateStandalonePrivacyBtn" class="btn btn-primary">Generate eth-privacy-tx.json</button>
+          <button type="button" id="generateStandalonePrivacyBtn" class="btn btn-primary">Generate 3-private-msg-*.json</button>
           <button type="button" id="clearStandalonePrivacyBtn" class="btn btn-danger-outline">Clear</button>
         </div>
 
@@ -858,22 +956,22 @@ footer.foot {
         <div id="standalonePrivacyResults" class="results-section hidden">
           <div class="card">
             <div class="card-header">
-              <h3>Standalone Privacy Message Tx (eth-privacy-tx.json)</h3>
+              <h3 id="resStandalonePrivacyCardTitle">3. Standalone Privacy Message Tx (3-private-msg-*.json)</h3>
               <div class="btn-group" style="margin:0;">
-                <button type="button" class="btn btn-sm" id="dlStandalonePrivacyTxBtn">Download eth-privacy-tx.json</button>
+                <button type="button" class="btn btn-sm" id="dlStandalonePrivacyTxBtn">Download 3-private-msg-*.json</button>
                 <button type="button" class="btn btn-sm" data-copy-target="resStandalonePrivacyTxJson">Copy JSON</button>
               </div>
             </div>
             <div class="card-body">
-              <div class="sub-label">eth-privacy-tx.json (13 fields · 0 ETH · submitMessage · zero plaintext secrets)</div>
+              <div class="sub-label" id="resStandalonePrivacyTxJsonLabel">3-private-msg-*.json (13 fields · 0 ETH · submitMessage · zero plaintext secrets · do NOT rename)</div>
               <div class="code-box light" id="resStandalonePrivacyTxJson"></div>
               <details style="margin-top:10px;">
-                <summary style="cursor:pointer;font-size:13px;color:var(--text-muted);">Optional Raw Ciphertext Backup (privacy.enc)</summary>
+                <summary style="cursor:pointer;font-size:13px;color:var(--text-muted);">Optional Raw Ciphertext Backup (Archival Only — Never Upload to online-anchor.html)</summary>
                 <div class="code-box" id="resStandalonePrivacyB64"></div>
                 <div class="btn-group">
                   <button type="button" class="btn btn-sm" data-copy-target="resStandalonePrivacyB64">Copy Base64</button>
-                  <button type="button" class="btn btn-sm" id="dlStandalonePrivacyBinBtn">Download privacy.enc (Binary)</button>
-                  <button type="button" class="btn btn-sm" id="dlStandalonePrivacyB64Btn">Download privacy.enc.b64 (Text)</button>
+                  <button type="button" class="btn btn-sm" id="dlStandalonePrivacyBinBtn">Download backup-followup-private-msg-*.enc (Binary)</button>
+                  <button type="button" class="btn btn-sm" id="dlStandalonePrivacyB64Btn">Download backup-followup-private-msg-*.b64 (Text)</button>
                 </div>
               </details>
             </div>
@@ -891,7 +989,7 @@ footer.foot {
       </summary>
       <div style="margin-top:12px;">
         <div class="banner banner-warn" style="margin-bottom:14px;">
-          <strong>Unconfigured Development Build:</strong> These editable Verifier fields exist for local development and testing only. Production releases <strong>MUST</strong> be built with <code>node build.mjs --profile &lt;verifier-profile.json&gt;</code> so <code>VERIFIER_PUBKEY</code>, <code>VERIFIER_CONTRACT_ADDR</code>, <code>PRIVACY_PUBKEY</code>, and <code>eth_chain_id</code> are baked in read-only.
+          <strong>Unconfigured Development Build:</strong> These editable Verifier fields exist for local development and testing only. Production releases <strong>MUST</strong> be built with <code>node build.mjs --profile &lt;verifier-profile.json&gt; --out-dir &lt;dir&gt;</code> so <code>VERIFIER_PUBKEY</code>, <code>VERIFIER_CONTRACT_ADDR</code>, <code>PRIVACY_PUBKEY</code>, and <code>eth_chain_id</code> are baked in read-only.
         </div>
 
         <div class="grid-2">
@@ -920,7 +1018,7 @@ footer.foot {
               <label class="field-label" for="privacyPubkey">Verifier Privacy Pubkey (PRIVACY_PUBKEY · 32B X25519)</label>
             </div>
             <input type="text" id="privacyPubkey" autocomplete="off" spellcheck="false" placeholder="64 hex chars X25519 pubkey (required for privacy messages; locked in release builds)">
-            <div class="hint">Separate key for encrypted privacy messages (must differ from <code>VERIFIER_PUBKEY</code>; never disclosed in audit bundles).</div>
+            <div class="hint">Separate public key for encrypted privacy messages (must differ from <code>VERIFIER_PUBKEY</code>; its private key <code>PRIVACY_PRIVKEY</code> and decrypted messages are never disclosed in audit bundles).</div>
             <div id="privacyPubStatus"></div>
           </div>
 
@@ -942,11 +1040,11 @@ footer.foot {
   </footer>
 </div>
 
-<!-- VENDOR:BEGIN sha256=779c1c13076dc1b88735a79b934dded60a688352a7f5fc5c649f63e6cf6cf1d5 -->
+<!-- VENDOR:BEGIN sha256=f1c71ca1ca51cb5be9daa74f36bd9011743c539f35c5287a369a5ea0d47027c9 -->
 <script>
 /*!
  * SOC-COIN-v1 third-party vendored cryptographic primitives for offline-claim.html (unminified, deterministic build)
- * Packages: @noble/ciphers@2.4.0, @noble/curves@2.4.0, @noble/hashes@2.4.0, @scure/base@2.4.0, @scure/bip32@2.4.0
+ * Packages: @noble/ciphers@2.4.0, @noble/curves@2.4.0, @noble/hashes@2.4.0, @scure/base@2.4.0, @scure/bip32@2.4.0, @scure/bip39@2.4.0
  * License: MIT (Copyright (c) Paul Miller)
  * Built with esbuild from web-src/src/vendor/offline-vendor.js (reproducible via: npm ci --ignore-scripts && node build.mjs)
  */
@@ -1134,6 +1232,21 @@ footer.foot {
       array[ai] = n1 * 16 + n2;
     }
     return array;
+  }
+  function utf8ToBytes(str) {
+    if (typeof str !== "string")
+      throw new TypeError("string expected");
+    const encoded = new TextEncoder().encode(str);
+    try {
+      return new Uint8Array(encoded);
+    } finally {
+      clean(encoded);
+    }
+  }
+  function kdfInputToBytes(data, errorTitle = "") {
+    if (typeof data === "string")
+      return utf8ToBytes(data);
+    return abytes(data, void 0, errorTitle);
   }
   function concatBytes(...arrays) {
     let sum = 0;
@@ -3730,8 +3843,8 @@ footer.foot {
       multiply(scalar) {
         if (!Fn2.isValidNot0(scalar))
           throw new RangeError("invalid scalar: out of range");
-        const { p, f } = wnaf.mulSecret(this, scalar, cofactor, normalize);
-        return normalize([p, f])[0];
+        const { p, f } = wnaf.mulSecret(this, scalar, cofactor, normalize2);
+        return normalize2([p, f])[0];
       }
       /**
        * Non-constant-time multiplication. Uses width-4 wNAF with GLV endomorphism splitting
@@ -3749,7 +3862,7 @@ footer.foot {
         if (sc === _1n5)
           return p;
         if (wnaf.hasWindowSize(this))
-          return wnaf.mulUnsafe(p, sc, normalize);
+          return wnaf.mulUnsafe(p, sc, normalize2);
         const points = [];
         const scalars = [];
         pushWnafPair(points, scalars, p, sc);
@@ -3835,7 +3948,7 @@ footer.foot {
     __publicField(_Point, "Fp", Fp);
     __publicField(_Point, "Fn", Fn2);
     let Point2 = _Point;
-    const normalize = (points) => normalizeZ(Point2, points);
+    const normalize2 = (points) => normalizeZ(Point2, points);
     const wnaf = new ScalarMultiplier(Point2, randomBytes4);
     if (wnaf.bits >= 6)
       Point2.BASE.precompute(6);
@@ -4449,8 +4562,8 @@ footer.foot {
       multiply(scalar) {
         if (!Fn2.isValidNot0(scalar))
           throw new RangeError("invalid scalar: expected 1 <= sc < curve.n");
-        const { p, f } = wnaf.mulSecret(this, scalar, cofactor, normalize);
-        return normalize([p, f])[0];
+        const { p, f } = wnaf.mulSecret(this, scalar, cofactor, normalize2);
+        return normalize2([p, f])[0];
       }
       // Non-constant-time multiplication. Uses double-and-add algorithm.
       // It's faster, but should only be used when you don't care about
@@ -4464,7 +4577,7 @@ footer.foot {
           return _Point.ZERO;
         if (this.is0() || scalar === _1n6)
           return this;
-        return wnaf.mulUnsafe(this, scalar, normalize);
+        return wnaf.mulUnsafe(this, scalar, normalize2);
       }
       // Checks if point is of small order.
       // If you add something to small order point, you will have "dirty"
@@ -4527,7 +4640,7 @@ footer.foot {
     __publicField(_Point, "Fp", Fp);
     __publicField(_Point, "Fn", Fn2);
     let Point2 = _Point;
-    const normalize = (points) => normalizeZ(Point2, points);
+    const normalize2 = (points) => normalizeZ(Point2, points);
     const wnaf = new ScalarMultiplier(Point2, randomBytes4);
     if (wnaf.bits >= 6)
       Point2.BASE.precompute(6);
@@ -6304,6 +6417,2233 @@ footer.foot {
     }
   };
 
+  // node_modules/@noble/hashes/pbkdf2.js
+  function pbkdf2Init(hash, _password, _salt, _opts) {
+    ahash(hash);
+    const opts = checkOpts({ dkLen: 32, asyncTick: 10 }, _opts);
+    const { c, dkLen, asyncTick } = opts;
+    anumber(c, "c");
+    anumber(dkLen, "dkLen");
+    anumber(asyncTick, "asyncTick");
+    if (c < 1)
+      throw new Error('"c" (iterations) must be >= 1');
+    if (dkLen < 1)
+      throw new Error('"dkLen" must be >= 1');
+    if (dkLen > (2 ** 32 - 1) * hash.outputLen)
+      throw new Error("derived key too long");
+    const p = kdfInputToBytes(_password, "password");
+    try {
+      const s = kdfInputToBytes(_salt, "salt");
+      try {
+        const DK = new Uint8Array(dkLen);
+        const { iHash, oHash, outputLen } = hmac.create(hash, p);
+        const u = new Uint8Array(outputLen);
+        const eng = pbkdf2Engine(iHash, oHash, s, u);
+        return { c, dkLen, asyncTick, DK, outputLen, eng };
+      } finally {
+        if (typeof _salt === "string")
+          clean(s);
+      }
+    } finally {
+      if (typeof _password === "string")
+        clean(p);
+    }
+  }
+  function pbkdf2Engine(iHash, oHash, salt, u) {
+    const counter = new Uint8Array(4);
+    const view = createView(counter);
+    const salted = iHash._cloneInto().update(salt);
+    const work = oHash._cloneInto();
+    const iClone = iHash._cloneInto;
+    const oClone = oHash._cloneInto;
+    return {
+      u1: (ti, Ti) => {
+        view.setInt32(0, ti, false);
+        salted._cloneInto(work).update(counter).digestInto(u);
+        oHash._cloneInto(work).update(u).digestInto(u);
+        Ti.set(u.subarray(0, Ti.length));
+      },
+      // Whole `F` inner loop for the sync variant: one optimized function owns the hot loop.
+      rounds: (c, Ti) => {
+        for (let ui = 1; ui < c; ui++) {
+          iClone.call(iHash, work).update(u).digestInto(u);
+          oClone.call(oHash, work).update(u).digestInto(u);
+          for (let i = 0; i < Ti.length; i++)
+            Ti[i] ^= u[i];
+        }
+      },
+      output: (DK) => {
+        iHash.destroy();
+        oHash.destroy();
+        salted.destroy();
+        work.destroy();
+        clean(u);
+        return DK;
+      }
+    };
+  }
+  function pbkdf2(hash, password, salt, opts) {
+    const { c, dkLen, DK, outputLen, eng } = pbkdf2Init(hash, password, salt, opts);
+    for (let ti = 1, pos = 0; pos < dkLen; ti++, pos += outputLen) {
+      const Ti = DK.subarray(pos, pos + outputLen);
+      eng.u1(ti, Ti);
+      eng.rounds(c, Ti);
+    }
+    return eng.output(DK);
+  }
+
+  // node_modules/@scure/bip39/index.js
+  /*! scure-bip39 - MIT License (c) 2022 Patricio Palladino, Paul Miller (paulmillr.com) */
+  function isWellFormedUnicode(value) {
+    for (let i = 0; i < value.length; i++) {
+      const current = value.charCodeAt(i);
+      if (current >= 55296 && current <= 56319) {
+        if (i + 1 >= value.length)
+          return false;
+        const next = value.charCodeAt(++i);
+        if (next < 56320 || next > 57343)
+          return false;
+      } else if (current >= 56320 && current <= 57343) {
+        return false;
+      }
+    }
+    return true;
+  }
+  function nfkd(str) {
+    if (typeof str !== "string")
+      throw new TypeError("invalid mnemonic type: " + typeof str);
+    if (!isWellFormedUnicode(str))
+      throw new TypeError("expected well-formed Unicode string");
+    return str.normalize("NFKD");
+  }
+  function normalize(str) {
+    const norm = nfkd(str);
+    const words = norm.split(" ");
+    if (![12, 15, 18, 21, 24].includes(words.length))
+      throw new Error("Invalid mnemonic");
+    return { nfkd: norm, words };
+  }
+  function aentropy(ent) {
+    abytes(ent);
+    if (![16, 20, 24, 28, 32].includes(ent.length))
+      throw new RangeError("invalid entropy length");
+  }
+  var calcChecksum = (entropy) => {
+    const bitsLeft = 8 - entropy.length / 4;
+    return sha256(entropy)[0] >> bitsLeft << bitsLeft;
+  };
+  function awordlist(wordlist2) {
+    if (!Array.isArray(wordlist2) || wordlist2.length !== 2048 || typeof wordlist2[0] !== "string")
+      throw new TypeError("Wordlist: expected array of 2048 strings");
+    wordlist2.forEach((i) => {
+      if (typeof i !== "string")
+        throw new TypeError("wordlist: non-string element: " + i);
+      if (!isWellFormedUnicode(i))
+        throw new TypeError("wordlist: expected well-formed Unicode string");
+    });
+  }
+  function decodeWords(words, wordlist2) {
+    awordlist(wordlist2);
+    const entLen = words.length / 3 * 4;
+    const bytes = new Uint8Array(entLen + 1);
+    let carry = 0;
+    let bits = 0;
+    let pos = 0;
+    for (const word of words) {
+      const index = wordlist2.indexOf(word);
+      if (index === -1)
+        throw new Error("Unknown word: " + word);
+      carry = carry << 11 | index;
+      bits += 11;
+      while (bits >= 8) {
+        bits -= 8;
+        bytes[pos++] = carry >>> bits & 255;
+      }
+      carry &= (1 << bits) - 1;
+    }
+    if (bits > 0)
+      bytes[pos] = carry << 8 - bits;
+    const entropy = bytes.subarray(0, entLen);
+    if (bytes[entLen] !== calcChecksum(entropy))
+      throw new Error("Invalid checksum");
+    return Uint8Array.from(entropy);
+  }
+  function mnemonicToEntropy(mnemonic, wordlist2) {
+    const { words } = normalize(mnemonic);
+    const entropy = decodeWords(words, wordlist2);
+    aentropy(entropy);
+    return entropy;
+  }
+  function validateMnemonic(mnemonic, wordlist2) {
+    try {
+      mnemonicToEntropy(mnemonic, wordlist2);
+    } catch (e) {
+      return false;
+    }
+    return true;
+  }
+  var psalt = (passphrase) => {
+    if (typeof passphrase !== "string")
+      throw new TypeError("invalid passphrase type: " + typeof passphrase);
+    return nfkd("mnemonic" + passphrase);
+  };
+  function mnemonicToSeedSync(mnemonic, passphrase = "") {
+    return pbkdf2(sha512, normalize(mnemonic).nfkd, psalt(passphrase), {
+      c: 2048,
+      dkLen: 64
+    });
+  }
+
+  // node_modules/@scure/bip39/wordlists/english.js
+  var wordlist = /* @__PURE__ */ Object.freeze(`abandon
+ability
+able
+about
+above
+absent
+absorb
+abstract
+absurd
+abuse
+access
+accident
+account
+accuse
+achieve
+acid
+acoustic
+acquire
+across
+act
+action
+actor
+actress
+actual
+adapt
+add
+addict
+address
+adjust
+admit
+adult
+advance
+advice
+aerobic
+affair
+afford
+afraid
+again
+age
+agent
+agree
+ahead
+aim
+air
+airport
+aisle
+alarm
+album
+alcohol
+alert
+alien
+all
+alley
+allow
+almost
+alone
+alpha
+already
+also
+alter
+always
+amateur
+amazing
+among
+amount
+amused
+analyst
+anchor
+ancient
+anger
+angle
+angry
+animal
+ankle
+announce
+annual
+another
+answer
+antenna
+antique
+anxiety
+any
+apart
+apology
+appear
+apple
+approve
+april
+arch
+arctic
+area
+arena
+argue
+arm
+armed
+armor
+army
+around
+arrange
+arrest
+arrive
+arrow
+art
+artefact
+artist
+artwork
+ask
+aspect
+assault
+asset
+assist
+assume
+asthma
+athlete
+atom
+attack
+attend
+attitude
+attract
+auction
+audit
+august
+aunt
+author
+auto
+autumn
+average
+avocado
+avoid
+awake
+aware
+away
+awesome
+awful
+awkward
+axis
+baby
+bachelor
+bacon
+badge
+bag
+balance
+balcony
+ball
+bamboo
+banana
+banner
+bar
+barely
+bargain
+barrel
+base
+basic
+basket
+battle
+beach
+bean
+beauty
+because
+become
+beef
+before
+begin
+behave
+behind
+believe
+below
+belt
+bench
+benefit
+best
+betray
+better
+between
+beyond
+bicycle
+bid
+bike
+bind
+biology
+bird
+birth
+bitter
+black
+blade
+blame
+blanket
+blast
+bleak
+bless
+blind
+blood
+blossom
+blouse
+blue
+blur
+blush
+board
+boat
+body
+boil
+bomb
+bone
+bonus
+book
+boost
+border
+boring
+borrow
+boss
+bottom
+bounce
+box
+boy
+bracket
+brain
+brand
+brass
+brave
+bread
+breeze
+brick
+bridge
+brief
+bright
+bring
+brisk
+broccoli
+broken
+bronze
+broom
+brother
+brown
+brush
+bubble
+buddy
+budget
+buffalo
+build
+bulb
+bulk
+bullet
+bundle
+bunker
+burden
+burger
+burst
+bus
+business
+busy
+butter
+buyer
+buzz
+cabbage
+cabin
+cable
+cactus
+cage
+cake
+call
+calm
+camera
+camp
+can
+canal
+cancel
+candy
+cannon
+canoe
+canvas
+canyon
+capable
+capital
+captain
+car
+carbon
+card
+cargo
+carpet
+carry
+cart
+case
+cash
+casino
+castle
+casual
+cat
+catalog
+catch
+category
+cattle
+caught
+cause
+caution
+cave
+ceiling
+celery
+cement
+census
+century
+cereal
+certain
+chair
+chalk
+champion
+change
+chaos
+chapter
+charge
+chase
+chat
+cheap
+check
+cheese
+chef
+cherry
+chest
+chicken
+chief
+child
+chimney
+choice
+choose
+chronic
+chuckle
+chunk
+churn
+cigar
+cinnamon
+circle
+citizen
+city
+civil
+claim
+clap
+clarify
+claw
+clay
+clean
+clerk
+clever
+click
+client
+cliff
+climb
+clinic
+clip
+clock
+clog
+close
+cloth
+cloud
+clown
+club
+clump
+cluster
+clutch
+coach
+coast
+coconut
+code
+coffee
+coil
+coin
+collect
+color
+column
+combine
+come
+comfort
+comic
+common
+company
+concert
+conduct
+confirm
+congress
+connect
+consider
+control
+convince
+cook
+cool
+copper
+copy
+coral
+core
+corn
+correct
+cost
+cotton
+couch
+country
+couple
+course
+cousin
+cover
+coyote
+crack
+cradle
+craft
+cram
+crane
+crash
+crater
+crawl
+crazy
+cream
+credit
+creek
+crew
+cricket
+crime
+crisp
+critic
+crop
+cross
+crouch
+crowd
+crucial
+cruel
+cruise
+crumble
+crunch
+crush
+cry
+crystal
+cube
+culture
+cup
+cupboard
+curious
+current
+curtain
+curve
+cushion
+custom
+cute
+cycle
+dad
+damage
+damp
+dance
+danger
+daring
+dash
+daughter
+dawn
+day
+deal
+debate
+debris
+decade
+december
+decide
+decline
+decorate
+decrease
+deer
+defense
+define
+defy
+degree
+delay
+deliver
+demand
+demise
+denial
+dentist
+deny
+depart
+depend
+deposit
+depth
+deputy
+derive
+describe
+desert
+design
+desk
+despair
+destroy
+detail
+detect
+develop
+device
+devote
+diagram
+dial
+diamond
+diary
+dice
+diesel
+diet
+differ
+digital
+dignity
+dilemma
+dinner
+dinosaur
+direct
+dirt
+disagree
+discover
+disease
+dish
+dismiss
+disorder
+display
+distance
+divert
+divide
+divorce
+dizzy
+doctor
+document
+dog
+doll
+dolphin
+domain
+donate
+donkey
+donor
+door
+dose
+double
+dove
+draft
+dragon
+drama
+drastic
+draw
+dream
+dress
+drift
+drill
+drink
+drip
+drive
+drop
+drum
+dry
+duck
+dumb
+dune
+during
+dust
+dutch
+duty
+dwarf
+dynamic
+eager
+eagle
+early
+earn
+earth
+easily
+east
+easy
+echo
+ecology
+economy
+edge
+edit
+educate
+effort
+egg
+eight
+either
+elbow
+elder
+electric
+elegant
+element
+elephant
+elevator
+elite
+else
+embark
+embody
+embrace
+emerge
+emotion
+employ
+empower
+empty
+enable
+enact
+end
+endless
+endorse
+enemy
+energy
+enforce
+engage
+engine
+enhance
+enjoy
+enlist
+enough
+enrich
+enroll
+ensure
+enter
+entire
+entry
+envelope
+episode
+equal
+equip
+era
+erase
+erode
+erosion
+error
+erupt
+escape
+essay
+essence
+estate
+eternal
+ethics
+evidence
+evil
+evoke
+evolve
+exact
+example
+excess
+exchange
+excite
+exclude
+excuse
+execute
+exercise
+exhaust
+exhibit
+exile
+exist
+exit
+exotic
+expand
+expect
+expire
+explain
+expose
+express
+extend
+extra
+eye
+eyebrow
+fabric
+face
+faculty
+fade
+faint
+faith
+fall
+false
+fame
+family
+famous
+fan
+fancy
+fantasy
+farm
+fashion
+fat
+fatal
+father
+fatigue
+fault
+favorite
+feature
+february
+federal
+fee
+feed
+feel
+female
+fence
+festival
+fetch
+fever
+few
+fiber
+fiction
+field
+figure
+file
+film
+filter
+final
+find
+fine
+finger
+finish
+fire
+firm
+first
+fiscal
+fish
+fit
+fitness
+fix
+flag
+flame
+flash
+flat
+flavor
+flee
+flight
+flip
+float
+flock
+floor
+flower
+fluid
+flush
+fly
+foam
+focus
+fog
+foil
+fold
+follow
+food
+foot
+force
+forest
+forget
+fork
+fortune
+forum
+forward
+fossil
+foster
+found
+fox
+fragile
+frame
+frequent
+fresh
+friend
+fringe
+frog
+front
+frost
+frown
+frozen
+fruit
+fuel
+fun
+funny
+furnace
+fury
+future
+gadget
+gain
+galaxy
+gallery
+game
+gap
+garage
+garbage
+garden
+garlic
+garment
+gas
+gasp
+gate
+gather
+gauge
+gaze
+general
+genius
+genre
+gentle
+genuine
+gesture
+ghost
+giant
+gift
+giggle
+ginger
+giraffe
+girl
+give
+glad
+glance
+glare
+glass
+glide
+glimpse
+globe
+gloom
+glory
+glove
+glow
+glue
+goat
+goddess
+gold
+good
+goose
+gorilla
+gospel
+gossip
+govern
+gown
+grab
+grace
+grain
+grant
+grape
+grass
+gravity
+great
+green
+grid
+grief
+grit
+grocery
+group
+grow
+grunt
+guard
+guess
+guide
+guilt
+guitar
+gun
+gym
+habit
+hair
+half
+hammer
+hamster
+hand
+happy
+harbor
+hard
+harsh
+harvest
+hat
+have
+hawk
+hazard
+head
+health
+heart
+heavy
+hedgehog
+height
+hello
+helmet
+help
+hen
+hero
+hidden
+high
+hill
+hint
+hip
+hire
+history
+hobby
+hockey
+hold
+hole
+holiday
+hollow
+home
+honey
+hood
+hope
+horn
+horror
+horse
+hospital
+host
+hotel
+hour
+hover
+hub
+huge
+human
+humble
+humor
+hundred
+hungry
+hunt
+hurdle
+hurry
+hurt
+husband
+hybrid
+ice
+icon
+idea
+identify
+idle
+ignore
+ill
+illegal
+illness
+image
+imitate
+immense
+immune
+impact
+impose
+improve
+impulse
+inch
+include
+income
+increase
+index
+indicate
+indoor
+industry
+infant
+inflict
+inform
+inhale
+inherit
+initial
+inject
+injury
+inmate
+inner
+innocent
+input
+inquiry
+insane
+insect
+inside
+inspire
+install
+intact
+interest
+into
+invest
+invite
+involve
+iron
+island
+isolate
+issue
+item
+ivory
+jacket
+jaguar
+jar
+jazz
+jealous
+jeans
+jelly
+jewel
+job
+join
+joke
+journey
+joy
+judge
+juice
+jump
+jungle
+junior
+junk
+just
+kangaroo
+keen
+keep
+ketchup
+key
+kick
+kid
+kidney
+kind
+kingdom
+kiss
+kit
+kitchen
+kite
+kitten
+kiwi
+knee
+knife
+knock
+know
+lab
+label
+labor
+ladder
+lady
+lake
+lamp
+language
+laptop
+large
+later
+latin
+laugh
+laundry
+lava
+law
+lawn
+lawsuit
+layer
+lazy
+leader
+leaf
+learn
+leave
+lecture
+left
+leg
+legal
+legend
+leisure
+lemon
+lend
+length
+lens
+leopard
+lesson
+letter
+level
+liar
+liberty
+library
+license
+life
+lift
+light
+like
+limb
+limit
+link
+lion
+liquid
+list
+little
+live
+lizard
+load
+loan
+lobster
+local
+lock
+logic
+lonely
+long
+loop
+lottery
+loud
+lounge
+love
+loyal
+lucky
+luggage
+lumber
+lunar
+lunch
+luxury
+lyrics
+machine
+mad
+magic
+magnet
+maid
+mail
+main
+major
+make
+mammal
+man
+manage
+mandate
+mango
+mansion
+manual
+maple
+marble
+march
+margin
+marine
+market
+marriage
+mask
+mass
+master
+match
+material
+math
+matrix
+matter
+maximum
+maze
+meadow
+mean
+measure
+meat
+mechanic
+medal
+media
+melody
+melt
+member
+memory
+mention
+menu
+mercy
+merge
+merit
+merry
+mesh
+message
+metal
+method
+middle
+midnight
+milk
+million
+mimic
+mind
+minimum
+minor
+minute
+miracle
+mirror
+misery
+miss
+mistake
+mix
+mixed
+mixture
+mobile
+model
+modify
+mom
+moment
+monitor
+monkey
+monster
+month
+moon
+moral
+more
+morning
+mosquito
+mother
+motion
+motor
+mountain
+mouse
+move
+movie
+much
+muffin
+mule
+multiply
+muscle
+museum
+mushroom
+music
+must
+mutual
+myself
+mystery
+myth
+naive
+name
+napkin
+narrow
+nasty
+nation
+nature
+near
+neck
+need
+negative
+neglect
+neither
+nephew
+nerve
+nest
+net
+network
+neutral
+never
+news
+next
+nice
+night
+noble
+noise
+nominee
+noodle
+normal
+north
+nose
+notable
+note
+nothing
+notice
+novel
+now
+nuclear
+number
+nurse
+nut
+oak
+obey
+object
+oblige
+obscure
+observe
+obtain
+obvious
+occur
+ocean
+october
+odor
+off
+offer
+office
+often
+oil
+okay
+old
+olive
+olympic
+omit
+once
+one
+onion
+online
+only
+open
+opera
+opinion
+oppose
+option
+orange
+orbit
+orchard
+order
+ordinary
+organ
+orient
+original
+orphan
+ostrich
+other
+outdoor
+outer
+output
+outside
+oval
+oven
+over
+own
+owner
+oxygen
+oyster
+ozone
+pact
+paddle
+page
+pair
+palace
+palm
+panda
+panel
+panic
+panther
+paper
+parade
+parent
+park
+parrot
+party
+pass
+patch
+path
+patient
+patrol
+pattern
+pause
+pave
+payment
+peace
+peanut
+pear
+peasant
+pelican
+pen
+penalty
+pencil
+people
+pepper
+perfect
+permit
+person
+pet
+phone
+photo
+phrase
+physical
+piano
+picnic
+picture
+piece
+pig
+pigeon
+pill
+pilot
+pink
+pioneer
+pipe
+pistol
+pitch
+pizza
+place
+planet
+plastic
+plate
+play
+please
+pledge
+pluck
+plug
+plunge
+poem
+poet
+point
+polar
+pole
+police
+pond
+pony
+pool
+popular
+portion
+position
+possible
+post
+potato
+pottery
+poverty
+powder
+power
+practice
+praise
+predict
+prefer
+prepare
+present
+pretty
+prevent
+price
+pride
+primary
+print
+priority
+prison
+private
+prize
+problem
+process
+produce
+profit
+program
+project
+promote
+proof
+property
+prosper
+protect
+proud
+provide
+public
+pudding
+pull
+pulp
+pulse
+pumpkin
+punch
+pupil
+puppy
+purchase
+purity
+purpose
+purse
+push
+put
+puzzle
+pyramid
+quality
+quantum
+quarter
+question
+quick
+quit
+quiz
+quote
+rabbit
+raccoon
+race
+rack
+radar
+radio
+rail
+rain
+raise
+rally
+ramp
+ranch
+random
+range
+rapid
+rare
+rate
+rather
+raven
+raw
+razor
+ready
+real
+reason
+rebel
+rebuild
+recall
+receive
+recipe
+record
+recycle
+reduce
+reflect
+reform
+refuse
+region
+regret
+regular
+reject
+relax
+release
+relief
+rely
+remain
+remember
+remind
+remove
+render
+renew
+rent
+reopen
+repair
+repeat
+replace
+report
+require
+rescue
+resemble
+resist
+resource
+response
+result
+retire
+retreat
+return
+reunion
+reveal
+review
+reward
+rhythm
+rib
+ribbon
+rice
+rich
+ride
+ridge
+rifle
+right
+rigid
+ring
+riot
+ripple
+risk
+ritual
+rival
+river
+road
+roast
+robot
+robust
+rocket
+romance
+roof
+rookie
+room
+rose
+rotate
+rough
+round
+route
+royal
+rubber
+rude
+rug
+rule
+run
+runway
+rural
+sad
+saddle
+sadness
+safe
+sail
+salad
+salmon
+salon
+salt
+salute
+same
+sample
+sand
+satisfy
+satoshi
+sauce
+sausage
+save
+say
+scale
+scan
+scare
+scatter
+scene
+scheme
+school
+science
+scissors
+scorpion
+scout
+scrap
+screen
+script
+scrub
+sea
+search
+season
+seat
+second
+secret
+section
+security
+seed
+seek
+segment
+select
+sell
+seminar
+senior
+sense
+sentence
+series
+service
+session
+settle
+setup
+seven
+shadow
+shaft
+shallow
+share
+shed
+shell
+sheriff
+shield
+shift
+shine
+ship
+shiver
+shock
+shoe
+shoot
+shop
+short
+shoulder
+shove
+shrimp
+shrug
+shuffle
+shy
+sibling
+sick
+side
+siege
+sight
+sign
+silent
+silk
+silly
+silver
+similar
+simple
+since
+sing
+siren
+sister
+situate
+six
+size
+skate
+sketch
+ski
+skill
+skin
+skirt
+skull
+slab
+slam
+sleep
+slender
+slice
+slide
+slight
+slim
+slogan
+slot
+slow
+slush
+small
+smart
+smile
+smoke
+smooth
+snack
+snake
+snap
+sniff
+snow
+soap
+soccer
+social
+sock
+soda
+soft
+solar
+soldier
+solid
+solution
+solve
+someone
+song
+soon
+sorry
+sort
+soul
+sound
+soup
+source
+south
+space
+spare
+spatial
+spawn
+speak
+special
+speed
+spell
+spend
+sphere
+spice
+spider
+spike
+spin
+spirit
+split
+spoil
+sponsor
+spoon
+sport
+spot
+spray
+spread
+spring
+spy
+square
+squeeze
+squirrel
+stable
+stadium
+staff
+stage
+stairs
+stamp
+stand
+start
+state
+stay
+steak
+steel
+stem
+step
+stereo
+stick
+still
+sting
+stock
+stomach
+stone
+stool
+story
+stove
+strategy
+street
+strike
+strong
+struggle
+student
+stuff
+stumble
+style
+subject
+submit
+subway
+success
+such
+sudden
+suffer
+sugar
+suggest
+suit
+summer
+sun
+sunny
+sunset
+super
+supply
+supreme
+sure
+surface
+surge
+surprise
+surround
+survey
+suspect
+sustain
+swallow
+swamp
+swap
+swarm
+swear
+sweet
+swift
+swim
+swing
+switch
+sword
+symbol
+symptom
+syrup
+system
+table
+tackle
+tag
+tail
+talent
+talk
+tank
+tape
+target
+task
+taste
+tattoo
+taxi
+teach
+team
+tell
+ten
+tenant
+tennis
+tent
+term
+test
+text
+thank
+that
+theme
+then
+theory
+there
+they
+thing
+this
+thought
+three
+thrive
+throw
+thumb
+thunder
+ticket
+tide
+tiger
+tilt
+timber
+time
+tiny
+tip
+tired
+tissue
+title
+toast
+tobacco
+today
+toddler
+toe
+together
+toilet
+token
+tomato
+tomorrow
+tone
+tongue
+tonight
+tool
+tooth
+top
+topic
+topple
+torch
+tornado
+tortoise
+toss
+total
+tourist
+toward
+tower
+town
+toy
+track
+trade
+traffic
+tragic
+train
+transfer
+trap
+trash
+travel
+tray
+treat
+tree
+trend
+trial
+tribe
+trick
+trigger
+trim
+trip
+trophy
+trouble
+truck
+true
+truly
+trumpet
+trust
+truth
+try
+tube
+tuition
+tumble
+tuna
+tunnel
+turkey
+turn
+turtle
+twelve
+twenty
+twice
+twin
+twist
+two
+type
+typical
+ugly
+umbrella
+unable
+unaware
+uncle
+uncover
+under
+undo
+unfair
+unfold
+unhappy
+uniform
+unique
+unit
+universe
+unknown
+unlock
+until
+unusual
+unveil
+update
+upgrade
+uphold
+upon
+upper
+upset
+urban
+urge
+usage
+use
+used
+useful
+useless
+usual
+utility
+vacant
+vacuum
+vague
+valid
+valley
+valve
+van
+vanish
+vapor
+various
+vast
+vault
+vehicle
+velvet
+vendor
+venture
+venue
+verb
+verify
+version
+very
+vessel
+veteran
+viable
+vibrant
+vicious
+victory
+video
+view
+village
+vintage
+violin
+virtual
+virus
+visa
+visit
+visual
+vital
+vivid
+vocal
+voice
+void
+volcano
+volume
+vote
+voyage
+wage
+wagon
+wait
+walk
+wall
+walnut
+want
+warfare
+warm
+warrior
+wash
+wasp
+waste
+water
+wave
+way
+wealth
+weapon
+wear
+weasel
+weather
+web
+wedding
+weekend
+weird
+welcome
+west
+wet
+whale
+what
+wheat
+wheel
+when
+where
+whip
+whisper
+wide
+width
+wife
+wild
+will
+win
+window
+wine
+wing
+wink
+winner
+winter
+wire
+wisdom
+wise
+wish
+witness
+wolf
+woman
+wonder
+wood
+wool
+word
+work
+world
+worry
+worth
+wrap
+wreck
+wrestle
+wrist
+write
+wrong
+yard
+year
+yellow
+you
+young
+youth
+zebra
+zero
+zone
+zoo`.split("\n"));
+
   // src/vendor/offline-vendor.js
   globalThis.SocVendor = Object.freeze({
     sha256,
@@ -6317,6 +8657,9 @@ footer.foot {
     x25519,
     chacha20poly1305,
     HDKey,
+    validateMnemonic,
+    mnemonicToSeedSync,
+    bip39EnglishWordlist: wordlist,
     base64,
     createBase58check,
     bech32m,
@@ -6326,7 +8669,7 @@ footer.foot {
 </script>
 <!-- VENDOR:END -->
 
-<!-- APP:BEGIN sha256=2f81c1f6c6f104c361d5e95caa316cab4b29a6fa96cf84ba3f2c049449cb21b2 -->
+<!-- APP:BEGIN sha256=fb96e00382123fea8cf4f0ccfafa5711774e9feb1888e2133007bc128f76b559 -->
 <script>
 /*!
  * SOC-COIN-v1 first-party application bundle for offline-claim.html (unminified, deterministic build)
@@ -6354,6 +8697,9 @@ footer.foot {
     "x25519",
     "chacha20poly1305",
     "HDKey",
+    "validateMnemonic",
+    "mnemonicToSeedSync",
+    "bip39EnglishWordlist",
     "base64",
     "createBase58check",
     "bech32m",
@@ -6421,6 +8767,9 @@ footer.foot {
     const out = new Uint8Array(len);
     if (typeof globalThis.crypto !== "undefined" && typeof globalThis.crypto.getRandomValues === "function") {
       globalThis.crypto.getRandomValues(out);
+      if (len >= 16 && isAllZeroBytes(out)) {
+        throw new Error("CSPRNG returned all-zero bytes");
+      }
       return out;
     }
     throw new Error("No cryptographically secure random source available");
@@ -7124,6 +9473,58 @@ footer.foot {
     };
   }
 
+  // src/shared/artifact-names.js
+  var CHAIN_SLUGS = Object.freeze({
+    "kaspa-mainnet": "kaspa",
+    "btc-mainnet": "btc"
+  });
+  var ANCHOR_TX_FILENAME_RE = /^1-anchor-(kaspa|btc)-[0-9a-f]{8}\.json$/;
+  var REVEAL_TX_FILENAME_RE = /^2-reveal-(kaspa|btc)-[0-9a-f]{8}\.json$/;
+  var PRIVATE_MSG_TX_FILENAME_RE = /^3-private-msg-(kaspa|btc)-[0-9a-f]{8}\.json$/;
+  var SUBMIT_MSG_TX_FILENAME_RE = /^(2-reveal|3-private-msg)-(kaspa|btc)-[0-9a-f]{8}\.json$/;
+  var COMMIT64_RE = /^[0-9a-f]{64}$/;
+  function chainSlug(chain) {
+    if (typeof chain === "string" && Object.prototype.hasOwnProperty.call(CHAIN_SLUGS, chain)) {
+      return CHAIN_SLUGS[chain];
+    }
+    throw new Error(
+      "Unsupported chain for artifact filename: " + JSON.stringify(chain) + " (expected kaspa-mainnet or btc-mainnet)"
+    );
+  }
+  function commitPrefix8(commitHex) {
+    if (typeof commitHex !== "string" || !COMMIT64_RE.test(commitHex)) {
+      throw new Error("commit / ref_commit must be 64 lowercase hex chars for artifact filename");
+    }
+    return commitHex.slice(0, 8);
+  }
+  function anchorTxFilename(chain, commitHex) {
+    return "1-anchor-" + chainSlug(chain) + "-" + commitPrefix8(commitHex) + ".json";
+  }
+  function revealTxFilename(chain, refCommitHex) {
+    return "2-reveal-" + chainSlug(chain) + "-" + commitPrefix8(refCommitHex) + ".json";
+  }
+  function privateMsgTxFilename(chain, refCommitHex) {
+    return "3-private-msg-" + chainSlug(chain) + "-" + commitPrefix8(refCommitHex) + ".json";
+  }
+  function backupRevealEncFilename(chain, commitHex) {
+    return "backup-reveal-ciphertext-" + chainSlug(chain) + "-" + commitPrefix8(commitHex) + ".enc";
+  }
+  function backupRevealB64Filename(chain, commitHex) {
+    return "backup-reveal-ciphertext-" + chainSlug(chain) + "-" + commitPrefix8(commitHex) + ".b64";
+  }
+  function backupPrivacyEncFilename(chain, commitHex) {
+    return "backup-private-msg-ciphertext-" + chainSlug(chain) + "-" + commitPrefix8(commitHex) + ".enc";
+  }
+  function backupPrivacyB64Filename(chain, commitHex) {
+    return "backup-private-msg-ciphertext-" + chainSlug(chain) + "-" + commitPrefix8(commitHex) + ".b64";
+  }
+  function backupFollowupPrivacyEncFilename(chain, refCommitHex) {
+    return "backup-followup-private-msg-" + chainSlug(chain) + "-" + commitPrefix8(refCommitHex) + ".enc";
+  }
+  function backupFollowupPrivacyB64Filename(chain, refCommitHex) {
+    return "backup-followup-private-msg-" + chainSlug(chain) + "-" + commitPrefix8(refCommitHex) + ".b64";
+  }
+
   // src/shared/x25519-check.js
   var x25519_check_exports = {};
   __export(x25519_check_exports, {
@@ -7197,6 +9598,8 @@ footer.foot {
     EIP712_DOMAIN_NAME: () => EIP712_DOMAIN_NAME,
     EIP712_DOMAIN_TYPEHASH: () => EIP712_DOMAIN_TYPEHASH,
     EIP712_DOMAIN_VERSION: () => EIP712_DOMAIN_VERSION,
+    FIRST_ANCHOR_SELECTOR: () => FIRST_ANCHOR_SELECTOR,
+    FIRST_ANCHOR_SELECTOR_HEX: () => FIRST_ANCHOR_SELECTOR_HEX,
     MAX_ANCHORED_LOG_DATA_BYTES: () => MAX_ANCHORED_LOG_DATA_BYTES,
     MAX_ANCHOR_CALLDATA_BYTES: () => MAX_ANCHOR_CALLDATA_BYTES,
     MAX_ANCHOR_MSG_JSON_BYTES: () => MAX_ANCHOR_MSG_JSON_BYTES,
@@ -7217,6 +9620,7 @@ footer.foot {
     decodeAnchorCalldata: () => decodeAnchorCalldata,
     decodeAnchoredBlockReturn: () => decodeAnchoredBlockReturn,
     decodeAnchoredLogData: () => decodeAnchoredLogData,
+    decodeFirstAnchorReturn: () => decodeFirstAnchorReturn,
     decodeMessageSubmittedLogData: () => decodeMessageSubmittedLogData,
     decodePrivacyPubkeyReturn: () => decodePrivacyPubkeyReturn,
     decodeSubmitMessageCalldata: () => decodeSubmitMessageCalldata,
@@ -7228,6 +9632,7 @@ footer.foot {
     encodeAnchorCalldata: () => encodeAnchorCalldata,
     encodeAnchoredBlockCalldata: () => encodeAnchoredBlockCalldata,
     encodeAnchoredLogData: () => encodeAnchoredLogData,
+    encodeFirstAnchorCalldata: () => encodeFirstAnchorCalldata,
     encodeMessageSubmittedLogData: () => encodeMessageSubmittedLogData,
     encodePrivacyPubkeyCall: () => encodePrivacyPubkeyCall,
     encodeSubmitMessageCalldata: () => encodeSubmitMessageCalldata,
@@ -7261,6 +9666,8 @@ footer.foot {
   var PRIVACY_PUBKEY_SELECTOR = "0x6d8d2b72";
   var ANCHORED_BLOCK_SELECTOR = "0x86a36449";
   var ANCHORED_BLOCK_SELECTOR_HEX = "86a36449";
+  var FIRST_ANCHOR_SELECTOR = "0x6d3db7c2";
+  var FIRST_ANCHOR_SELECTOR_HEX = "6d3db7c2";
   var ANCHORED_EVENT_TOPIC0 = "0xc669825d43094bb8c9991b4a2b7f3e7e3a22466c994b49714ccb25a4cbdf06d9";
   var MESSAGE_SUBMITTED_EVENT_TOPIC0 = "0x5da5b894a063b82fbfd297c5eb75c33a1e5d02792f8df33ff2bb7ed6a2ca67cc";
   var MAX_MESSAGE_JSON_BYTES = 16384;
@@ -7680,6 +10087,9 @@ footer.foot {
   function encodeSignedCalldata(cfg, pTagAddr, hash32, msgJson, sig65) {
     const pTag20 = parseNonZeroEthAddress20(pTagAddr, cfg.pTagLabel);
     const h32 = asFixedBytes(hash32, 32, cfg.hashLabel, true);
+    if (isAllZeroBytes(h32)) {
+      throw new Error(cfg.hashLabel + " must not be all-zero");
+    }
     const tail = encodeMsgSigTail(msgJson, sig65, {
       maxMsgBytes: cfg.maxMsgBytes,
       offMsg: 128,
@@ -7708,6 +10118,9 @@ footer.foot {
     const body = raw.subarray(4);
     const { addr20: pTag20, address: pTag } = readCanonicalAbiAddressWord(body, 0, cfg.calldataLabel + " pTag");
     const hash32 = body.slice(32, 64);
+    if (isAllZeroBytes(hash32)) {
+      throw new Error(cfg.calldataLabel + " " + cfg.hashLabel + " must not be all-zero");
+    }
     const offMsg = readAbiUintWord(body, 64, "msgJson offset");
     const offSig = readAbiUintWord(body, 96, "sig offset");
     if (offMsg !== 128) {
@@ -7907,6 +10320,9 @@ footer.foot {
     if (!/^[0-9a-f]{64}$/.test(commitClean)) {
       throw new Error("Invalid 32-byte refCommit hex for anchoredBlock calldata");
     }
+    if (/^0{64}$/.test(commitClean)) {
+      throw new Error("refCommit must not be all-zero for anchoredBlock calldata");
+    }
     return "0x" + ANCHORED_BLOCK_SELECTOR_HEX + "000000000000000000000000" + normPTag + "000000000000000000000000" + normFrom + commitClean;
   }
   function decodeUint256Return(hexReturn) {
@@ -7929,6 +10345,78 @@ footer.foot {
     return BigInt(clean);
   }
   var decodeAnchoredBlockReturn = decodeUint256Return;
+  function encodeFirstAnchorCalldata(pTagAddr) {
+    const normPTag = requireStrictEip55Address(pTagAddr, "pTag").toLowerCase().slice(2);
+    return "0x" + FIRST_ANCHOR_SELECTOR_HEX + "0".repeat(24) + normPTag;
+  }
+  function decodeFirstAnchorReturn(hexReturn) {
+    if (typeof hexReturn !== "string") {
+      throw makeAbiError("firstAnchor() eth_call returned non-string response", "invalid_abi");
+    }
+    const clean = hexReturn.trim();
+    if (clean === "0x" || clean === "0X" || clean === "") {
+      throw makeAbiError(
+        "Contract returned empty data (0x) for firstAnchor(): target address has no deployed SocCoinInbox contract (or an older version without firstAnchor) on this network",
+        "empty_code"
+      );
+    }
+    if (!/^0x[0-9a-fA-F]{320}$/.test(clean)) {
+      throw makeAbiError(
+        "Invalid firstAnchor() return: expected 160 bytes (0x + 320 hex chars)",
+        "invalid_abi"
+      );
+    }
+    const body = clean.slice(2).toLowerCase();
+    const w = [0, 1, 2, 3, 4].map((i) => body.slice(i * 64, (i + 1) * 64));
+    const zeros = (n) => "0".repeat(n);
+    if (w[0].slice(0, 24) !== zeros(24)) {
+      throw makeAbiError("firstAnchor() prover word has non-zero high 12 bytes", "invalid_abi");
+    }
+    if (w[1].slice(0, 52) !== zeros(52)) {
+      throw makeAbiError("firstAnchor() blockNumber word has non-zero high 26 bytes (uint48 overflow)", "invalid_abi");
+    }
+    if (w[2].slice(0, 52) !== zeros(52)) {
+      throw makeAbiError("firstAnchor() firstConflictBlock word has non-zero high 26 bytes (uint48 overflow)", "invalid_abi");
+    }
+    const proverHex = w[0].slice(24);
+    const blockNumber = BigInt("0x" + w[1]);
+    const firstConflictBlock = BigInt("0x" + w[2]);
+    const commit = w[3];
+    const msgJsonHash = w[4];
+    const zero64 = zeros(64);
+    if (proverHex === zeros(40)) {
+      if (blockNumber !== 0n || firstConflictBlock !== 0n || commit !== zero64 || msgJsonHash !== zero64) {
+        throw makeAbiError("firstAnchor() unanchored record has non-zero fields", "invalid_abi");
+      }
+      return {
+        anchored: false,
+        prover: null,
+        blockNumber: 0n,
+        firstConflictBlock: 0n,
+        hasConflict: false,
+        commit: zero64,
+        msgJsonHash: zero64
+      };
+    }
+    if (blockNumber === 0n) {
+      throw makeAbiError("firstAnchor() anchored record has zero blockNumber", "invalid_abi");
+    }
+    if (commit === zero64) {
+      throw makeAbiError("firstAnchor() anchored record has zero commit", "invalid_abi");
+    }
+    if (firstConflictBlock !== 0n && firstConflictBlock < blockNumber) {
+      throw makeAbiError("firstAnchor() firstConflictBlock precedes blockNumber", "invalid_abi");
+    }
+    return {
+      anchored: true,
+      prover: toEip55Address(proverHex),
+      blockNumber,
+      firstConflictBlock,
+      hasConflict: firstConflictBlock !== 0n,
+      commit,
+      msgJsonHash
+    };
+  }
 
   // src/offline/sign.js
   var sign_exports = {};
@@ -8017,7 +10505,6 @@ footer.foot {
     hkdfSha256Extract: () => hkdfSha256Extract,
     hpkeDecap: () => hpkeDecap,
     hpkeDecrypt: () => hpkeDecrypt,
-    hpkeDeriveKeyPair: () => hpkeDeriveKeyPair,
     hpkeEncap: () => hpkeEncap,
     hpkeEncrypt: () => hpkeEncrypt,
     hpkeKeyScheduleBase: () => hpkeKeyScheduleBase,
@@ -8046,7 +10533,7 @@ footer.foot {
   // soc-vendor-global:@noble/ciphers/chacha.js
   var { chacha20poly1305 } = globalThis.SocVendor;
 
-  // src/offline/hpke.js
+  // src/offline/hpke-core.js
   var HPKE_DOMAIN = "SOC-COIN-v1/hpke";
   var HPKE_DOMAIN_BYTES = utf8Encode(HPKE_DOMAIN);
   var PRIVACY_HPKE_DOMAIN = "SOC-COIN-v1/privacy-hpke";
@@ -8212,14 +10699,18 @@ footer.foot {
     const ikmOwned = !isUint8Array(ikm);
     const ikmBytes = ikmOwned ? hexToBytes(ikm, true) : toLocalUint8Array(ikm);
     let dkpPrk = null;
+    let sk = null;
     try {
       if (ikmBytes.length < 32) {
         throw new Error("HPKE DeriveKeyPair ikm must be at least 32 bytes");
       }
       dkpPrk = hpkeLabeledExtract(HPKE_KEM_SUITE_ID, EMPTY_BYTES, HPKE_LABEL_DKP_PRK, ikmBytes);
-      const sk = hpkeLabeledExpand(HPKE_KEM_SUITE_ID, dkpPrk, HPKE_LABEL_SK, EMPTY_BYTES, 32);
+      sk = hpkeLabeledExpand(HPKE_KEM_SUITE_ID, dkpPrk, HPKE_LABEL_SK, EMPTY_BYTES, 32);
       const pk = x25519.getPublicKey(sk);
       return { sk, pk };
+    } catch (error) {
+      if (sk) sk.fill(0);
+      throw error;
     } finally {
       if (dkpPrk) dkpPrk.fill(0);
       if (ikmOwned) ikmBytes.fill(0);
@@ -8231,33 +10722,6 @@ footer.foot {
       return hpkeLabeledExpand(HPKE_KEM_SUITE_ID, eaePrk, HPKE_LABEL_SHARED_SECRET, kemContext, 32);
     } finally {
       eaePrk.fill(0);
-    }
-  }
-  function hpkeEncap(pkR, ephIkmOpt) {
-    const pkRBytes = validateX25519Pubkey32(pkR, "HPKE pkR");
-    const isLocalIkm = ephIkmOpt === void 0 || ephIkmOpt === null;
-    const ikmOwned = isLocalIkm || !isUint8Array(ephIkmOpt);
-    const ikmBytes = isLocalIkm ? getRandomBytes(32) : isUint8Array(ephIkmOpt) ? toLocalUint8Array(ephIkmOpt) : hexToBytes(ephIkmOpt, true);
-    let skE = null;
-    let dh = null;
-    try {
-      if (!isLocalIkm && ikmBytes.length < 32) {
-        throw new Error("HPKE ephIkm must be at least 32 bytes");
-      }
-      const kp = hpkeDeriveKeyPair(ikmBytes);
-      skE = kp.sk;
-      const enc = validateX25519Pubkey32(kp.pk, "HPKE enc");
-      dh = x25519ScalarMult(skE, pkRBytes);
-      if (isAllZeroBytes(dh)) {
-        throw new Error("HPKE Encap produced all-zero X25519 shared secret");
-      }
-      const kemContext = concatBytes(enc, pkRBytes);
-      const sharedSecret = hpkeExtractAndExpand(dh, kemContext);
-      return { sharedSecret, enc };
-    } finally {
-      if (ikmOwned) ikmBytes.fill(0);
-      if (skE) skE.fill(0);
-      if (dh) dh.fill(0);
     }
   }
   function hpkeDecap(enc, skR) {
@@ -8286,39 +10750,24 @@ footer.foot {
     const ssOwned = !isUint8Array(sharedSecret);
     const ss = asFixedBytes(sharedSecret, 32, "HPKE sharedSecret", true);
     let secret = null;
+    let key = null;
+    let baseNonce = null;
     try {
       const pskIdHash = hpkeLabeledExtract(HPKE_SUITE_ID, EMPTY_BYTES, HPKE_LABEL_PSK_ID_HASH, EMPTY_BYTES);
       const infoHash = hpkeLabeledExtract(HPKE_SUITE_ID, EMPTY_BYTES, HPKE_LABEL_INFO_HASH, infoBytes);
       const keyScheduleContext = concatBytes(new Uint8Array([HPKE_MODE_BASE]), pskIdHash, infoHash);
       secret = hpkeLabeledExtract(HPKE_SUITE_ID, ss, HPKE_LABEL_SECRET, EMPTY_BYTES);
-      const key = hpkeLabeledExpand(HPKE_SUITE_ID, secret, HPKE_LABEL_KEY, keyScheduleContext, 32);
-      const baseNonce = hpkeLabeledExpand(HPKE_SUITE_ID, secret, HPKE_LABEL_BASE_NONCE, keyScheduleContext, 12);
+      key = hpkeLabeledExpand(HPKE_SUITE_ID, secret, HPKE_LABEL_KEY, keyScheduleContext, 32);
+      baseNonce = hpkeLabeledExpand(HPKE_SUITE_ID, secret, HPKE_LABEL_BASE_NONCE, keyScheduleContext, 12);
       const exporterSecret = hpkeLabeledExpand(HPKE_SUITE_ID, secret, HPKE_LABEL_EXP, keyScheduleContext, 32);
       return { key, baseNonce, exporterSecret };
+    } catch (error) {
+      if (key) key.fill(0);
+      if (baseNonce) baseNonce.fill(0);
+      throw error;
     } finally {
       if (secret) secret.fill(0);
       if (ssOwned) ss.fill(0);
-    }
-  }
-  function hpkeSealBase(pkR, info, aad, pt, ephIkmOpt) {
-    let sharedSecret = null;
-    let key = null;
-    let baseNonce = null;
-    let exporterSecret = null;
-    try {
-      const encap = hpkeEncap(pkR, ephIkmOpt);
-      sharedSecret = encap.sharedSecret;
-      const ks = hpkeKeyScheduleBase(sharedSecret, info);
-      key = ks.key;
-      baseNonce = ks.baseNonce;
-      exporterSecret = ks.exporterSecret;
-      const ct = chacha20Poly1305Encrypt(key, baseNonce, pt, aad);
-      return { enc: encap.enc, ct };
-    } finally {
-      if (sharedSecret) sharedSecret.fill(0);
-      if (key) key.fill(0);
-      if (baseNonce) baseNonce.fill(0);
-      if (exporterSecret) exporterSecret.fill(0);
     }
   }
   function hpkeOpenBase(enc, skR, info, aad, ct) {
@@ -8525,37 +10974,6 @@ footer.foot {
       ctx
     );
   }
-  function hpkeEncrypt(recipientPub32, plaintext, domainOpt, ephIkmOpt) {
-    let domainArg = domainOpt;
-    let ikmArg = ephIkmOpt;
-    let contextArg = EMPTY_BYTES;
-    let pubLabel = "VERIFIER_PUBKEY";
-    if (domainOpt && typeof domainOpt === "object" && !isUint8Array(domainOpt)) {
-      domainArg = domainOpt.domain;
-      ikmArg = ephIkmOpt !== void 0 ? ephIkmOpt : domainOpt.ikm;
-      if (domainOpt.context !== void 0 && domainOpt.context !== null) {
-        if (!isUint8Array(domainOpt.context)) {
-          throw new Error("HPKE context must be a Uint8Array");
-        }
-        contextArg = toLocalUint8Array(domainOpt.context);
-      }
-      if (domainOpt.pubLabel) pubLabel = domainOpt.pubLabel;
-    }
-    const vPub32 = validateX25519Pubkey32(recipientPub32, pubLabel);
-    const domainBytes = resolveHpkeDomainBytes(domainArg);
-    const ptOwned = typeof plaintext === "string";
-    const ptBytes = ptOwned ? utf8Encode(plaintext) : isUint8Array(plaintext) ? toLocalUint8Array(plaintext) : null;
-    if (!ptBytes) {
-      throw new Error("HPKE plaintext must be a Uint8Array or UTF-8 string");
-    }
-    try {
-      const info = buildHpkeEnvelopeInfo(domainBytes, vPub32, contextArg);
-      const { enc, ct } = hpkeSealBase(vPub32, info, EMPTY_BYTES, ptBytes, ikmArg);
-      return concatBytes(new Uint8Array([HPKE_VERSION]), enc, ct);
-    } finally {
-      if (ptOwned) ptBytes.fill(0);
-    }
-  }
   function hpkeDecrypt(recipientPriv32, envelope, domainOpt) {
     let domainArg = domainOpt;
     let contextArg = EMPTY_BYTES;
@@ -8588,27 +11006,6 @@ footer.foot {
       if (skROwned) skR.fill(0);
     }
   }
-  function privacyHpkeEncrypt(privacyPub32, plaintext, opts) {
-    const ctx32 = resolvePrivacyHpkeContext(opts, "privacyHpkeEncrypt");
-    if (opts.domain !== void 0 && opts.domain !== null) {
-      const dBytes = resolveHpkeDomainBytes(opts.domain);
-      if (!bytesEqual(dBytes, PRIVACY_HPKE_DOMAIN_BYTES)) {
-        throw new Error("privacyHpkeEncrypt requires domain " + PRIVACY_HPKE_DOMAIN);
-      }
-    }
-    const ikmArg = opts.ikm;
-    const padded = padPrivacyPlaintext(plaintext);
-    try {
-      return hpkeEncrypt(privacyPub32, padded, {
-        domain: PRIVACY_HPKE_DOMAIN_BYTES,
-        context: ctx32,
-        ikm: ikmArg,
-        pubLabel: "PRIVACY_PUBKEY"
-      });
-    } finally {
-      padded.fill(0);
-    }
-  }
   function privacyHpkeDecrypt(privacyPriv32, envelope, opts) {
     const ctx32 = resolvePrivacyHpkeContext(opts, "privacyHpkeDecrypt");
     if (opts.domain !== void 0 && opts.domain !== null) {
@@ -8634,6 +11031,119 @@ footer.foot {
       padded.fill(0);
     }
   }
+  function assertHpkeArgs(count, max, opts) {
+    if (count > max) throw new Error("Unexpected extra HPKE argument");
+    if (opts && typeof opts === "object") {
+      for (const key of ["hpkeIkmHex", "privacyHpkeIkmHex", "ikm", "ephIkmOpt"]) {
+        if (key in opts) throw new Error("Unsupported HPKE option: " + key);
+      }
+    }
+  }
+  function createHpkeSender(generateKeyPair) {
+    function hpkeEncap2(pkR) {
+      assertHpkeArgs(arguments.length, 1);
+      const pkRBytes = validateX25519Pubkey32(pkR, "HPKE pkR");
+      const { sk: skE, pk } = generateKeyPair();
+      let dh = null;
+      try {
+        const enc = validateX25519Pubkey32(pk, "HPKE enc");
+        dh = x25519ScalarMult(skE, pkRBytes);
+        if (isAllZeroBytes(dh)) {
+          throw new Error("HPKE Encap produced all-zero X25519 shared secret");
+        }
+        const kemContext = concatBytes(enc, pkRBytes);
+        const sharedSecret = hpkeExtractAndExpand(dh, kemContext);
+        return { sharedSecret, enc };
+      } finally {
+        skE.fill(0);
+        if (dh) dh.fill(0);
+      }
+    }
+    function hpkeSealBase2(pkR, info, aad, pt) {
+      assertHpkeArgs(arguments.length, 4);
+      let sharedSecret = null;
+      let key = null;
+      let baseNonce = null;
+      let exporterSecret = null;
+      try {
+        const encap = hpkeEncap2(pkR);
+        sharedSecret = encap.sharedSecret;
+        const ks = hpkeKeyScheduleBase(sharedSecret, info);
+        key = ks.key;
+        baseNonce = ks.baseNonce;
+        exporterSecret = ks.exporterSecret;
+        const ct = chacha20Poly1305Encrypt(key, baseNonce, pt, aad);
+        return { enc: encap.enc, ct };
+      } finally {
+        if (sharedSecret) sharedSecret.fill(0);
+        if (key) key.fill(0);
+        if (baseNonce) baseNonce.fill(0);
+        if (exporterSecret) exporterSecret.fill(0);
+      }
+    }
+    function hpkeEncrypt2(recipientPub32, plaintext, domainOpt) {
+      assertHpkeArgs(arguments.length, 3, domainOpt);
+      let domainArg = domainOpt;
+      let contextArg = EMPTY_BYTES;
+      let pubLabel = "VERIFIER_PUBKEY";
+      if (domainOpt && typeof domainOpt === "object" && !isUint8Array(domainOpt)) {
+        domainArg = domainOpt.domain;
+        if (domainOpt.context !== void 0 && domainOpt.context !== null) {
+          if (!isUint8Array(domainOpt.context)) {
+            throw new Error("HPKE context must be a Uint8Array");
+          }
+          contextArg = toLocalUint8Array(domainOpt.context);
+        }
+        if (domainOpt.pubLabel) pubLabel = domainOpt.pubLabel;
+      }
+      const vPub32 = validateX25519Pubkey32(recipientPub32, pubLabel);
+      const domainBytes = resolveHpkeDomainBytes(domainArg);
+      const ptOwned = typeof plaintext === "string";
+      const ptBytes = ptOwned ? utf8Encode(plaintext) : isUint8Array(plaintext) ? toLocalUint8Array(plaintext) : null;
+      if (!ptBytes) {
+        throw new Error("HPKE plaintext must be a Uint8Array or UTF-8 string");
+      }
+      try {
+        const info = buildHpkeEnvelopeInfo(domainBytes, vPub32, contextArg);
+        const { enc, ct } = hpkeSealBase2(vPub32, info, EMPTY_BYTES, ptBytes);
+        return concatBytes(new Uint8Array([HPKE_VERSION]), enc, ct);
+      } finally {
+        if (ptOwned) ptBytes.fill(0);
+      }
+    }
+    function privacyHpkeEncrypt2(privacyPub32, plaintext, opts) {
+      assertHpkeArgs(arguments.length, 3, opts);
+      const ctx32 = resolvePrivacyHpkeContext(opts, "privacyHpkeEncrypt");
+      if (opts.domain !== void 0 && opts.domain !== null) {
+        const dBytes = resolveHpkeDomainBytes(opts.domain);
+        if (!bytesEqual(dBytes, PRIVACY_HPKE_DOMAIN_BYTES)) {
+          throw new Error("privacyHpkeEncrypt requires domain " + PRIVACY_HPKE_DOMAIN);
+        }
+      }
+      const padded = padPrivacyPlaintext(plaintext);
+      try {
+        return hpkeEncrypt2(privacyPub32, padded, {
+          domain: PRIVACY_HPKE_DOMAIN_BYTES,
+          context: ctx32,
+          pubLabel: "PRIVACY_PUBKEY"
+        });
+      } finally {
+        padded.fill(0);
+      }
+    }
+    return { hpkeEncap: hpkeEncap2, hpkeSealBase: hpkeSealBase2, hpkeEncrypt: hpkeEncrypt2, privacyHpkeEncrypt: privacyHpkeEncrypt2 };
+  }
+
+  // src/offline/hpke.js
+  function generateEphemeralKeyPair() {
+    const ikm = getRandomBytes(32);
+    try {
+      return hpkeDeriveKeyPair(ikm);
+    } finally {
+      ikm.fill(0);
+    }
+  }
+  var { hpkeEncap, hpkeSealBase, hpkeEncrypt, privacyHpkeEncrypt } = createHpkeSender(generateEphemeralKeyPair);
 
   // soc-vendor-global:@noble/hashes/hmac.js
   var { hmac } = globalThis.SocVendor;
@@ -8692,16 +11202,34 @@ footer.foot {
     return { x: aff.x, y: aff.y };
   }
   function pointAdd(p1, p2) {
-    if (p1 === null) return p2;
-    if (p2 === null) return p1;
-    const res = SecpPoint2.fromAffine(p1).add(SecpPoint2.fromAffine(p2));
+    if (p1 === null) {
+      if (p2 === null) return null;
+      const pt22 = SecpPoint2.fromAffine(p2);
+      pt22.assertValidity();
+      const aff2 = pt22.toAffine();
+      return { x: aff2.x, y: aff2.y };
+    }
+    if (p2 === null) {
+      const pt12 = SecpPoint2.fromAffine(p1);
+      pt12.assertValidity();
+      const aff1 = pt12.toAffine();
+      return { x: aff1.x, y: aff1.y };
+    }
+    const pt1 = SecpPoint2.fromAffine(p1);
+    pt1.assertValidity();
+    const pt2 = SecpPoint2.fromAffine(p2);
+    pt2.assertValidity();
+    const res = pt1.add(pt2);
     if (res.is0()) return null;
+    res.assertValidity();
     const aff = res.toAffine();
     return { x: aff.x, y: aff.y };
   }
   function encodeCompressed(pt) {
     if (!pt) throw new Error("Cannot encode point at infinity");
-    return SecpPoint2.fromAffine(pt).toBytes(true);
+    const p = SecpPoint2.fromAffine(pt);
+    p.assertValidity();
+    return p.toBytes(true);
   }
   function decompressPoint(bytes, oddY) {
     let raw = bytes;
@@ -8761,6 +11289,12 @@ footer.foot {
 
   // soc-vendor-global:@scure/bip32
   var { HDKey } = globalThis.SocVendor;
+
+  // soc-vendor-global:@scure/bip39
+  var { validateMnemonic, mnemonicToSeedSync } = globalThis.SocVendor;
+
+  // soc-vendor-global:@scure/bip39/wordlists/english.js
+  var { bip39EnglishWordlist: wordlist } = globalThis.SocVendor;
 
   // src/offline/bip32-addr.js
   var HARDENED_BIT = 2147483648;
@@ -8866,7 +11400,12 @@ footer.foot {
       if (!Number.isInteger(index) || index < 0 || index >= HARDENED_BIT) {
         throw new Error("Bip32PublicNode only supports non-hardened child indices [0, 2^31)");
       }
-      return _Bip32PublicNode._fromHDKey(this._hd.deriveChild(index));
+      const derived = this._hd.deriveChild(index);
+      if (derived.index >>> 0 !== index >>> 0) {
+        wipeHdKeyInstance(derived);
+        throw new Error("BIP-32 invalid child key derived at requested index");
+      }
+      return _Bip32PublicNode._fromHDKey(derived);
     }
     wipe() {
       if (this.chainCode) this.chainCode.fill(0);
@@ -8984,7 +11523,12 @@ footer.foot {
       if (!Number.isInteger(index) || index < 0 || index > 4294967295) {
         throw new Error("BIP-32 child index out of uint32 range");
       }
-      return _Bip32Node._fromHDKey(this._hd.deriveChild(index));
+      const derived = this._hd.deriveChild(index);
+      if (derived.index >>> 0 !== index >>> 0) {
+        wipeHdKeyInstance(derived);
+        throw new Error("BIP-32 invalid child key derived at requested index");
+      }
+      return _Bip32Node._fromHDKey(derived);
     }
     derivePath(indices) {
       let node = this;
@@ -9009,11 +11553,13 @@ footer.foot {
   };
   function taprootOutputPoint(internalPt) {
     const p = SecpPoint2.fromAffine(internalPt);
+    p.assertValidity();
     const pEven = p.hasEvenY() ? p : p.negate();
-    const tweak = bytesToBigIntBE(taggedSha256("TapTweak", bigIntToBytes32BE(internalPt.x)));
+    const tweak = bytesToBigIntBE(taggedSha256("TapTweak", bigIntToBytes32BE(pEven.toAffine().x)));
     if (tweak >= SECP_N) throw new Error("Invalid Taproot tweak scalar");
     const out = tweak === 0n ? pEven : pEven.add(SecpPoint2.BASE.multiply(tweak));
-    if (out.is0()) throw new Error("Taproot output point is at infinity");
+    if (out.is0() || out.equals(SecpPoint2.ZERO)) throw new Error("Taproot output point is at infinity");
+    out.assertValidity();
     const aff = out.toAffine();
     return { x: aff.x, y: aff.y };
   }
@@ -9144,29 +11690,6 @@ footer.foot {
       decoded.parentFp4.fill(0);
     }
   }
-  function convertBits(data, fromBits, toBits, pad) {
-    const mask = (1 << toBits) - 1;
-    const out = [];
-    let acc = 0;
-    let bits = 0;
-    for (let i = 0; i < data.length; i++) {
-      const val = data[i];
-      if (val < 0 || val >> fromBits !== 0) throw new Error("Invalid bit-conversion digit");
-      acc = acc << fromBits | val;
-      bits += fromBits;
-      while (bits >= toBits) {
-        bits -= toBits;
-        out.push(acc >> bits & mask);
-      }
-    }
-    const remaining = acc << toBits - bits & mask;
-    if (pad) {
-      if (bits > 0) out.push(remaining);
-    } else if (bits >= fromBits || remaining !== 0) {
-      throw new Error("Invalid non-zero bit-conversion padding");
-    }
-    return new Uint8Array(out);
-  }
   function base58CheckEncode(payload) {
     if (!isUint8Array(payload) || payload.length === 0) {
       throw new Error("Base58Check payload must be a non-empty Uint8Array");
@@ -9235,7 +11758,7 @@ footer.foot {
       throw new Error("Unsupported Kaspa CashAddr version: " + version);
     }
     const raw = concatBytes(new Uint8Array([version]), payload);
-    const digits = convertBits(raw, 8, 5, true);
+    const digits = bech32.toWords(raw);
     const polyIn = new Uint8Array(digits.length + 8);
     polyIn.set(digits);
     const chk = kaspaPolymod(polyIn) ^ 1n;
@@ -9271,7 +11794,12 @@ footer.foot {
     if (kaspaPolymod(digits) !== 1n) {
       throw new Error("Invalid Kaspa CashAddr checksum");
     }
-    const decoded = convertBits(digits.subarray(0, body.length - 8), 5, 8, false);
+    let decoded;
+    try {
+      decoded = bech32.fromWords(Array.from(digits.subarray(0, body.length - 8)));
+    } catch (_) {
+      throw new Error("Invalid non-zero bit-conversion padding");
+    }
     if (decoded.length < 2) {
       throw new Error("Invalid Kaspa CashAddr decoded payload");
     }
@@ -9651,8 +12179,85 @@ footer.foot {
     if (kind === "btc_p2sh") return "partial_p2sh_nested_only";
     return "bip86_only_bounded";
   }
+  var TEST_MNEMONIC = "abandon abandon abandon abandon abandon abandon abandon abandon abandon abandon abandon about";
   var TEST_KASPA_COIN_XPRV = "xprv9wnZLsHUEdsE8YaDfUvSJQE1mUarouHN1f4CZTRze14NHYfAHLXG4geEoWiJsPZYUQtZAxzdMpWDmGW3vb5J7EvqkJLT5b98D8Sc8XNirUQ";
   var TEST_BTC_COIN_XPRV = "xprv9wMkdjRwYptb4FzqvUNxxehWWywVtgVvrV5X9BKb16bugM5eQJdHLG7dVF3W1r1KkkSHN3s3txMNMEcisTRLK2ogyU4mek8eAPfXkfUqhhG";
+  var _BIP39_WORD_SET = new Set(wordlist);
+  var _BIP39_VALID_COUNTS = /* @__PURE__ */ new Set([12, 15, 18, 21, 24]);
+  var _ASCII_WS_RE = /[ \t\n\r\f]+/;
+  function canonicalMnemonic(mnemonic) {
+    if (typeof mnemonic !== "string") {
+      throw new Error("BIP-39 mnemonic must be a string");
+    }
+    const normalized = mnemonic.normalize("NFKD");
+    const words = normalized.split(_ASCII_WS_RE).filter(Boolean);
+    if (!_BIP39_VALID_COUNTS.has(words.length)) {
+      throw new Error(
+        "Invalid BIP-39 mnemonic word count: " + words.length + " (expected 12, 15, 18, 21, or 24)"
+      );
+    }
+    for (let i = 0; i < words.length; i++) {
+      if (!_BIP39_WORD_SET.has(words[i])) {
+        throw new Error("Invalid BIP-39 mnemonic word");
+      }
+    }
+    const canon = words.join(" ");
+    if (!validateMnemonic(canon, wordlist)) {
+      throw new Error("Invalid BIP-39 mnemonic checksum");
+    }
+    return canon;
+  }
+  function deriveBip39Seed(mnemonic, passphrase = "") {
+    if (typeof passphrase !== "string") {
+      throw new Error("BIP-39 passphrase must be a string");
+    }
+    const canon = canonicalMnemonic(mnemonic);
+    const seed = mnemonicToSeedSync(canon, passphrase.normalize("NFKD"));
+    if (!isUint8Array(seed) || seed.length !== 64) {
+      throw new Error("Unexpected BIP-39 seed length");
+    }
+    return seed;
+  }
+  function deriveCoinXprvFromMnemonic(mnemonic, passphrase, chain) {
+    const info = getChainInfo(chain);
+    const pass = passphrase === void 0 ? "" : passphrase;
+    let seed = null;
+    let master = null;
+    let purposeNode = null;
+    let coinNode = null;
+    let priv32 = null;
+    let raw82 = null;
+    try {
+      seed = deriveBip39Seed(mnemonic, pass);
+      master = Bip32Node.master(seed);
+      purposeNode = master.child(info.purpose);
+      const parentFp4 = purposeNode.fingerprint();
+      coinNode = purposeNode.child(info.coin);
+      priv32 = bigIntToBytes32BE(coinNode.key);
+      const encoded = encodeCoinXprv(info.name, priv32, coinNode.chainCode, parentFp4);
+      raw82 = encoded.raw82;
+      return encoded.xprv;
+    } finally {
+      if (seed) seed.fill(0);
+      if (master) master.wipe();
+      if (purposeNode) purposeNode.wipe();
+      if (coinNode) coinNode.wipe();
+      if (priv32) priv32.fill(0);
+      if (raw82) raw82.fill(0);
+    }
+  }
+  function deriveFromMnemonic(mnemonic, passphrase, chain, relPath) {
+    const coinXprv = deriveCoinXprvFromMnemonic(mnemonic, passphrase, chain);
+    return deriveFromCoinXprv(coinXprv, chain, relPath);
+  }
+  function isTestMnemonic(mnemonic) {
+    if (typeof mnemonic !== "string") return false;
+    try {
+      return canonicalMnemonic(mnemonic) === TEST_MNEMONIC;
+    } catch (_) {
+      return false;
+    }
+  }
   function isTestCoinXprv(xprvStr, chain) {
     if (typeof xprvStr !== "string") return false;
     const s = xprvStr.trim();
@@ -9704,6 +12309,15 @@ footer.foot {
   }
   function computeCoinRootId(chain, coinPub33, coinChainCode32) {
     const info = getChainInfo(chain);
+    if (!isUint8Array(coinPub33) || coinPub33.length !== 33) {
+      throw new Error("Expected 33-byte compressed coin public key");
+    }
+    if (!decompressPoint(coinPub33)) {
+      throw new Error("Invalid 33-byte compressed coin public key");
+    }
+    if (!isUint8Array(coinChainCode32) || coinChainCode32.length !== 32) {
+      throw new Error("Expected 32-byte coin chain code");
+    }
     return sha2562(concatBytes(DOMAIN_COIN_ROOT, new Uint8Array([info.id]), coinPub33, coinChainCode32));
   }
   function deriveFromCoinXprv(coinXprv, chain, relPath) {
@@ -9773,6 +12387,16 @@ footer.foot {
     }
   }
   var DEFAULT_PAYOUT_SCAN_BUDGET = 4096;
+  function isExpectedDerivationMissError(err) {
+    if (!err || typeof err !== "object") return false;
+    if (err instanceof TypeError || err instanceof ReferenceError || err instanceof RangeError || err instanceof SyntaxError) {
+      return false;
+    }
+    const msg = typeof err.message === "string" ? err.message : "";
+    return /(BIP-32 invalid child key|Invalid BIP-32|invalid child|invalid.*scalar|Taproot.*(tweak|infinity)|point.*infinity|bad point|out of range|tweak)/i.test(
+      msg
+    );
+  }
   function mergeIntervals(intervals) {
     const nonEmpty = [];
     for (let i = 0; i < intervals.length; i++) {
@@ -9857,7 +12481,8 @@ footer.foot {
             aPrivNode = coinNode.child((acct | HARDENED_BIT) >>> 0);
             aPubNode = aPrivNode.toPublicNode();
             aPubNode.compressedPubkey();
-          } catch (_) {
+          } catch (err) {
+            if (!isExpectedDerivationMissError(err)) throw err;
             aPubNode = null;
           } finally {
             if (aPrivNode) aPrivNode.wipe();
@@ -9872,7 +12497,8 @@ footer.foot {
         try {
           cPubNode = aPubNode.child(chg);
           cPubNode.compressedPubkey();
-        } catch (_) {
+        } catch (err) {
+          if (!isExpectedDerivationMissError(err)) throw err;
           cPubNode = null;
         }
         chgCache.set(key, cPubNode);
@@ -9908,7 +12534,8 @@ footer.foot {
                       try {
                         leaf = cNode.child(idx);
                         pt = leaf.publicPoint();
-                      } catch (_) {
+                      } catch (err) {
+                        if (!isExpectedDerivationMissError(err)) throw err;
                         continue;
                       }
                       if (kaspaV0Targets.size > 0) {
@@ -9934,7 +12561,8 @@ footer.foot {
                       try {
                         leaf = cNode.child(idx);
                         pt = leaf.publicPoint();
-                      } catch (_) {
+                      } catch (err) {
+                        if (!isExpectedDerivationMissError(err)) throw err;
                         continue;
                       }
                       if (needBtcP2tr) {
@@ -9943,7 +12571,8 @@ footer.foot {
                           try {
                             const outPt = taprootOutputPoint(pt);
                             p2trHex = "5120" + bytesToHex(bigIntToBytes32BE(outPt.x));
-                          } catch (_) {
+                          } catch (err) {
+                            if (!isExpectedDerivationMissError(err)) throw err;
                             p2trHex = null;
                           }
                         }
@@ -10082,6 +12711,94 @@ footer.foot {
     const opts = maxDerivations !== void 0 ? { maxDerivations } : void 0;
     return findDerivedPayoutSpks(witnessOrNode, chain, [payoutSpk], claimedRelPaths, opts).matchedSpks.size > 0;
   }
+  function findBtcExtraPurposePayoutMatch(mnemonic, passphrase, payoutSpk) {
+    const spk = validatePayoutSpk("btc-mainnet", payoutSpk);
+    const cls = classifySpk("btc-mainnet", spk);
+    let purposeNum = null;
+    if (cls.kind === "btc_p2wpkh") purposeNum = 84;
+    else if (cls.kind === "btc_p2sh") purposeNum = 49;
+    else if (cls.kind === "btc_p2pkh") purposeNum = 44;
+    else return null;
+    const targetHex = bytesToHex(spk);
+    const pass = passphrase === void 0 ? "" : passphrase;
+    const pubRoots = [];
+    let seed = null;
+    let master = null;
+    let purposeNode = null;
+    let coinNode = null;
+    try {
+      seed = deriveBip39Seed(mnemonic, pass);
+      master = Bip32Node.master(seed);
+      purposeNode = master.child((purposeNum | HARDENED_BIT) >>> 0);
+      coinNode = purposeNode.child((0 | HARDENED_BIT) >>> 0);
+      for (let acct = 0; acct <= 5; acct++) {
+        let aPriv = null;
+        try {
+          aPriv = coinNode.child((acct | HARDENED_BIT) >>> 0);
+          const aPub = aPriv.toPublicNode();
+          aPub.compressedPubkey();
+          pubRoots.push({ acct, pubNode: aPub });
+        } catch (err) {
+          if (!isExpectedDerivationMissError(err)) throw err;
+        } finally {
+          if (aPriv) aPriv.wipe();
+        }
+      }
+    } finally {
+      if (seed) seed.fill(0);
+      if (master) master.wipe();
+      if (purposeNode) purposeNode.wipe();
+      if (coinNode) coinNode.wipe();
+    }
+    try {
+      for (let ri = 0; ri < pubRoots.length; ri++) {
+        const { acct, pubNode } = pubRoots[ri];
+        for (let chg = 0; chg <= 1; chg++) {
+          let cPub = null;
+          try {
+            cPub = pubNode.child(chg);
+            cPub.compressedPubkey();
+          } catch (err) {
+            if (!isExpectedDerivationMissError(err)) throw err;
+            continue;
+          }
+          try {
+            for (let idx = 0; idx <= 20; idx++) {
+              let leaf = null;
+              try {
+                leaf = cPub.child(idx);
+                const pk33 = leaf.compressedPubkey();
+                const h20 = ripemd1602(sha2562(pk33));
+                let derivedHex;
+                if (cls.kind === "btc_p2wpkh") {
+                  derivedHex = "0014" + bytesToHex(h20);
+                } else if (cls.kind === "btc_p2pkh") {
+                  derivedHex = "76a914" + bytesToHex(h20) + "88ac";
+                } else {
+                  const sh20 = ripemd1602(sha2562(concatBytes(new Uint8Array([0, 20]), h20)));
+                  derivedHex = "a914" + bytesToHex(sh20) + "87";
+                }
+                if (derivedHex === targetHex) {
+                  return "m/" + purposeNum + "'/0'/" + acct + "'/" + chg + "/" + idx;
+                }
+              } catch (err) {
+                if (!isExpectedDerivationMissError(err)) throw err;
+              } finally {
+                if (leaf) leaf.wipe();
+              }
+            }
+          } finally {
+            if (cPub) cPub.wipe();
+          }
+        }
+      }
+      return null;
+    } finally {
+      for (let ri = 0; ri < pubRoots.length; ri++) {
+        pubRoots[ri].pubNode.wipe();
+      }
+    }
+  }
 
   // src/offline/protocol.js
   var DOMAIN_COMMIT = utf8Encode("SOC-COIN-v1");
@@ -10171,7 +12888,7 @@ footer.foot {
       const digest = digestFn(...args);
       const sig65 = ecdsaSignDigest(priv32, digest);
       return {
-        rootTag: pTag,
+        pTag,
         sig65
       };
     } finally {
@@ -10353,7 +13070,7 @@ footer.foot {
     }
     return entries;
   }
-  function resolveAndVerifyTargets(coinNode, chain, entries, payoutSpkOrHex, maxPayoutScanDerivations) {
+  function resolveAndVerifyTargets(coinNode, chain, entries, payoutSpkOrHex, maxPayoutScanDerivations, secretMode) {
     const payoutSpkBytes = isUint8Array(payoutSpkOrHex) ? toLocalUint8Array(payoutSpkOrHex) : hexToBytes(payoutSpkOrHex, false);
     const payoutSpkHex = bytesToHex(payoutSpkBytes);
     const resolved = new Array(entries.length);
@@ -10420,7 +13137,8 @@ footer.foot {
             try {
               cNode = getChgNode(acct, chg);
               cNode.compressedPubkey();
-            } catch (_) {
+            } catch (err) {
+              if (!isExpectedDerivationMissError(err)) throw err;
               continue;
             }
             for (let idx = 0; idx <= 49; idx++) {
@@ -10429,7 +13147,8 @@ footer.foot {
               try {
                 leaf = cNode.child(idx);
                 spk = deriveLeafSpk(leaf, chain);
-              } catch (_) {
+              } catch (err) {
+                if (!isExpectedDerivationMissError(err)) throw err;
                 continue;
               } finally {
                 if (leaf && typeof leaf.wipe === "function") leaf.wipe();
@@ -10460,8 +13179,9 @@ footer.foot {
         pendingBySpk.forEach(function(idx) {
           missing.push(entries[idx].address);
         });
+        const sourceHint = secretMode === "mnemonic" ? "Check chain, mnemonic, or passphrase, or specify an explicit rel_path (e.g. address, 12'/0/105 or address:12'/0/105)." : "Check chain/coin_xprv or specify an explicit rel_path (e.g. address, 12'/0/105 or address:12'/0/105).";
         throw new Error(
-          "Target address(es) not found in auto-scan (acct 0..9, chg 0..1, idx 0..49): " + missing.join(", ") + ". Check chain/coin_xprv or specify an explicit rel_path (e.g. address, 12'/0/105 or address:12'/0/105)."
+          "Target address(es) not found in auto-scan (acct 0..9, chg 0..1, idx 0..49): " + missing.join(", ") + ". " + sourceHint
         );
       }
       const scanRes = findDerivedPayoutSpks(coinNode, chain, [payoutSpkBytes], resolved, {
@@ -10515,10 +13235,18 @@ footer.foot {
         "This Verifier profile is permanently retired; generating new claim or private-message materials is disabled."
       );
     }
-    if (opts.mnemonic !== void 0 && opts.mnemonic !== null || opts.passphrase !== void 0 && opts.passphrase !== null) {
-      throw new Error(
-        "offline-claim.html does not accept BIP-39 mnemonics or passphrases; provide a pre-derived single-chain coinXprv"
-      );
+    const hasCoinXprv = opts.coinXprv !== void 0 && opts.coinXprv !== null;
+    const hasMnemonic = opts.mnemonic !== void 0 && opts.mnemonic !== null;
+    if (hasCoinXprv && hasMnemonic) {
+      throw new Error("Provide either coinXprv OR mnemonic, not both");
+    }
+    if (opts.passphrase !== void 0) {
+      if (!hasMnemonic) {
+        throw new Error("passphrase can only be provided together with mnemonic");
+      }
+      if (typeof opts.passphrase !== "string") {
+        throw new Error("BIP-39 passphrase must be a string");
+      }
     }
     const info = getChainInfo(opts.chain);
     const defaultChainId = EMBEDDED_PROFILE ? EMBEDDED_PROFILE.eth_chain_id : 1;
@@ -10580,9 +13308,25 @@ footer.foot {
         "PROVER_ETH_ADDR must be your own ETH EOA sender address, NOT VERIFIER_CONTRACT_ADDR (" + verifierContractAddr + ")"
       );
     }
-    const rawCoinXprv = opts.coinXprv;
-    if (typeof rawCoinXprv !== "string" || rawCoinXprv.trim() === "") {
-      throw new Error("A pre-derived single-chain depth-2 coinXprv (111-char Base58Check) is required");
+    let secretMode;
+    let rawCoinXprv = null;
+    let rawMnemonic = null;
+    let rawPassphrase = "";
+    if (hasMnemonic) {
+      if (typeof opts.mnemonic !== "string" || opts.mnemonic.trim() === "") {
+        throw new Error("BIP-39 mnemonic must be a non-empty string");
+      }
+      secretMode = "mnemonic";
+      rawMnemonic = opts.mnemonic;
+      rawPassphrase = opts.passphrase !== void 0 ? opts.passphrase : "";
+    } else if (hasCoinXprv) {
+      if (typeof opts.coinXprv !== "string" || opts.coinXprv.trim() === "") {
+        throw new Error("A pre-derived single-chain depth-2 coinXprv (111-char Base58Check) is required");
+      }
+      secretMode = "coinXprv";
+      rawCoinXprv = opts.coinXprv;
+    } else {
+      throw new Error("Either a depth-2 coinXprv or a BIP-39 mnemonic is required");
     }
     return {
       info,
@@ -10593,7 +13337,10 @@ footer.foot {
       privacyPubkeyHex,
       verifierContractAddr,
       proverEthAddr,
-      rawCoinXprv
+      secretMode,
+      rawCoinXprv,
+      rawMnemonic,
+      rawPassphrase
     };
   }
   function validatePrivacyMsgLength(rawPrivacyMsg) {
@@ -10609,6 +13356,7 @@ footer.foot {
     }
   }
   function prepareCommit(opts) {
+    assertHpkeArgs(arguments.length, 1, opts);
     if (!opts || typeof opts !== "object") throw new Error("prepareCommit requires an options object");
     const {
       info,
@@ -10619,7 +13367,10 @@ footer.foot {
       privacyPubkeyHex,
       verifierContractAddr,
       proverEthAddr,
-      rawCoinXprv
+      secretMode,
+      rawCoinXprv,
+      rawMnemonic,
+      rawPassphrase
     } = validateCommonOfflineOpts(opts, {
       requirePrivacyPubkey: false,
       proverAddrErrHint: "PROVER_ETH_ADDR / on-chain anchor tx.from"
@@ -10653,14 +13404,23 @@ footer.foot {
     let revealPlaintextBytes = null;
     let privacyPlaintextBytes = null;
     try {
-      derived = deriveFromCoinXprv(rawCoinXprv, info.name);
+      derived = secretMode === "mnemonic" ? deriveFromMnemonic(rawMnemonic, rawPassphrase, info.name) : deriveFromCoinXprv(rawCoinXprv, info.name);
       const resolvedInfo = resolveAndVerifyTargets(
         derived.coinNode,
         info.name,
         targetEntries,
         payoutSpk,
-        opts.maxPayoutScanDerivations
+        opts.maxPayoutScanDerivations,
+        secretMode
       );
+      if (secretMode === "mnemonic" && info.name === "btc-mainnet") {
+        const extraMatchPath = findBtcExtraPurposePayoutMatch(rawMnemonic, rawPassphrase, payoutSpk);
+        if (extraMatchPath) {
+          throw new Error(
+            "PAYOUT_ADDR matched retired mnemonic at " + extraMatchPath + "! You MUST use a fresh payout address from a different mnemonic."
+          );
+        }
+      }
       const resolvedTargets = resolvedInfo.targets;
       const payoutScanBudgetExceeded = resolvedInfo.payoutScanBudgetExceeded;
       const payoutScanPriorityPhaseCompleted = resolvedInfo.payoutScanPriorityPhaseCompleted;
@@ -10675,7 +13435,7 @@ footer.foot {
         verifierContractAddr,
         msgJson
       );
-      const { rootTag, sig65: anchorSig65 } = signAnchor(
+      const { pTag, sig65: anchorSig65 } = signAnchor(
         derived.coinPriv32,
         ethChainId,
         verifierContractAddr,
@@ -10684,7 +13444,7 @@ footer.foot {
         msgJson
       );
       if (!verifyAnchorSignature(
-        rootTag,
+        pTag,
         anchorSig65,
         ethChainId,
         verifierContractAddr,
@@ -10695,7 +13455,7 @@ footer.foot {
         throw new Error("Internal anchor signature self-check failed");
       }
       const anchorCalldataBytes = encodeAnchorCalldata(
-        rootTag,
+        pTag,
         commit32,
         msgJson,
         anchorSig65
@@ -10716,26 +13476,23 @@ footer.foot {
       if (revealPlaintextBytes.length > MAX_ENVELOPE_PLAINTEXT_BYTES) {
         throw new Error("Reveal plaintext JSON exceeds " + MAX_ENVELOPE_PLAINTEXT_BYTES + "-byte protocol limit");
       }
-      const hpkeIkmOpt = opts.hpkeIkmHex;
-      const revealEncBytes = hpkeEncrypt(vPub32, revealPlaintextBytes, HPKE_DOMAIN_BYTES, hpkeIkmOpt);
+      const revealEncBytes = hpkeEncrypt(vPub32, revealPlaintextBytes, HPKE_DOMAIN_BYTES);
       const revealEncBase64 = base64Encode(revealEncBytes);
       let privacyEncBytes = null;
       let privacyEncB64 = null;
       if (hasPrivacyMessage) {
         privacyPlaintextBytes = utf8Encode(rawPrivacyMsg);
-        const privIkmOpt = opts.privacyHpkeIkmHex;
         privacyEncBytes = privacyHpkeEncrypt(pPub32, privacyPlaintextBytes, {
           ethChainId,
           verifierContractAddr,
-          pTag: rootTag,
+          pTag,
           senderAddr: proverEthAddr,
-          refCommit: commit32,
-          ikm: privIkmOpt
+          refCommit: commit32
         });
         privacyEncB64 = base64Encode(privacyEncBytes);
       }
       const revealMsgJson = encodeRevealMsgJson(info.name, revealEncBase64, privacyEncB64);
-      const { rootTag: revealRootTag, sig65: revealMsgSig65 } = signMessage(
+      const { pTag: revealPTag, sig65: revealMsgSig65 } = signMessage(
         derived.coinPriv32,
         ethChainId,
         verifierContractAddr,
@@ -10743,8 +13500,8 @@ footer.foot {
         commit32,
         revealMsgJson
       );
-      if (revealRootTag !== rootTag || !verifyMessageSignature(
-        rootTag,
+      if (revealPTag !== pTag || !verifyMessageSignature(
+        pTag,
         revealMsgSig65,
         ethChainId,
         verifierContractAddr,
@@ -10755,7 +13512,7 @@ footer.foot {
         throw new Error("Internal reveal message signature self-check failed");
       }
       const submitMessageCalldataBytes = encodeSubmitMessageCalldata(
-        rootTag,
+        pTag,
         commit32,
         revealMsgJson,
         revealMsgSig65
@@ -10778,7 +13535,7 @@ footer.foot {
       if (privacyPubkeyHex !== null) {
         ethTx.privacy_pubkey = privacyPubkeyHex;
       }
-      ethTx.root_tag = rootTag;
+      ethTx.p_tag = pTag;
       ethTx.commit = commitHex;
       ethTx.msg_json = msgJson;
       const ethTxJson = stringifyProtocolJson(ethTx, ethChainId);
@@ -10796,7 +13553,7 @@ footer.foot {
       if (privacyPubkeyHex !== null) {
         ethRevealTx.privacy_pubkey = privacyPubkeyHex;
       }
-      ethRevealTx.root_tag = rootTag;
+      ethRevealTx.p_tag = pTag;
       ethRevealTx.ref_commit = commitHex;
       ethRevealTx.msg_json = revealMsgJson;
       const ethRevealTxJson = stringifyProtocolJson(ethRevealTx, ethChainId);
@@ -10816,7 +13573,7 @@ footer.foot {
         // cannot be wiped. The reveal plaintext is only available HPKE-encrypted
         // (revealEncBytes / revealEncBase64) to the Verifier.
         coinRootIdHex,
-        rootTag,
+        pTag,
         commitHex,
         msgJson,
         affectedAddrs: parsedMsg.affected_addrs,
@@ -10853,6 +13610,7 @@ footer.foot {
     }
   }
   function preparePrivateMessage(opts) {
+    assertHpkeArgs(arguments.length, 1, opts);
     if (!opts || typeof opts !== "object") {
       throw new Error("preparePrivateMessage requires an options object");
     }
@@ -10864,7 +13622,10 @@ footer.foot {
       privacyPubkeyHex,
       verifierContractAddr,
       proverEthAddr,
-      rawCoinXprv
+      secretMode,
+      rawCoinXprv,
+      rawMnemonic,
+      rawPassphrase
     } = validateCommonOfflineOpts(opts, {
       requirePrivacyPubkey: true,
       proverAddrErrHint: "PROVER_ETH_ADDR / on-chain tx.from"
@@ -10874,30 +13635,31 @@ footer.foot {
       throw new Error("refCommitHex (32-byte anchored commit hex) is required");
     }
     const refCommit32 = asFixedBytes(rawRefCommit, 32, "refCommitHex", true);
+    if (isAllZeroBytes(refCommit32)) {
+      throw new Error("ref_commit must be non-zero");
+    }
     const refCommitHex = bytesToHex(refCommit32);
     const rawPrivacyMsg = opts.privacyMessage;
     if (typeof rawPrivacyMsg !== "string" || rawPrivacyMsg.length === 0) {
       throw new Error("privacyMessage must be a non-empty UTF-8 string");
     }
     validatePrivacyMsgLength(rawPrivacyMsg);
-    const hpkeIkmOpt = opts.hpkeIkmHex !== void 0 ? opts.hpkeIkmHex : opts.privacyHpkeIkmHex;
     let derived = null;
     let privacyPlaintextBytes = null;
     try {
-      derived = deriveFromCoinXprv(rawCoinXprv, info.name);
-      const rootTag = derivePTagFromPrivkey(derived.coinPriv32);
+      derived = secretMode === "mnemonic" ? deriveFromMnemonic(rawMnemonic, rawPassphrase, info.name) : deriveFromCoinXprv(rawCoinXprv, info.name);
+      const pTag = derivePTagFromPrivkey(derived.coinPriv32);
       privacyPlaintextBytes = utf8Encode(rawPrivacyMsg);
       const privacyEncBytes = privacyHpkeEncrypt(pPub32, privacyPlaintextBytes, {
         ethChainId,
         verifierContractAddr,
-        pTag: rootTag,
+        pTag,
         senderAddr: proverEthAddr,
-        refCommit: refCommit32,
-        ikm: hpkeIkmOpt
+        refCommit: refCommit32
       });
       const privacyEncB64 = base64Encode(privacyEncBytes);
       const msgJson = encodePrivateMsgJson(info.name, privacyEncB64);
-      const { rootTag: signedRootTag, sig65 } = signMessage(
+      const { pTag: signedPTag, sig65 } = signMessage(
         derived.coinPriv32,
         ethChainId,
         verifierContractAddr,
@@ -10905,8 +13667,8 @@ footer.foot {
         refCommit32,
         msgJson
       );
-      if (signedRootTag !== rootTag || !verifyMessageSignature(
-        rootTag,
+      if (signedPTag !== pTag || !verifyMessageSignature(
+        pTag,
         sig65,
         ethChainId,
         verifierContractAddr,
@@ -10917,7 +13679,7 @@ footer.foot {
         throw new Error("Internal private message signature self-check failed");
       }
       const submitMessageCalldataBytes = encodeSubmitMessageCalldata(
-        rootTag,
+        pTag,
         refCommit32,
         msgJson,
         sig65
@@ -10935,7 +13697,7 @@ footer.foot {
         data: submitMessageCalldataHex,
         verifier_pubkey: verifierPubkeyHex,
         privacy_pubkey: privacyPubkeyHex,
-        root_tag: rootTag,
+        p_tag: pTag,
         ref_commit: refCommitHex,
         msg_json: msgJson
       };
@@ -10950,7 +13712,7 @@ footer.foot {
         privacyPubkeyHex,
         verifierContractAddr,
         proverEthAddr,
-        rootTag,
+        pTag,
         refCommitHex,
         msgJson,
         sigHex,
@@ -11024,11 +13786,14 @@ footer.foot {
       privacyPubEqualsVerifierErr: "✗ PRIVACY_PUBKEY must differ from VERIFIER_PUBKEY! They serve separate cryptographic domains and must never reuse the same key.",
       privacyPubRequiredForMsgErr: "✗ Privacy message is non-empty — a distinct PRIVACY_PUBKEY (32-byte X25519 pubkey) is required.",
       privacyMsgTooLongErr: "✗ Privacy message exceeds 8,190 UTF-8 byte limit (currently {bytes} bytes).",
+      privacyMsgOuterSizeWarn: "⚠ Combined TX2 reveal + padded privacy message (~{estBytes} B) may exceed the 16,384 B on-chain limit with {targets} target(s). Shorten this note or send it separately as a standalone 3-private-msg-*.json.",
+      passphraseNewlineErr: "✗ Pasted text contained line breaks (CR/LF), which are not supported in this single-line BIP-39 passphrase field. Paste rejected — verify your passphrase has no newlines.",
       resPrivacyIncludedSummary: "✓ Encrypted & attached ({bytes} bytes padded HPKE ciphertext under PRIVACY_PUBKEY)",
-      resPrivacyIncludedBadge: "✓ This eth-reveal-tx.json includes privacy_b64 encrypted under PRIVACY_PUBKEY ({bytes} bytes padded HPKE ciphertext, zero plaintext)",
+      resPrivacyIncludedBadge: "✓ This {file} includes privacy_b64 encrypted under PRIVACY_PUBKEY ({bytes} bytes padded HPKE ciphertext, zero plaintext)",
       resPrivacyNotIncludedBadge: "ℹ No privacy message attached (standard 4-key reveal message; you can send a follow-up private_message below later)",
-      revealTxJsonLabel: "eth-reveal-tx.json (12 fields · 0 ETH · submitMessage(address,bytes32,string,bytes) = 0x0deda8fe · zero plaintext secrets)",
-      revealTxJsonLabel13: "eth-reveal-tx.json (13 fields incl. privacy_pubkey · 0 ETH · submitMessage(address,bytes32,string,bytes) = 0x0deda8fe · zero plaintext secrets)",
+      revealTxJsonLabel: "{file} (12 fields · 0 ETH · submitMessage(address,bytes32,string,bytes) = 0x0deda8fe · zero plaintext secrets)",
+      revealTxJsonLabel13: "{file} (13 fields incl. privacy_pubkey · 0 ETH · submitMessage(address,bytes32,string,bytes) = 0x0deda8fe · zero plaintext secrets)",
+      standalonePrivacyTxJsonLabel: "{file} (13 fields · 0 ETH · submitMessage · zero plaintext secrets · do NOT rename)",
       standaloneRefCommitValid: "✓ Valid 32-byte ref_commit",
       proverEthValidPrefix: "✓ Valid EIP-55 sender address (tx.from): ",
       proverEthSwappedErr: "✗ This looks like a 32-byte (64-hex) X25519 pubkey. Paste it into VERIFIER_PUBKEY instead; this field expects your own 42-char 0x... Ethereum EOA address.",
@@ -11036,6 +13801,7 @@ footer.foot {
       coinXprvValid: "✓ Valid depth-2 single-chain coin_xprv ({chain} · {path} · Base58Check OK)",
       coinXprvPlaceholderKaspa: "xprv... (111-char Base58Check, Kaspa path m/44'/111111')",
       coinXprvPlaceholderBtc: "xprv... (111-char Base58Check, BTC Taproot path m/86'/0')",
+      mnemonicValid: "✓ Valid {count}-word BIP-39 mnemonic (derives {chain} · {path} locally)",
       showBtn: "Show",
       hideBtn: "Hide",
       payoutAddrPlaceholderKaspa: "kaspa:q... (Schnorr ver=0 / ECDSA ver=1) or kaspa:p... (P2SH ver=8)",
@@ -11054,7 +13820,7 @@ footer.foot {
       matchedOk: "✓ Matched",
       ethDataLabel: "Contract Calldata ({bytes} bytes · anchor(address,bytes32,string,bytes) = 0x4437220f)",
       copyCalldataBtn: "Copy Calldata (0x...)",
-      card1Hint: "<strong>Recommended:</strong> Load <code>eth-tx.json</code> into <code>online-anchor.html</code> on your online device. It automatically checks <code>eth_chain_id={chain_id}</code>, sender <code>PROVER_ETH_ADDR</code>, Direct EOA (<code>eth_getCode</code> / no EIP-7702 delegation), and on-chain <code>verifierPubkey()</code> (plus optional <code>privacyPubkey()</code>) before broadcasting, then tracks <strong>ETH Finalized</strong> (~13 min).<br>Manual send: broadcast exactly <strong>1</strong> 0 ETH tx on <code>eth_chain_id={chain_id}</code> from <code>PROVER_ETH_ADDR</code> to <code>VERIFIER_CONTRACT_ADDR</code> with the calldata above. <strong>Do NOT submit a second different anchor commit</strong> for the same <code>coin_xprv</code>.",
+      card1Hint: "<strong>Recommended:</strong> Load <code>{anchor_file}</code> (do NOT rename) into Card 1 of <code>online-anchor.html</code> on your online device. It automatically checks <code>eth_chain_id={chain_id}</code>, sender <code>PROVER_ETH_ADDR</code>, Direct EOA (<code>eth_getCode</code> / no EIP-7702 delegation), and on-chain <code>verifierPubkey()</code> (plus optional <code>privacyPubkey()</code>) before broadcasting, then tracks <strong>ETH Finalized</strong> (~13 min).<br>Manual send: broadcast exactly <strong>1</strong> 0 ETH tx on <code>eth_chain_id={chain_id}</code> from <code>PROVER_ETH_ADDR</code> to <code>VERIFIER_CONTRACT_ADDR</code> with the calldata above. <strong>Do NOT submit a second different anchor commit</strong> for the same <code>coin_xprv</code>.",
       copyBtn: "Copy",
       copiedBtn: "Copied ✓",
       addrCheckPrefix: "Verify first & last 8 chars: ",
@@ -11066,6 +13832,16 @@ footer.foot {
     let lastPrepResult = null;
     let lastStandalonePrivacyResult = null;
     let prepGenToken = 0;
+    let secretInputMode = "coinXprv";
+    let isMnemonicMasked = true;
+    function utf8ByteLengthChecked(str) {
+      const tmp = utf8Encode(str);
+      try {
+        return tmp.length;
+      } finally {
+        tmp.fill(0);
+      }
+    }
     function t(key) {
       return STRINGS[key] || key;
     }
@@ -11128,7 +13904,7 @@ footer.foot {
       const oowBanner = $("outOfWindowRelPathWarn");
       if (oowBanner) {
         if (outOfWindow.length > 0) {
-          oowBanner.textContent = "Out-of-window target path(s) detected (beyond default audit auto-scan acct 0..9 / chg 0..1 / idx 0..49). Before powering off, write down these --target ADDR:REL_PATH mappings offline if you ever need to rebuild audit-bundle.json independently: " + outOfWindow.join(" , ");
+          oowBanner.textContent = "Out-of-window target path(s) detected (beyond default audit auto-scan acct 0..9 / chg 0..1 / idx 0..49). Before powering off, write down these address:rel_path mappings offline if you ever need to rebuild audit-bundle.json independently: " + outOfWindow.join(" , ");
           oowBanner.classList.remove("hidden");
         } else {
           oowBanner.textContent = "";
@@ -11169,11 +13945,58 @@ footer.foot {
       if (!box) return;
       box.innerHTML = '<div class="badge badge-ok">' + escapeHtml(t("ethChainIdValidPrefix") + formatEthChainIdDisplay(getActiveEthChainId())) + "</div>";
     }
-    function renderCard1Hint(ethChainId) {
+    function renderCard1Hint(ethChainId, anchorFile) {
       const el = $("resCard1Hint");
       if (!el) return;
       const cidStr = ethChainId !== void 0 && ethChainId !== null ? String(ethChainId) : "1";
-      el.innerHTML = t("card1Hint").replace(/\{chain_id\}/g, escapeHtml(cidStr));
+      const fileLabel = anchorFile || "1-anchor-*.json";
+      el.innerHTML = t("card1Hint").replace(/\{chain_id\}/g, escapeHtml(cidStr)).replace(/\{anchor_file\}/g, escapeHtml(fileLabel));
+    }
+    function updatePrepDownloadLabels(res) {
+      const hasRes = Boolean(res && res.chain && res.commitHex);
+      const anchorFile = hasRes ? anchorTxFilename(res.chain, res.commitHex) : "1-anchor-*.json";
+      const revealFile = hasRes ? revealTxFilename(res.chain, res.commitHex) : "2-reveal-*.json";
+      const revBinFile = hasRes ? backupRevealEncFilename(res.chain, res.commitHex) : "backup-reveal-ciphertext-*.enc";
+      const revB64File = hasRes ? backupRevealB64Filename(res.chain, res.commitHex) : "backup-reveal-ciphertext-*.b64";
+      const privBinFile = hasRes ? backupPrivacyEncFilename(res.chain, res.commitHex) : "backup-private-msg-ciphertext-*.enc";
+      const privB64File = hasRes ? backupPrivacyB64Filename(res.chain, res.commitHex) : "backup-private-msg-ciphertext-*.b64";
+      if ($("handoffAnchorFilename")) {
+        $("handoffAnchorFilename").textContent = hasRes ? anchorFile : "1-anchor-<chain>-<commit8>.json";
+      }
+      if ($("handoffRevealFilename")) {
+        $("handoffRevealFilename").textContent = hasRes ? revealFile : "2-reveal-<chain>-<commit8>.json";
+      }
+      if ($("resAnchorCardTitle")) {
+        $("resAnchorCardTitle").textContent = "1. On-Chain Anchor Tx (" + anchorFile + ")";
+      }
+      if ($("resRevealCardTitle")) {
+        $("resRevealCardTitle").textContent = "2. On-Chain Encrypted Reveal Tx (" + revealFile + " · After Finalized)";
+      }
+      if ($("dlEthTxBtn")) $("dlEthTxBtn").textContent = "Download " + anchorFile;
+      if ($("dlRevealTxBtn")) $("dlRevealTxBtn").textContent = "Download " + revealFile;
+      if ($("dlRevealBinBtn")) $("dlRevealBinBtn").textContent = "Download " + revBinFile + " (Binary)";
+      if ($("dlRevealB64Btn")) $("dlRevealB64Btn").textContent = "Download " + revB64File + " (Text)";
+      if ($("dlPrivacyBinBtn")) $("dlPrivacyBinBtn").textContent = "Download " + privBinFile + " (Binary)";
+      if ($("dlPrivacyB64Btn")) $("dlPrivacyB64Btn").textContent = "Download " + privB64File + " (Text)";
+    }
+    function updateStandaloneDownloadLabels(res) {
+      const hasRes = Boolean(res && res.chain && res.refCommitHex);
+      const pmFile = hasRes ? privateMsgTxFilename(res.chain, res.refCommitHex) : "3-private-msg-*.json";
+      const pmBinFile = hasRes ? backupFollowupPrivacyEncFilename(res.chain, res.refCommitHex) : "backup-followup-private-msg-*.enc";
+      const pmB64File = hasRes ? backupFollowupPrivacyB64Filename(res.chain, res.refCommitHex) : "backup-followup-private-msg-*.b64";
+      if ($("resStandalonePrivacyCardTitle")) {
+        $("resStandalonePrivacyCardTitle").textContent = "3. Standalone Privacy Message Tx (" + pmFile + ")";
+      }
+      if ($("resStandalonePrivacyTxJsonLabel")) {
+        $("resStandalonePrivacyTxJsonLabel").textContent = t("standalonePrivacyTxJsonLabel").replace("{file}", pmFile);
+      }
+      if ($("dlStandalonePrivacyTxBtn")) $("dlStandalonePrivacyTxBtn").textContent = "Download " + pmFile;
+      if ($("dlStandalonePrivacyBinBtn")) {
+        $("dlStandalonePrivacyBinBtn").textContent = "Download " + pmBinFile + " (Binary)";
+      }
+      if ($("dlStandalonePrivacyB64Btn")) {
+        $("dlStandalonePrivacyB64Btn").textContent = "Download " + pmB64File + " (Text)";
+      }
     }
     function renderStep2Calldata(res) {
       const rawHex = res.anchorCalldataHex.slice(2);
@@ -11188,7 +14011,7 @@ footer.foot {
       $("resCalldataHtml").innerHTML = '0x<span class="seg-selector">' + escapeHtml(selHex) + '</span><span class="seg-tag">' + escapeHtml(tagWordHex) + '</span><span class="seg-commit">' + escapeHtml(commitWordHex) + '</span><span class="seg-abi">' + escapeHtml(midAbiHex) + '</span><span class="seg-sig">' + escapeHtml(sigHex) + '</span><span class="seg-abi">' + escapeHtml(sigPadHex) + "</span>";
       $("resEthDataLabel").textContent = t("ethDataLabel").replace("{bytes}", String(totalBytes));
       $("copyCalldataBtn").textContent = t("copyCalldataBtn");
-      renderCard1Hint(res.ethChainId);
+      renderCard1Hint(res.ethChainId, anchorTxFilename(res.chain, res.commitHex));
     }
     let isPrepComputing = false;
     function isPrepFormReady() {
@@ -11211,13 +14034,17 @@ footer.foot {
         }
         if (rawPrivMsg.length > 0) {
           if (!rawPrivPub) return false;
-          if (utf8Encode(rawPrivMsg).length > MAX_PRIVACY_PLAINTEXT_BYTES) return false;
+          if (utf8ByteLengthChecked(rawPrivMsg) > MAX_PRIVACY_PLAINTEXT_BYTES) return false;
         }
         const rawContract = EMBEDDED_PROFILE ? EMBEDDED_PROFILE.verifier_contract_addr : $("verifierContractAddr").value.trim();
         const contractNorm = validateEthAddress(rawContract);
         const proverNorm = validateEthAddress($("proverEthAddrInput").value.trim());
         if (proverNorm.toLowerCase() === contractNorm.toLowerCase()) return false;
-        validateCoinXprvOnly($("coinXprvInput").value.trim(), chain);
+        if (secretInputMode === "mnemonic") {
+          canonicalMnemonic($("mnemonicInput") ? $("mnemonicInput").value : "");
+        } else {
+          validateCoinXprvOnly($("coinXprvInput").value.trim(), chain);
+        }
         const payoutSpk = decodePayoutAddressToSpk(chain, $("payoutAddrInput").value.trim());
         const payoutSpkHex = bytesToHex(payoutSpk);
         const lines = $("targetsInput").value.split(/\r?\n/).map(function(s) {
@@ -11265,7 +14092,7 @@ footer.foot {
       "resPrivacyMsgStatus",
       "resPrivacyB64",
       "resCoinRootId",
-      "resRootTag",
+      "resPTag",
       "resCommit",
       "resAnchorSig",
       "resProverEthAddr",
@@ -11302,7 +14129,10 @@ footer.foot {
         const el = $(PREP_CLEAR_HTML_IDS[i]);
         if (el) el.innerHTML = "";
       }
-      if ($("resRevealTxJsonLabel")) $("resRevealTxJsonLabel").textContent = t("revealTxJsonLabel");
+      if ($("resRevealTxJsonLabel")) {
+        $("resRevealTxJsonLabel").textContent = t("revealTxJsonLabel").replace("{file}", "2-reveal-*.json");
+      }
+      updatePrepDownloadLabels(null);
       refreshGenerateBtnState();
       if (showStaleHint && hadResult) {
         $("prepStaleHint").classList.remove("hidden");
@@ -11369,8 +14199,10 @@ footer.foot {
           pubValEl.classList.add("hidden");
         }
       }
+      const revealFile = res && res.chain && res.commitHex ? revealTxFilename(res.chain, res.commitHex) : "2-reveal-*.json";
       if (lblEl) {
-        lblEl.textContent = res && res.privacyPubkeyHex ? t("revealTxJsonLabel13") : t("revealTxJsonLabel");
+        const tpl = res && res.privacyPubkeyHex ? t("revealTxJsonLabel13") : t("revealTxJsonLabel");
+        lblEl.textContent = tpl.replace("{file}", revealFile);
       }
       if (res && res.hasPrivacyMessage && res.privacyEncBytes && res.privacyEncB64) {
         const byteLen = String(res.privacyEncBytes.length);
@@ -11380,7 +14212,7 @@ footer.foot {
           msgValEl.classList.remove("hidden");
         }
         if (badgeEl) {
-          badgeEl.innerHTML = '<div class="badge badge-ok">' + escapeHtml(t("resPrivacyIncludedBadge").replace("{bytes}", byteLen)) + "</div>";
+          badgeEl.innerHTML = '<div class="badge badge-ok">' + escapeHtml(t("resPrivacyIncludedBadge").replace("{file}", revealFile).replace("{bytes}", byteLen)) + "</div>";
         }
         if (backupBlock && b64El) {
           b64El.textContent = res.privacyEncB64;
@@ -11438,14 +14270,38 @@ footer.foot {
         box.innerHTML = '<div class="badge badge-err">✗ ' + escapeHtml(err.message) + "</div>";
       }
     }
-    function refreshPrivacyByteCounter(inputId, counterId, statusId, { checkPrivPub = false } = {}) {
+    function estimateCombinedRevealMsgJsonBytes(privacyPlainBytes, targetLines) {
+      if (privacyPlainBytes <= 0) return 0;
+      const paddedNeed = privacyPlainBytes + 2;
+      let privWireLen = PRIVACY_WIRE_LENGTHS[PRIVACY_WIRE_LENGTHS.length - 1];
+      for (let i = 0; i < PRIVACY_WIRE_LENGTHS.length; i++) {
+        if (paddedNeed <= PRIVACY_WIRE_LENGTHS[i] - 49) {
+          privWireLen = PRIVACY_WIRE_LENGTHS[i];
+          break;
+        }
+      }
+      const privB64Len = 4 * Math.ceil(privWireLen / 3);
+      let estTargetsJson = 0;
+      if (Array.isArray(targetLines) && targetLines.length > 0) {
+        for (let i = 0; i < targetLines.length; i++) {
+          estTargetsJson += Math.max(105, targetLines[i].length + 34);
+        }
+      } else {
+        estTargetsJson = 105;
+      }
+      const estRevealPlain = 275 + estTargetsJson;
+      const estRevealWire = estRevealPlain + 49;
+      const estRevealB64Len = 4 * Math.ceil(estRevealWire / 3);
+      return 88 + estRevealB64Len + privB64Len;
+    }
+    function refreshPrivacyByteCounter(inputId, counterId, statusId, { checkPrivPub = false, checkOuterSize = false } = {}) {
       const inp = $(inputId);
       const counter = $(counterId);
       const statusBox = $(statusId);
       if (!inp) return;
       let bytesLen;
       try {
-        bytesLen = utf8Encode(inp.value).length;
+        bytesLen = utf8ByteLengthChecked(inp.value);
       } catch (err) {
         if (counter) {
           counter.textContent = "";
@@ -11467,13 +14323,25 @@ footer.foot {
           statusBox.innerHTML = '<div class="badge badge-err">' + escapeHtml(t("privacyMsgTooLongErr").replace("{bytes}", String(bytesLen))) + "</div>";
         } else if (checkPrivPub && bytesLen > 0 && !($("privacyPubkey") && $("privacyPubkey").value.trim())) {
           statusBox.innerHTML = '<div class="badge badge-err">' + escapeHtml(t("privacyPubRequiredForMsgErr")) + "</div>";
+        } else if (checkOuterSize && bytesLen > 0) {
+          const rawTargets = $("targetsInput") ? $("targetsInput").value : "";
+          const targetLines = rawTargets.split(/\r?\n/).map(function(s) {
+            return s.trim();
+          }).filter(Boolean);
+          const estBytes = estimateCombinedRevealMsgJsonBytes(bytesLen, targetLines);
+          if (estBytes > MAX_MESSAGE_JSON_BYTES) {
+            statusBox.innerHTML = '<div class="badge badge-warn">' + escapeHtml(
+              t("privacyMsgOuterSizeWarn").replace("{estBytes}", String(estBytes)).replace("{targets}", String(Math.max(1, targetLines.length)))
+            ) + "</div>";
+          }
         }
       }
       if (checkPrivPub) refreshPrivacyPubPreview();
     }
     function refreshPrivacyMsgCounter() {
       refreshPrivacyByteCounter("privacyMessageInput", "privacyMsgByteCounter", "privacyMsgStatus", {
-        checkPrivPub: true
+        checkPrivPub: true,
+        checkOuterSize: true
       });
     }
     function refreshStandaloneRefCommitStatus() {
@@ -11484,7 +14352,10 @@ footer.foot {
       box.innerHTML = "";
       if (!raw) return;
       try {
-        asFixedBytes(raw, 32, "ref_commit", true);
+        const refCommit32 = asFixedBytes(raw, 32, "ref_commit", true);
+        if (isAllZeroBytes(refCommit32)) {
+          throw new Error("ref_commit must be non-zero");
+        }
         box.innerHTML = '<div class="badge badge-ok">' + escapeHtml(t("standaloneRefCommitValid")) + "</div>";
       } catch (err) {
         box.innerHTML = '<div class="badge badge-err">✗ ' + escapeHtml(err.message) + "</div>";
@@ -11502,6 +14373,7 @@ footer.foot {
       }
       if ($("resStandalonePrivacyTxJson")) $("resStandalonePrivacyTxJson").textContent = "";
       if ($("resStandalonePrivacyB64")) $("resStandalonePrivacyB64").textContent = "";
+      updateStandaloneDownloadLabels(null);
     }
     function refreshProverEthPreview() {
       const raw = $("proverEthAddrInput").value.trim();
@@ -11553,6 +14425,102 @@ footer.foot {
         notice.classList.add("hidden");
       }
     }
+    function refreshMnemonicStatus() {
+      const inp = $("mnemonicInput");
+      const box = $("mnemonicStatus");
+      const notice = $("testMnemonicNotice");
+      if (!inp || !box) return;
+      const raw = inp.value;
+      const chain = $("prepChain").value;
+      box.innerHTML = "";
+      if (!raw.trim()) {
+        if (notice) notice.classList.add("hidden");
+        return;
+      }
+      try {
+        const canon = canonicalMnemonic(raw);
+        const count = canon.split(" ").length;
+        const info = getChainInfo(chain);
+        const msg = t("mnemonicValid").replace("{count}", String(count)).replace("{chain}", info.name).replace("{path}", info.pathPrefix);
+        box.innerHTML = '<div class="badge badge-ok">' + escapeHtml(msg) + "</div>";
+        if (notice) {
+          if (isTestMnemonic(canon)) notice.classList.remove("hidden");
+          else notice.classList.add("hidden");
+        }
+      } catch (err) {
+        box.innerHTML = '<div class="badge badge-err">✗ ' + escapeHtml(err.message) + "</div>";
+        if (notice) notice.classList.add("hidden");
+      }
+    }
+    function setClass(el, cls, enabled) {
+      if (!el || !el.classList) return;
+      if (enabled) el.classList.add(cls);
+      else el.classList.remove(cls);
+    }
+    function setMnemonicMasked(masked) {
+      isMnemonicMasked = Boolean(masked);
+      const inp = $("mnemonicInput");
+      const box = $("mnemonicMaskedBox");
+      const btn = $("toggleMnemonicVisBtn");
+      setClass(inp, "hidden", isMnemonicMasked);
+      setClass(box, "hidden", !isMnemonicMasked);
+      if (btn) btn.textContent = isMnemonicMasked ? t("showBtn") : t("hideBtn");
+    }
+    function setSecretInputMode(mode, shouldInvalidate) {
+      const nextMode = mode === "mnemonic" ? "mnemonic" : "coinXprv";
+      const changed = nextMode !== secretInputMode;
+      secretInputMode = nextMode;
+      const isMnemonic = secretInputMode === "mnemonic";
+      const coinBtn = $("modeCoinXprvBtn");
+      const mnBtn = $("modeMnemonicBtn");
+      const coinSec = $("coinXprvModeSection");
+      const mnSec = $("mnemonicModeSection");
+      if (coinBtn) {
+        setClass(coinBtn, "active", !isMnemonic);
+        if (typeof coinBtn.setAttribute === "function") {
+          coinBtn.setAttribute("aria-selected", isMnemonic ? "false" : "true");
+        }
+      }
+      if (mnBtn) {
+        setClass(mnBtn, "active", isMnemonic);
+        if (typeof mnBtn.setAttribute === "function") {
+          mnBtn.setAttribute("aria-selected", isMnemonic ? "true" : "false");
+        }
+      }
+      setClass(coinSec, "hidden", isMnemonic);
+      setClass(mnSec, "hidden", !isMnemonic);
+      if (changed) {
+        if (isMnemonic) {
+          if ($("coinXprvInput")) {
+            $("coinXprvInput").value = "";
+            $("coinXprvInput").type = "password";
+          }
+          if ($("toggleCoinXprvVisBtn")) {
+            $("toggleCoinXprvVisBtn").textContent = t("showBtn");
+          }
+        } else {
+          if ($("mnemonicInput")) $("mnemonicInput").value = "";
+          if ($("passphraseInput")) {
+            $("passphraseInput").value = "";
+            $("passphraseInput").type = "password";
+          }
+          if ($("togglePassVisBtn")) {
+            $("togglePassVisBtn").textContent = t("showBtn");
+          }
+          if ($("passphraseStatus")) {
+            $("passphraseStatus").innerHTML = "";
+          }
+          setMnemonicMasked(true);
+        }
+        refreshCoinXprvStatus();
+        refreshMnemonicStatus();
+      }
+      if (shouldInvalidate && changed) {
+        invalidatePrepResults(true);
+        invalidateStandalonePrivacyResults();
+      }
+      refreshGenerateBtnState();
+    }
     function refreshAddressHighlight(chain, rawAddr, container) {
       container.innerHTML = "";
       const s = (rawAddr || "").trim();
@@ -11581,12 +14549,14 @@ footer.foot {
         URL.revokeObjectURL(url);
       }, 1e3);
     }
-    function bindDownloadBtn(id, filename, mime, getData) {
+    function bindDownloadBtn(id, filenameOrFn, mime, getData) {
       const el = $(id);
       if (!el) return;
       el.addEventListener("click", function() {
         const data = getData();
-        if (data) downloadFile(filename, data, mime);
+        if (!data) return;
+        const resolvedName = typeof filenameOrFn === "function" ? filenameOrFn() : filenameOrFn;
+        if (resolvedName) downloadFile(resolvedName, data, mime);
       });
     }
     function updateChainPlaceholders() {
@@ -11601,6 +14571,7 @@ footer.foot {
         $("targetsInput").placeholder = "bc1p...\nbc1p...:0'/0/0\nbc1p..., 0'/0/0";
       }
       refreshCoinXprvStatus();
+      refreshMnemonicStatus();
       refreshAddressHighlight(c, $("payoutAddrInput").value, $("payoutAddrPreview"));
     }
     function bindInvalidate(ids, fn) {
@@ -11632,6 +14603,8 @@ footer.foot {
         "verifierContractAddr",
         "proverEthAddrInput",
         "coinXprvInput",
+        "mnemonicInput",
+        "passphraseInput",
         "payoutAddrInput",
         "targetsInput",
         "tipPctInput",
@@ -11649,6 +14622,8 @@ footer.foot {
         "verifierContractAddr",
         "proverEthAddrInput",
         "coinXprvInput",
+        "mnemonicInput",
+        "passphraseInput",
         "standaloneRefCommitInput",
         "standalonePrivacyMsgInput"
       ],
@@ -11669,6 +14644,26 @@ footer.foot {
     if ($("privacyMessageInput")) {
       $("privacyMessageInput").addEventListener("input", refreshPrivacyMsgCounter);
     }
+    if ($("targetsInput")) {
+      $("targetsInput").addEventListener("input", refreshPrivacyMsgCounter);
+    }
+    if ($("passphraseInput")) {
+      $("passphraseInput").addEventListener("paste", function(ev) {
+        const cd = ev && ev.clipboardData;
+        const pasted = cd && typeof cd.getData === "function" ? cd.getData("text") : "";
+        if (/[\r\n]/.test(pasted)) {
+          if (typeof ev.preventDefault === "function") ev.preventDefault();
+          if ($("passphraseStatus")) {
+            $("passphraseStatus").innerHTML = '<div class="badge badge-err">' + escapeHtml(t("passphraseNewlineErr")) + "</div>";
+          }
+        } else if ($("passphraseStatus")) {
+          $("passphraseStatus").innerHTML = "";
+        }
+      });
+      $("passphraseInput").addEventListener("input", function() {
+        if ($("passphraseStatus")) $("passphraseStatus").innerHTML = "";
+      });
+    }
     if ($("standaloneRefCommitInput")) {
       $("standaloneRefCommitInput").addEventListener("input", refreshStandaloneRefCommitStatus);
     }
@@ -11681,6 +14676,19 @@ footer.foot {
     });
     $("proverEthAddrInput").addEventListener("input", refreshProverEthPreview);
     $("coinXprvInput").addEventListener("input", refreshCoinXprvStatus);
+    if ($("mnemonicInput")) {
+      $("mnemonicInput").addEventListener("input", refreshMnemonicStatus);
+    }
+    if ($("modeCoinXprvBtn")) {
+      $("modeCoinXprvBtn").addEventListener("click", function() {
+        setSecretInputMode("coinXprv", true);
+      });
+    }
+    if ($("modeMnemonicBtn")) {
+      $("modeMnemonicBtn").addEventListener("click", function() {
+        setSecretInputMode("mnemonic", true);
+      });
+    }
     $("payoutAddrInput").addEventListener("input", function() {
       refreshAddressHighlight($("prepChain").value, this.value, $("payoutAddrPreview"));
     });
@@ -11690,6 +14698,33 @@ footer.foot {
       inp.type = isPw ? "text" : "password";
       this.textContent = isPw ? t("hideBtn") : t("showBtn");
     });
+    if ($("toggleMnemonicVisBtn")) {
+      $("toggleMnemonicVisBtn").addEventListener("click", function() {
+        setMnemonicMasked(!isMnemonicMasked);
+      });
+    }
+    if ($("mnemonicMaskedBox")) {
+      $("mnemonicMaskedBox").addEventListener("click", function() {
+        setMnemonicMasked(false);
+        if ($("mnemonicInput")) $("mnemonicInput").focus();
+      });
+      $("mnemonicMaskedBox").addEventListener("keydown", function(ev) {
+        if (ev && (ev.key === "Enter" || ev.key === " ")) {
+          if (typeof ev.preventDefault === "function") ev.preventDefault();
+          setMnemonicMasked(false);
+          if ($("mnemonicInput")) $("mnemonicInput").focus();
+        }
+      });
+    }
+    if ($("togglePassVisBtn")) {
+      $("togglePassVisBtn").addEventListener("click", function() {
+        const inp = $("passphraseInput");
+        if (!inp) return;
+        const isPw = inp.type === "password";
+        inp.type = isPw ? "text" : "password";
+        this.textContent = isPw ? t("hideBtn") : t("showBtn");
+      });
+    }
     document.addEventListener("click", function(ev) {
       const btn = ev.target.closest("[data-copy-target]");
       if (!btn) return;
@@ -11757,10 +14792,15 @@ footer.foot {
             verifierPubkeyHex: rawVerifierPubVal,
             verifierContractAddr: rawVerifierContractVal,
             proverEthAddr: $("proverEthAddrInput").value.trim(),
-            coinXprv: $("coinXprvInput").value.trim(),
             payoutAddr: $("payoutAddrInput").value.trim(),
             targets: lines
           };
+          if (secretInputMode === "mnemonic") {
+            prepOpts.mnemonic = $("mnemonicInput") ? $("mnemonicInput").value : "";
+            prepOpts.passphrase = $("passphraseInput") ? $("passphraseInput").value : "";
+          } else {
+            prepOpts.coinXprv = $("coinXprvInput").value.trim();
+          }
           if (rawPrivacyPubVal) prepOpts.privacyPubkeyHex = rawPrivacyPubVal;
           if (rawPrivacyMsgVal.length > 0) prepOpts.privacyMessage = rawPrivacyMsgVal;
           const res = prepareCommit(prepOpts);
@@ -11777,7 +14817,7 @@ footer.foot {
             hasPrivacyMessage: res.hasPrivacyMessage,
             proverEthAddr: res.proverEthAddr,
             coinRootIdHex: res.coinRootIdHex,
-            rootTag: res.rootTag,
+            pTag: res.pTag,
             commitHex: res.commitHex,
             msgJson: res.msgJson,
             affectedAddrs: res.affectedAddrs,
@@ -11801,10 +14841,11 @@ footer.foot {
           };
           renderPayoutCoverageUI(lastPrepResult.payoutScanCoverage, lastPrepResult.payoutScanPriorityPhaseCompleted);
           renderPrepPrivacyUI(lastPrepResult);
+          updatePrepDownloadLabels(lastPrepResult);
           $("resEthChainId").textContent = formatEthChainIdDisplay(lastPrepResult.ethChainId);
           if ($("resVerifierContractAddr")) $("resVerifierContractAddr").textContent = lastPrepResult.verifierContractAddr;
           $("resCoinRootId").textContent = lastPrepResult.coinRootIdHex;
-          $("resRootTag").textContent = lastPrepResult.rootTag;
+          $("resPTag").textContent = lastPrepResult.pTag;
           $("resCommit").textContent = lastPrepResult.commitHex;
           $("resAnchorSig").textContent = lastPrepResult.anchorSigHex;
           $("resProverEthAddr").textContent = lastPrepResult.proverEthAddr;
@@ -11836,24 +14877,66 @@ footer.foot {
         }
       }, 20);
     });
-    bindDownloadBtn("dlEthTxBtn", "eth-tx.json", "application/json", function() {
-      return lastPrepResult && lastPrepResult.ethTxJson + "\n";
-    });
-    bindDownloadBtn("dlRevealTxBtn", "eth-reveal-tx.json", "application/json", function() {
-      return lastPrepResult && lastPrepResult.ethRevealTxJson + "\n";
-    });
-    bindDownloadBtn("dlRevealBinBtn", "reveal.enc", "application/octet-stream", function() {
-      return lastPrepResult && lastPrepResult.revealEncBytes;
-    });
-    bindDownloadBtn("dlRevealB64Btn", "reveal.enc.b64", "text/plain", function() {
-      return lastPrepResult && lastPrepResult.revealEncBase64 + "\n";
-    });
-    bindDownloadBtn("dlPrivacyBinBtn", "privacy.enc", "application/octet-stream", function() {
-      return lastPrepResult && lastPrepResult.privacyEncBytes;
-    });
-    bindDownloadBtn("dlPrivacyB64Btn", "privacy.enc.b64", "text/plain", function() {
-      return lastPrepResult && lastPrepResult.privacyEncB64 && lastPrepResult.privacyEncB64 + "\n";
-    });
+    bindDownloadBtn(
+      "dlEthTxBtn",
+      function() {
+        return lastPrepResult && anchorTxFilename(lastPrepResult.chain, lastPrepResult.commitHex);
+      },
+      "application/json",
+      function() {
+        return lastPrepResult && lastPrepResult.ethTxJson + "\n";
+      }
+    );
+    bindDownloadBtn(
+      "dlRevealTxBtn",
+      function() {
+        return lastPrepResult && revealTxFilename(lastPrepResult.chain, lastPrepResult.commitHex);
+      },
+      "application/json",
+      function() {
+        return lastPrepResult && lastPrepResult.ethRevealTxJson + "\n";
+      }
+    );
+    bindDownloadBtn(
+      "dlRevealBinBtn",
+      function() {
+        return lastPrepResult && backupRevealEncFilename(lastPrepResult.chain, lastPrepResult.commitHex);
+      },
+      "application/octet-stream",
+      function() {
+        return lastPrepResult && lastPrepResult.revealEncBytes;
+      }
+    );
+    bindDownloadBtn(
+      "dlRevealB64Btn",
+      function() {
+        return lastPrepResult && backupRevealB64Filename(lastPrepResult.chain, lastPrepResult.commitHex);
+      },
+      "text/plain",
+      function() {
+        return lastPrepResult && lastPrepResult.revealEncBase64 + "\n";
+      }
+    );
+    bindDownloadBtn(
+      "dlPrivacyBinBtn",
+      function() {
+        return lastPrepResult && backupPrivacyEncFilename(lastPrepResult.chain, lastPrepResult.commitHex);
+      },
+      "application/octet-stream",
+      function() {
+        return lastPrepResult && lastPrepResult.privacyEncBytes;
+      }
+    );
+    bindDownloadBtn(
+      "dlPrivacyB64Btn",
+      function() {
+        return lastPrepResult && backupPrivacyB64Filename(lastPrepResult.chain, lastPrepResult.commitHex);
+      },
+      "text/plain",
+      function() {
+        return lastPrepResult && lastPrepResult.privacyEncB64 && lastPrepResult.privacyEncB64 + "\n";
+      }
+    );
     if ($("fillRefCommitFromPrepBtn")) {
       $("fillRefCommitFromPrepBtn").addEventListener("click", function() {
         if (!lastPrepResult || !lastPrepResult.commitHex || !$("standaloneRefCommitInput")) return;
@@ -11875,7 +14958,7 @@ footer.foot {
           return;
         }
         try {
-          const res = preparePrivateMessage({
+          const pmOpts = {
             chain: $("prepChain").value,
             ethChainId: getActiveEthChainId(),
             verifierContractAddr: EMBEDDED_PROFILE ? EMBEDDED_PROFILE.verifier_contract_addr : $("verifierContractAddr").value.trim(),
@@ -11883,16 +14966,24 @@ footer.foot {
             privacyPubkeyHex: EMBEDDED_PROFILE ? EMBEDDED_PROFILE.privacy_pubkey : $("privacyPubkey") ? $("privacyPubkey").value.trim() : "",
             proverEthAddr: $("proverEthAddrInput").value.trim(),
             refCommitHex: $("standaloneRefCommitInput") ? $("standaloneRefCommitInput").value.trim() : "",
-            coinXprv: $("coinXprvInput").value.trim(),
             privacyMessage: $("standalonePrivacyMsgInput") ? $("standalonePrivacyMsgInput").value : ""
-          });
+          };
+          if (secretInputMode === "mnemonic") {
+            pmOpts.mnemonic = $("mnemonicInput") ? $("mnemonicInput").value : "";
+            pmOpts.passphrase = $("passphraseInput") ? $("passphraseInput").value : "";
+          } else {
+            pmOpts.coinXprv = $("coinXprvInput").value.trim();
+          }
+          const res = preparePrivateMessage(pmOpts);
           lastStandalonePrivacyResult = {
+            chain: res.chain,
             privacyTxJson: res.privacyTxJson,
             privacyEncBytes: res.privacyEncBytes,
             privacyEncB64: res.privacyEncB64,
-            rootTag: res.rootTag,
+            pTag: res.pTag,
             refCommitHex: res.refCommitHex
           };
+          updateStandaloneDownloadLabels(lastStandalonePrivacyResult);
           if ($("resStandalonePrivacyTxJson")) {
             $("resStandalonePrivacyTxJson").textContent = lastStandalonePrivacyResult.privacyTxJson;
           }
@@ -11909,15 +15000,36 @@ footer.foot {
         }
       });
     }
-    bindDownloadBtn("dlStandalonePrivacyTxBtn", "eth-privacy-tx.json", "application/json", function() {
-      return lastStandalonePrivacyResult && lastStandalonePrivacyResult.privacyTxJson + "\n";
-    });
-    bindDownloadBtn("dlStandalonePrivacyBinBtn", "privacy.enc", "application/octet-stream", function() {
-      return lastStandalonePrivacyResult && lastStandalonePrivacyResult.privacyEncBytes;
-    });
-    bindDownloadBtn("dlStandalonePrivacyB64Btn", "privacy.enc.b64", "text/plain", function() {
-      return lastStandalonePrivacyResult && lastStandalonePrivacyResult.privacyEncB64 && lastStandalonePrivacyResult.privacyEncB64 + "\n";
-    });
+    bindDownloadBtn(
+      "dlStandalonePrivacyTxBtn",
+      function() {
+        return lastStandalonePrivacyResult && privateMsgTxFilename(lastStandalonePrivacyResult.chain, lastStandalonePrivacyResult.refCommitHex);
+      },
+      "application/json",
+      function() {
+        return lastStandalonePrivacyResult && lastStandalonePrivacyResult.privacyTxJson + "\n";
+      }
+    );
+    bindDownloadBtn(
+      "dlStandalonePrivacyBinBtn",
+      function() {
+        return lastStandalonePrivacyResult && backupFollowupPrivacyEncFilename(lastStandalonePrivacyResult.chain, lastStandalonePrivacyResult.refCommitHex);
+      },
+      "application/octet-stream",
+      function() {
+        return lastStandalonePrivacyResult && lastStandalonePrivacyResult.privacyEncBytes;
+      }
+    );
+    bindDownloadBtn(
+      "dlStandalonePrivacyB64Btn",
+      function() {
+        return lastStandalonePrivacyResult && backupFollowupPrivacyB64Filename(lastStandalonePrivacyResult.chain, lastStandalonePrivacyResult.refCommitHex);
+      },
+      "text/plain",
+      function() {
+        return lastStandalonePrivacyResult && lastStandalonePrivacyResult.privacyEncB64 && lastStandalonePrivacyResult.privacyEncB64 + "\n";
+      }
+    );
     if ($("clearStandalonePrivacyBtn")) {
       $("clearStandalonePrivacyBtn").addEventListener("click", function() {
         if ($("standaloneRefCommitInput")) $("standaloneRefCommitInput").value = "";
@@ -11939,6 +15051,11 @@ footer.foot {
       $("proverEthAddrInput").value = "";
       $("coinXprvInput").value = "";
       $("coinXprvInput").type = "password";
+      if ($("mnemonicInput")) $("mnemonicInput").value = "";
+      if ($("passphraseInput")) {
+        $("passphraseInput").value = "";
+        $("passphraseInput").type = "password";
+      }
       $("payoutAddrInput").value = "";
       $("targetsInput").value = "";
       if ($("tipPctInput")) $("tipPctInput").value = String(DEFAULT_TIP_PCT);
@@ -11949,6 +15066,10 @@ footer.foot {
       if ($("ackWaiver")) $("ackWaiver").checked = false;
       $("clearedConfirm").checked = false;
       $("toggleCoinXprvVisBtn").textContent = t("showBtn");
+      setMnemonicMasked(true);
+      if ($("togglePassVisBtn")) $("togglePassVisBtn").textContent = t("showBtn");
+      if ($("passphraseStatus")) $("passphraseStatus").innerHTML = "";
+      setSecretInputMode("coinXprv", false);
       invalidatePrepResults(false);
       invalidateStandalonePrivacyResults();
       refreshEthChainIdPreview();
@@ -11957,10 +15078,29 @@ footer.foot {
       refreshPrivacyMsgCounter();
       refreshProverEthPreview();
       refreshCoinXprvStatus();
+      refreshMnemonicStatus();
       refreshStandaloneRefCommitStatus();
       refreshStandalonePrivacyCounter();
       $("payoutAddrPreview").innerHTML = "";
     });
+    if (typeof window !== "undefined" && typeof window.addEventListener === "function") {
+      window.addEventListener("pagehide", function() {
+        const secretIds = [
+          "coinXprvInput",
+          "mnemonicInput",
+          "passphraseInput",
+          "privacyMessageInput",
+          "standalonePrivacyMsgInput"
+        ];
+        for (let i = 0; i < secretIds.length; i++) {
+          const el = $(secretIds[i]);
+          if (el) el.value = "";
+        }
+        if ($("coinXprvInput")) $("coinXprvInput").type = "password";
+        if ($("passphraseInput")) $("passphraseInput").type = "password";
+        setMnemonicMasked(true);
+      });
+    }
     if ($("waiverText")) {
       $("waiverText").textContent = CANONICAL_WAIVER;
     }
@@ -11982,6 +15122,8 @@ footer.foot {
     refreshStandaloneRefCommitStatus();
     refreshStandalonePrivacyCounter();
     renderCard1Hint(String(getActiveEthChainId()));
+    setMnemonicMasked(true);
+    setSecretInputMode("coinXprv", false);
     updateChainPlaceholders();
     refreshGenerateBtnState();
   }
@@ -12039,7 +15181,6 @@ footer.foot {
     x25519ScalarMult,
     hkdfSha256Extract,
     hkdfSha256Expand,
-    hpkeDeriveKeyPair,
     hpkeEncap,
     hpkeDecap,
     hpkeKeyScheduleBase,
@@ -12053,10 +15194,16 @@ footer.foot {
     hpkeDecrypt,
     privacyHpkeEncrypt,
     privacyHpkeDecrypt,
-    // BIP-32 / BIP-86 / Addresses
+    // BIP-39 / BIP-32 / BIP-86 / Addresses
+    TEST_MNEMONIC,
     TEST_KASPA_COIN_XPRV,
     TEST_BTC_COIN_XPRV,
+    isTestMnemonic,
     isTestCoinXprv,
+    canonicalMnemonic,
+    deriveBip39Seed,
+    deriveCoinXprvFromMnemonic,
+    deriveFromMnemonic,
     Bip32Node,
     taprootOutputPoint,
     encodeCoinXprv,
@@ -12117,6 +15264,23 @@ footer.foot {
     decodeSubmitMessageCalldata,
     prepareCommit,
     preparePrivateMessage,
+    // Canonical artifact filenames
+    CHAIN_SLUGS,
+    ANCHOR_TX_FILENAME_RE,
+    REVEAL_TX_FILENAME_RE,
+    PRIVATE_MSG_TX_FILENAME_RE,
+    SUBMIT_MSG_TX_FILENAME_RE,
+    chainSlug,
+    commitPrefix8,
+    anchorTxFilename,
+    revealTxFilename,
+    privateMsgTxFilename,
+    backupRevealEncFilename,
+    backupRevealB64Filename,
+    backupPrivacyEncFilename,
+    backupPrivacyB64Filename,
+    backupFollowupPrivacyEncFilename,
+    backupFollowupPrivacyB64Filename,
     // Modular first-party namespace
     modules: Object.freeze({
       utils: Object.freeze({ ...utils_exports }),
