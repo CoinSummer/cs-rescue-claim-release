@@ -133,6 +133,7 @@ code {
   border-radius: 4px;
 }
 input[type="text"],
+input[type="email"],
 input[type="password"],
 input[type="number"],
 select,
@@ -161,6 +162,41 @@ textarea { resize: vertical; min-height: 68px; }
   align-items: center;
 }
 .input-row > input { flex: 1; }
+
+.private-note {
+  padding: 16px;
+  border: 1px solid #c9e2da;
+  background: #f5faf8;
+  border-radius: var(--radius);
+  scroll-margin-top: 16px;
+}
+.private-note h3 { margin: 0; font-size: 15px; }
+.private-note .field-head { align-items: center; }
+.private-note .field-head .hint { margin: 0; font-variant-numeric: tabular-nums; }
+.private-note .field { margin: 14px 0 0; }
+.private-note .privacy-warning { margin: 6px 0 0; }
+.private-note .account-label { font-size: 13px; font-weight: 600; }
+.private-note #addAccountBtn { color: var(--accent); }
+.private-account {
+  display: grid;
+  grid-template-columns: minmax(165px, 26%) minmax(0, 1fr) auto;
+  gap: 8px;
+  align-items: center;
+}
+.private-account + .private-account { margin-top: 8px; }
+.private-account .platform { display: grid; gap: 8px; min-width: 0; }
+.private-account .platform > * { min-width: 0; }
+.private-account select { height: 39px; }
+.private-account .btn { justify-content: center; height: 38px; }
+.private-account:only-child { grid-template-columns: minmax(165px, 26%) minmax(0, 1fr); }
+.private-account:only-child .btn { display: none; }
+@media (max-width: 650px) {
+  .private-note { padding: 12px; }
+  .private-account, .private-account:only-child { grid-template-columns: minmax(0, 1fr) auto; gap: 6px 0; }
+  .private-account > input { grid-column: 1 / -1; grid-row: 2; }
+  .private-account .btn { grid-row: 1; grid-column: 2; margin-left: 8px; }
+  .private-account + .private-account { border-top: 1px solid var(--border); padding-top: 10px; margin-top: 10px; }
+}
 
 .mode-switch {
   display: flex;
@@ -704,15 +740,35 @@ footer.foot {
       <div class="hint">Optional tip for the white-hat custodian and recovery team (0–20%, default 10% — you can set 0%). If returned, it is deducted from the returned amount (no upfront payment). Recorded on-chain; handling is subject to published rules.</div>
     </div>
 
-    <div class="field">
+    <section class="field private-note" id="privateNote" aria-labelledby="privateNoteTitle">
       <div class="field-head">
-        <label class="field-label" for="privacyMessageInput">Optional Private Note for the Verifier (Encrypted)</label>
-        <span id="privacyMsgByteCounter" class="hint" style="margin:0;font-family:var(--mono);">0 / 8190 bytes</span>
+        <h3 id="privateNoteTitle">Optional Private Note for the Verifier (Encrypted)</h3>
+        <span id="privacyMsgByteCounter" class="hint">0 / 8190 bytes</span>
       </div>
-      <textarea id="privacyMessageInput" rows="3" autocomplete="off" autocorrect="off" autocapitalize="off" spellcheck="false" placeholder="Optional private contact info or note for the Verifier (leave blank to omit)"></textarea>
-      <div class="hint"><strong>Optional private note or contact info for the Verifier</strong> (leave blank if not needed). Encrypted and included in File 2 — the encrypted record is permanent on Ethereum and cannot be deleted, so <strong>never paste recovery phrases, private keys, or unnecessary personal details</strong>.</div>
-      <div id="privacyMsgStatus"></div>
-    </div>
+      <div class="hint">All fields are optional. If an exchange or mining pool sent funds to an affected address, these details may help the Verifier check the transfer.</div>
+      <div class="hint privacy-warning">File 2 includes this information as an encrypted message that stays on Ethereum permanently. <strong>Never include recovery phrases, private keys, passwords or unnecessary personal details.</strong></div>
+      <div class="field">
+        <div class="field-head"><label class="field-label" for="privacyEmailInput">Contact or Mining Pool Email</label></div>
+        <input type="email" id="privacyEmailInput" aria-describedby="privacyEmailStatus" placeholder="you@example.com" autocomplete="off" autocapitalize="off" autocorrect="off" spellcheck="false">
+        <div id="privacyEmailStatus" aria-live="polite"></div>
+      </div>
+      <div class="field">
+        <div class="field-head">
+          <span class="account-label" id="privacyAccountsLabel">Exchange UID or Mining Pool Username</span>
+          <button type="button" class="btn btn-sm" id="addAccountBtn">+ Add account</button>
+        </div>
+        <div id="privacyAccounts" role="group" aria-labelledby="privacyAccountsLabel"></div>
+        <div class="hint">Platform not listed? Choose “Other exchange” or “Other mining pool” to enter its name.</div>
+      </div>
+      <div class="field">
+        <div class="field-head">
+          <label class="field-label" for="privacyMessageInput">Additional Information</label>
+          <span class="hint" id="privacyNoteCount">0 / 300 characters</span>
+        </div>
+        <textarea id="privacyMessageInput" rows="2" aria-describedby="privacyNoteCount" autocomplete="off" autocorrect="off" autocapitalize="off" spellcheck="false" placeholder="For example, when you first withdrew funds or received a mining payout"></textarea>
+      </div>
+      <div id="privacyMsgStatus" aria-live="polite"></div>
+    </section>
 
     <div class="field">
       <div class="field-head">
@@ -8497,7 +8553,7 @@ zoo`.split("\n"));
 </script>
 <!-- VENDOR:END -->
 
-<!-- APP:BEGIN sha256=0220159dbab0e19a1994a8798317490bd9cea960c86aef19a83f0506d9782d19 -->
+<!-- APP:BEGIN sha256=ffd7730c66ce202791ae4a297c4638d92f48ba70fb2a7b5e0a0a1748382d9e7b -->
 <script>
 /*!
  * SOC-COIN-v1 first-party application bundle for offline-claim.html (unminified, deterministic build)
@@ -12873,6 +12929,9 @@ zoo`.split("\n"));
     return { addrStr, relPathStr };
   }
   function validateTargetsInput(chain, rawText, rawRefundAddr) {
+    return inspectTargetsInput(chain, rawText, rawRefundAddr);
+  }
+  function inspectTargetsInput(chain, rawText, rawRefundAddr, candidates) {
     const text = typeof rawText === "string" ? rawText : "";
     const rawLines = text.split(/\r?\n/);
     const items = [];
@@ -12955,6 +13014,7 @@ zoo`.split("\n"));
         if (refundSpkHex !== null && spkHex === refundSpkHex) {
           errors.push({
             lineNo,
+            code: "REFUND_MATCHES_TARGET",
             message: "Matches your Refund Address (must differ from refund address)"
           });
         }
@@ -12964,7 +13024,11 @@ zoo`.split("\n"));
           parseRelPath(info.name, relPathStr);
         } catch (err) {
           errors.push({ lineNo, message: err && err.message ? err.message : String(err) });
+          continue;
         }
+      }
+      if (candidates && items.length <= MAX_TARGETS && dupLine === void 0) {
+        candidates.push({ lineNo, spk, spkHex, address: addrStr, explicitRelPath: relPathStr });
       }
     }
     return {
@@ -13034,38 +13098,37 @@ zoo`.split("\n"));
     }
     return entries;
   }
-  function resolveAndVerifyTargets(coinNode, chain, entries, payoutSpkOrHex, maxPayoutScanDerivations, secretMode) {
-    const payoutSpkBytes = isUint8Array(payoutSpkOrHex) ? toLocalUint8Array(payoutSpkOrHex) : hexToBytes(payoutSpkOrHex, false);
-    const payoutSpkHex = bytesToHex(payoutSpkBytes);
+  var AUTO_SCAN_LAST_ACCOUNT = 9;
+  function createTargetScanner(coinNode, chain, entries) {
     const resolved = new Array(entries.length);
     const pendingBySpk = /* @__PURE__ */ new Map();
+    const derivedSpkCache = /* @__PURE__ */ new Map();
     const chgCache = /* @__PURE__ */ new Map();
+    function getAccount(acct) {
+      const acctKey = "A:" + acct;
+      if (!chgCache.has(acctKey)) {
+        const aPrivNode = coinNode.child((acct | HARDENED_BIT) >>> 0);
+        try {
+          chgCache.set(acctKey, aPrivNode.toPublicNode());
+        } finally {
+          aPrivNode.wipe();
+        }
+      }
+      return chgCache.get(acctKey);
+    }
     function getChgNode(acct, chg) {
       const key = acct + ":" + chg;
-      let node = chgCache.get(key);
-      if (!node) {
-        const acctKey = "A:" + acct;
-        let aPubNode = chgCache.get(acctKey);
-        if (!aPubNode) {
-          const aPrivNode = coinNode.child((acct | HARDENED_BIT) >>> 0);
-          try {
-            aPubNode = aPrivNode.toPublicNode();
-          } finally {
-            aPrivNode.wipe();
-          }
-          chgCache.set(acctKey, aPubNode);
-        }
-        node = aPubNode.child(chg);
-        chgCache.set(key, node);
-      }
-      return node;
+      if (!chgCache.has(key)) chgCache.set(key, getAccount(acct).child(chg));
+      return chgCache.get(key);
     }
-    try {
+    function wipe() {
+      for (const node of chgCache.values()) if (node) node.wipe();
+      chgCache.clear();
+      derivedSpkCache.clear();
+    }
+    function* matchPaths(preview = false) {
       for (let i = 0; i < entries.length; i++) {
         const e = entries[i];
-        if (e.spkHex === payoutSpkHex) {
-          throw new Error("REFUND_ADDR must differ from every affected target address K");
-        }
         if (e.explicitRelPath) {
           const parsed = parseRelPath(chain, e.explicitRelPath);
           const leaf = getChgNode(parsed.acct, parsed.chg).child(parsed.idx);
@@ -13076,6 +13139,7 @@ zoo`.split("\n"));
             if (leaf && typeof leaf.wipe === "function") leaf.wipe();
           }
           if (!bytesEqual(derivedSpk, e.spk)) {
+            if (preview) continue;
             throw new Error(
               "Target " + e.address + " does NOT match derived address at " + parsed.canonical + " (derived " + spkToAddress(chain, derivedSpk) + ")"
             );
@@ -13093,9 +13157,9 @@ zoo`.split("\n"));
           pendingBySpk.set(e.spkHex, i);
         }
       }
-      const derivedSpkCache = /* @__PURE__ */ new Map();
       if (pendingBySpk.size > 0) {
-        outer: for (let acct = 0; acct <= 9; acct++) {
+        outer: for (let acct = 0; acct <= AUTO_SCAN_LAST_ACCOUNT; acct++) {
+          if (chgCache.get("A:" + acct) === null) continue;
           for (let chg = 0; chg <= 1; chg++) {
             let cNode;
             try {
@@ -13106,6 +13170,7 @@ zoo`.split("\n"));
               continue;
             }
             for (let idx = 0; idx <= 49; idx++) {
+              if (preview && idx > 0 && idx % 16 === 0) yield;
               let leaf = null;
               let spk;
               try {
@@ -13138,19 +13203,56 @@ zoo`.split("\n"));
           }
         }
       }
-      if (pendingBySpk.size > 0) {
-        const missing = [];
-        pendingBySpk.forEach(function(idx) {
-          missing.push(entries[idx].address);
-        });
-        const sourceHint = secretMode === "mnemonic" ? "Check chain, mnemonic, or passphrase, or specify an explicit rel_path (e.g. address, 12'/0/105 or address:12'/0/105)." : "Check chain/coin_xprv or specify an explicit rel_path (e.g. address, 12'/0/105 or address:12'/0/105).";
+      return resolved;
+    }
+    return { getAccount, matchPaths, wipe, chgCache, derivedSpkCache };
+  }
+  function startTargetCheck(chain, entries, secret) {
+    const derived = secret.mnemonic !== void 0 ? deriveFromMnemonic(secret.mnemonic, secret.passphrase, chain) : deriveFromCoinXprv(secret.coinXprv, chain);
+    const scanner = createTargetScanner(derived.coinNode, chain, entries);
+    try {
+      for (const entry of entries) {
+        if (entry.explicitRelPath) scanner.getAccount(parseRelPath(chain, entry.explicitRelPath).acct);
+      }
+      if (entries.some((entry) => !entry.explicitRelPath)) {
+        for (let acct = 0; acct <= AUTO_SCAN_LAST_ACCOUNT; acct++) {
+          try {
+            scanner.getAccount(acct);
+          } catch (err) {
+            if (!isExpectedDerivationMissError(err)) throw err;
+            scanner.chgCache.set("A:" + acct, null);
+          }
+        }
+      }
+      const paths = scanner.matchPaths(true);
+      return { paths, wipe: scanner.wipe };
+    } catch (err) {
+      scanner.wipe();
+      throw err;
+    } finally {
+      wipeDerived(derived);
+    }
+  }
+  function targetScanHint(secretMode) {
+    return secretMode === "mnemonic" ? "Check the address, selected chain, old wallet recovery phrase and passphrase (if used)." : "Check the address, selected chain and old wallet Single-Chain Key (coin_xprv).";
+  }
+  function resolveAndVerifyTargets(coinNode, chain, entries, payoutSpkBytes, maxPayoutScanDerivations, secretMode) {
+    const payoutSpkHex = bytesToHex(payoutSpkBytes);
+    if (entries.some((entry) => entry.spkHex === payoutSpkHex)) {
+      throw new Error("REFUND_ADDR must differ from every affected target address K");
+    }
+    const scanner = createTargetScanner(coinNode, chain, entries);
+    try {
+      const resolved = scanner.matchPaths().next().value;
+      const missing = entries.filter((entry, index) => !resolved[index]).map((entry) => entry.address);
+      if (missing.length > 0) {
         throw new Error(
-          "Target address(es) not found in auto-scan (acct 0..9, chg 0..1, idx 0..49): " + missing.join(", ") + ". " + sourceHint
+          "Target address(es) not found in auto-scan (acct 0..9, chg 0..1, idx 0..49): " + missing.join(", ") + ". " + targetScanHint(secretMode)
         );
       }
       const scanRes = findDerivedPayoutSpks(coinNode, chain, [payoutSpkBytes], resolved, {
-        chgCache,
-        derivedSpkCache,
+        chgCache: scanner.chgCache,
+        derivedSpkCache: scanner.derivedSpkCache,
         maxDerivations: maxPayoutScanDerivations
       });
       if (scanRes.matchedSpks.size > 0) {
@@ -13166,10 +13268,7 @@ zoo`.split("\n"));
         payoutScanDerivationsChecked: scanRes.derivationsChecked
       };
     } finally {
-      chgCache.forEach(function(node) {
-        if (node && typeof node.wipe === "function") node.wipe();
-      });
-      chgCache.clear();
+      scanner.wipe();
     }
   }
   function wipeDerived(derived) {
@@ -13732,6 +13831,183 @@ zoo`.split("\n"));
     }
   }
 
+  // src/offline/private-note.js
+  var PLATFORMS = [
+    {
+      type: "cex",
+      label: "Exchanges (CEX)",
+      names: ["Binance", "Bitget", "Bybit", "Coinbase", "Gate", "HTX", "Kraken", "KuCoin", "MEXC", "OKX"],
+      other: "Other exchange"
+    },
+    {
+      type: "pool",
+      label: "Mining pools",
+      names: ["F2Pool", "2Miners", "AntPool", "Braiins Pool", "Foundry USA Pool", "HeroMiners", "HumPool", "K1Pool", "ViaBTC", "WoolyPooly"],
+      other: "Other mining pool"
+    }
+  ];
+  var NOTE_LIMIT = 300;
+  function validateEmail(value, prefix = "") {
+    const [local, domain, extra] = value.split("@");
+    if (!local || !domain || extra !== void 0 || /\s/.test(value)) {
+      throw new Error(prefix + "Enter one email address, such as you@example.com.");
+    }
+    if (local.length > 64 || !/^[a-z0-9!#$%&'*+/=?^_`{|}~.-]+$/i.test(local)) {
+      throw new Error(prefix + "Check the characters before @ and keep this part to 64 characters or fewer.");
+    }
+    if (local.startsWith(".") || local.endsWith(".") || local.includes("..")) {
+      throw new Error(prefix + "Before @, dots cannot be first, last or consecutive.");
+    }
+    let host = domain;
+    if (/[^\x00-\x7f]|(?:^|\.)xn--/i.test(domain)) {
+      try {
+        if (!/^[\p{L}\p{M}\p{N}.-]+$/u.test(domain)) throw new Error();
+        host = new URL("https:" + domain).hostname;
+      } catch (_) {
+        throw new Error(prefix + "Check the email domain after @.");
+      }
+    }
+    const labels = host.split(".");
+    const validLabel = /^[a-z0-9](?:[a-z0-9-]{0,61}[a-z0-9])?$/i;
+    const suffix = labels[labels.length - 1];
+    if (labels.length < 2 || labels.some((label) => !validLabel.test(label)) || !/^(?:[a-z]{2,63}|xn--[a-z0-9-]+)$/i.test(suffix)) {
+      throw new Error(prefix + "Enter a complete email domain after @, such as example.com.");
+    }
+    if (local.length + 1 + host.length > 254) throw new Error(prefix + "The email address is too long.");
+  }
+  function readText(input) {
+    utf8Encode(input.value).fill(0);
+    return input.value.trim();
+  }
+  function textInput(label) {
+    const input = document.createElement("input");
+    input.type = "text";
+    input.autocomplete = "off";
+    input.autocapitalize = "off";
+    input.spellcheck = false;
+    input.ariaLabel = label;
+    input.placeholder = label;
+    return input;
+  }
+  function addOption(parent, value, label) {
+    const option = document.createElement("option");
+    option.value = value;
+    option.textContent = label;
+    parent.appendChild(option);
+  }
+  function initPrivateNote(onChange) {
+    const email = document.getElementById("privacyEmailInput");
+    const note = document.getElementById("privacyMessageInput");
+    const counter = document.getElementById("privacyNoteCount");
+    const container = document.getElementById("privacyAccounts");
+    const addButton = document.getElementById("addAccountBtn");
+    const rows = [];
+    function addRow() {
+      const row = document.createElement("div");
+      row.className = "private-account";
+      const platform = document.createElement("div");
+      platform.className = "platform";
+      const select = document.createElement("select");
+      select.ariaLabel = "Exchange or mining pool";
+      select.autocomplete = "off";
+      addOption(select, "", "Select platform");
+      for (const group of PLATFORMS) {
+        const options = document.createElement("optgroup");
+        options.label = group.label;
+        for (const name of group.names) addOption(options, name, name);
+        addOption(options, group.other, group.other);
+        select.appendChild(options);
+      }
+      const custom = textInput("Platform name");
+      custom.hidden = true;
+      const account = textInput("Exchange UID, pool username or registered email");
+      const remove = document.createElement("button");
+      remove.type = "button";
+      remove.className = "btn btn-sm";
+      remove.textContent = "Remove";
+      platform.appendChild(select);
+      platform.appendChild(custom);
+      row.appendChild(platform);
+      row.appendChild(account);
+      row.appendChild(remove);
+      container.appendChild(row);
+      const fields = { row, select, custom, account };
+      rows.push(fields);
+      select.addEventListener("change", () => {
+        custom.hidden = !PLATFORMS.some((group) => group.other === select.value);
+        if (custom.hidden) custom.value = "";
+        account.placeholder = PLATFORMS[0].names.includes(select.value) || select.value === PLATFORMS[0].other ? "Exchange UID" : select.value ? "Pool username or registered email" : account.ariaLabel;
+        onChange();
+        if (!custom.hidden) custom.focus();
+      });
+      custom.addEventListener("input", onChange);
+      account.addEventListener("input", onChange);
+      remove.addEventListener("click", () => {
+        removeRow(fields);
+        onChange();
+        addButton.focus();
+      });
+      return fields;
+    }
+    function removeRow(fields) {
+      fields.select.value = fields.custom.value = fields.account.value = "";
+      container.removeChild(fields.row);
+      rows.splice(rows.indexOf(fields), 1);
+    }
+    function clear() {
+      email.value = note.value = "";
+      while (rows.length) removeRow(rows[rows.length - 1]);
+      addRow();
+      updateCount();
+    }
+    function updateCount() {
+      const count = Array.from(note.value).length;
+      counter.textContent = count + " / " + NOTE_LIMIT + " characters";
+      counter.style.color = count > NOTE_LIMIT ? "var(--danger)" : "";
+    }
+    function serialize() {
+      const message = {};
+      const contact = readText(email);
+      if (contact) {
+        try {
+          validateEmail(contact);
+        } catch (error) {
+          error.fieldId = email.id;
+          throw error;
+        }
+        message.email = contact;
+      }
+      const accounts = [];
+      for (const [index, fields] of rows.entries()) {
+        const choice = fields.select.value;
+        const identifier = readText(fields.account);
+        const name = readText(fields.custom);
+        if (!choice && !identifier && !name) continue;
+        const group = PLATFORMS.find((item) => item.names.includes(choice) || item.other === choice);
+        const prefix = "Account " + (index + 1) + ": ";
+        if (!group) throw new Error(prefix + "Select an exchange or mining pool.");
+        const platform = choice === group.other ? name : choice;
+        if (!platform) throw new Error(prefix + "Enter the platform name.");
+        if (!identifier) throw new Error(prefix + "Enter the UID, username or registered email.");
+        if (identifier.includes("@")) validateEmail(identifier, prefix);
+        accounts.push({ type: group.type, platform, identifier });
+      }
+      if (accounts.length) message.accounts = accounts;
+      if (Array.from(note.value).length > NOTE_LIMIT) throw new Error("Keep Additional Information to 300 characters or fewer.");
+      const details = readText(note);
+      if (details) message.note = details;
+      return Object.keys(message).length ? JSON.stringify(message) : "";
+    }
+    addRow();
+    addButton.addEventListener("click", () => addRow().select.focus());
+    email.addEventListener("input", onChange);
+    note.addEventListener("input", () => {
+      updateCount();
+      onChange();
+    });
+    return { serialize, clear };
+  }
+
   // src/offline/ui.js
   function initOfflineUi() {
     if (typeof document === "undefined") {
@@ -13763,12 +14039,18 @@ zoo`.split("\n"));
       mnemonicValid: "✓ Valid {count}-word BIP-39 mnemonic (derives {chain} · {path} locally)",
       targetsValidSingle: "✓ 1 valid target address ({chain})",
       targetsValidPlural: "✓ {count} valid target addresses ({chain})",
+      targetsNeedWallet: "Enter a valid old wallet key or recovery phrase to check these addresses.",
+      targetsChecking: "Checking addresses against your old wallet…",
+      targetsScanMiss: "Address not found in the old wallet’s automatic scan.",
+      targetsPathMiss: "Address does not match the specified path in your old wallet. Check the address, path and wallet.",
+      targetsCheckFailed: "Could not verify addresses against your old wallet. Check your wallet details and try again.",
       targetsMoreErrorsSingle: "… and 1 more error",
       targetsMoreErrorsPlural: "… and {count} more errors",
       showBtn: "Show",
       hideBtn: "Hide",
       refundAddrPlaceholderKaspa: "kaspa:q... or kaspa:p... (your new refund address)",
       refundAddrPlaceholderBtc: "bc1p... / bc1q... / 3... / 1... (your new refund address)",
+      refundMatchesTarget: "Your New Refund Address matches the Affected Address on line {line}. Use an address from a new, independent wallet.",
       copyBtn: "Copy",
       copiedBtn: "Copied ✓",
       addrCheckPrefix: "Verify entire address character-by-character: ",
@@ -13854,8 +14136,13 @@ zoo`.split("\n"));
       if ($("dlStandalonePrivacyTxBtn")) $("dlStandalonePrivacyTxBtn").textContent = "Export " + pmFile;
     }
     let isPrepComputing = false;
+    let targetCheck = null;
+    const privateNote = initPrivateNote(() => {
+      invalidatePrepResults(true);
+      refreshPrivacyMsgCounter();
+    });
     function isPrepFormReady() {
-      if (isPrepComputing) return false;
+      if (isPrepComputing || !targetCheck || !targetCheck.verified) return false;
       if (isProfileRetired()) return false;
       const ackEl = $("ackWaiver");
       const clrEl = $("clearedConfirm");
@@ -13867,7 +14154,7 @@ zoo`.split("\n"));
         const vPub32 = validateX25519Pubkey32(rawVPub, "VERIFIER_PUBKEY");
         const vPubHex = bytesToHex(vPub32);
         const rawPrivPub = EMBEDDED_PROFILE ? EMBEDDED_PROFILE.privacy_pubkey : $("privacyPubkey") ? $("privacyPubkey").value.trim() : "";
-        const rawPrivMsg = $("privacyMessageInput") ? $("privacyMessageInput").value : "";
+        const rawPrivMsg = privateNote.serialize();
         if (rawPrivPub) {
           const pPub32 = validateX25519Pubkey32(rawPrivPub, "PRIVACY_PUBKEY");
           if (bytesToHex(pPub32).toLowerCase() === vPubHex.toLowerCase()) return false;
@@ -14005,16 +14292,15 @@ zoo`.split("\n"));
         }
       }
     }
-    function refreshPrivacyPubPreview() {
+    function refreshPrivacyPubPreview(hasMessage) {
       const inp = $("privacyPubkey");
       const box = $("privacyPubStatus");
       if (!inp || !box) return;
       const rawPrivPub = inp.value.trim();
       const rawVerifierPub = EMBEDDED_PROFILE ? EMBEDDED_PROFILE.verifier_pubkey : $("verifierPubkey") ? $("verifierPubkey").value.trim() : "";
-      const rawPrivMsg = $("privacyMessageInput") ? $("privacyMessageInput").value : "";
       box.innerHTML = "";
       if (!rawPrivPub) {
-        if (rawPrivMsg.length > 0) {
+        if (hasMessage) {
           box.innerHTML = '<div class="badge badge-err">' + escapeHtml(t("privacyPubRequiredForMsgErr")) + "</div>";
         }
         return;
@@ -14066,23 +14352,24 @@ zoo`.split("\n"));
       const estRevealB64Len = 4 * Math.ceil(estRevealWire / 3);
       return 88 + estRevealB64Len + privB64Len;
     }
-    function refreshPrivacyByteCounter(inputId, counterId, statusId, { checkPrivPub = false, checkOuterSize = false } = {}) {
-      const inp = $(inputId);
+    function refreshPrivacyByteCounter(readMessage, counterId, statusId, combined = false) {
       const counter = $(counterId);
       const statusBox = $(statusId);
-      if (!inp) return;
       let bytesLen;
       try {
-        bytesLen = utf8ByteLengthChecked(inp.value);
+        bytesLen = utf8ByteLengthChecked(readMessage());
       } catch (err) {
         if (counter) {
           counter.textContent = "";
           counter.style.color = "var(--danger)";
         }
-        if (statusBox) {
-          statusBox.innerHTML = '<div class="badge badge-err">✗ ' + escapeHtml(err && err.message ? err.message : String(err)) + "</div>";
+        const emailError = combined && err.fieldId === "privacyEmailInput";
+        const errorBox = emailError ? $("privacyEmailStatus") : statusBox;
+        if (emailError) $("privacyEmailInput").ariaInvalid = "true";
+        if (errorBox) {
+          errorBox.innerHTML = '<div class="badge badge-err">✗ ' + escapeHtml(err && err.message ? err.message : String(err)) + "</div>";
         }
-        if (checkPrivPub) refreshPrivacyPubPreview();
+        if (combined) refreshPrivacyPubPreview(false);
         return;
       }
       if (counter) {
@@ -14094,9 +14381,9 @@ zoo`.split("\n"));
         statusBox.innerHTML = "";
         if (bytesLen > MAX_PRIVACY_PLAINTEXT_BYTES) {
           statusBox.innerHTML = '<div class="badge badge-err">' + escapeHtml(t("privacyMsgTooLongErr").replace("{bytes}", String(bytesLen))) + "</div>";
-        } else if (checkPrivPub && bytesLen > 0 && !activePrivPub) {
+        } else if (combined && bytesLen > 0 && !activePrivPub) {
           statusBox.innerHTML = '<div class="badge badge-err">' + escapeHtml(t("privacyPubRequiredForMsgErr")) + "</div>";
-        } else if (checkOuterSize && bytesLen > 0) {
+        } else if (combined && bytesLen > 0) {
           const rawTargets = $("targetsInput") ? $("targetsInput").value : "";
           const targetLines = rawTargets.split(/\r?\n/).map(function(s) {
             return s.trim();
@@ -14109,13 +14396,13 @@ zoo`.split("\n"));
           }
         }
       }
-      if (checkPrivPub) refreshPrivacyPubPreview();
+      if (combined) refreshPrivacyPubPreview(bytesLen > 0);
     }
     function refreshPrivacyMsgCounter() {
-      refreshPrivacyByteCounter("privacyMessageInput", "privacyMsgByteCounter", "privacyMsgStatus", {
-        checkPrivPub: true,
-        checkOuterSize: true
-      });
+      $("privacyEmailInput").ariaInvalid = "false";
+      $("privacyEmailStatus").innerHTML = "";
+      $("privacyMsgStatus").innerHTML = "";
+      refreshPrivacyByteCounter(privateNote.serialize, "privacyMsgByteCounter", "privacyMsgStatus", true);
     }
     function refreshStandaloneRefCommitStatus() {
       const inp = $("standaloneRefCommitInput");
@@ -14135,7 +14422,7 @@ zoo`.split("\n"));
       }
     }
     function refreshStandalonePrivacyCounter() {
-      refreshPrivacyByteCounter("standalonePrivacyMsgInput", "standalonePrivacyByteCounter", "standalonePrivacyMsgStatus");
+      refreshPrivacyByteCounter(() => $("standalonePrivacyMsgInput").value, "standalonePrivacyByteCounter", "standalonePrivacyMsgStatus");
     }
     function invalidateStandalonePrivacyResults() {
       lastStandalonePrivacyResult = null;
@@ -14286,6 +14573,7 @@ zoo`.split("\n"));
         }
         refreshCoinXprvStatus();
         refreshMnemonicStatus();
+        restartTargetCheck();
       }
       if (shouldInvalidate && changed) {
         invalidatePrepResults(true);
@@ -14294,6 +14582,61 @@ zoo`.split("\n"));
       refreshGenerateBtnState();
     }
     const MAX_TARGET_ERRORS_SHOWN = 5;
+    function cancelTargetCheck() {
+      if (!targetCheck) return;
+      clearTimeout(targetCheck.timer);
+      if (targetCheck.scanner) targetCheck.scanner.wipe();
+      targetCheck = null;
+    }
+    function advanceTargetCheck(check) {
+      if (targetCheck !== check) return;
+      try {
+        if (!check.scanner) {
+          const secret = secretInputMode === "mnemonic" ? { mnemonic: $("mnemonicInput").value, passphrase: $("passphraseInput").value } : { coinXprv: $("coinXprvInput").value.trim() };
+          check.scanner = startTargetCheck($("prepChain").value, check.entries, secret);
+        }
+        const step = check.scanner.paths.next();
+        if (!step.done) {
+          check.timer = setTimeout(() => advanceTargetCheck(check), 0);
+          return;
+        }
+        check.entries.forEach((entry, index) => {
+          if (!step.value[index]) {
+            check.errors.push({
+              lineNo: entry.lineNo,
+              message: entry.explicitRelPath ? t("targetsPathMiss") : t("targetsScanMiss") + " " + targetScanHint(secretInputMode)
+            });
+          }
+        });
+        check.verified = check.errors.length === 0 && check.complete;
+      } catch (_) {
+        check.errors.push({ lineNo: null, message: t("targetsCheckFailed") });
+      }
+      if (check.scanner) check.scanner.wipe();
+      check.scanner = null;
+      check.entries = null;
+      refreshTargetsStatus();
+      refreshGenerateBtnState();
+    }
+    function restartTargetCheck() {
+      cancelTargetCheck();
+      const chain = $("prepChain").value;
+      const entries = [];
+      const result = inspectTargetsInput(chain, $("targetsInput").value, null, entries);
+      if (!isProfileRetired() && entries.length) {
+        try {
+          if (secretInputMode === "mnemonic") canonicalMnemonic($("mnemonicInput").value);
+          else validateCoinXprvOnly($("coinXprvInput").value.trim(), chain);
+          const check = { entries, complete: result.ok, verified: false, errors: [], scanner: null };
+          targetCheck = check;
+          check.timer = setTimeout(() => advanceTargetCheck(check), 120);
+        } catch (_) {
+          targetCheck = null;
+        }
+      }
+      refreshTargetsStatus();
+      refreshGenerateBtnState();
+    }
     function refreshTargetsStatus() {
       const inp = $("targetsInput");
       const box = $("targetsStatus");
@@ -14301,9 +14644,20 @@ zoo`.split("\n"));
       const chain = $("prepChain") ? $("prepChain").value : "";
       const rawRefund = $("refundAddrInput") ? $("refundAddrInput").value : "";
       const res = validateTargetsInput(chain, inp.value, rawRefund);
+      const conflict = res.errors.find((error) => error.code === "REFUND_MATCHES_TARGET");
+      refreshAddressHighlight(chain, rawRefund, $("refundAddrPreview"), conflict);
       box.innerHTML = "";
       if (res.empty) return;
-      if (res.ok) {
+      if (targetCheck && targetCheck.errors.length) {
+        res.errors.push(...targetCheck.errors);
+        res.errors.sort((left, right) => left.lineNo - right.lineNo);
+      }
+      if (res.errors.length === 0) {
+        if (!targetCheck || !targetCheck.verified) {
+          const message = t(targetCheck ? "targetsChecking" : "targetsNeedWallet");
+          box.innerHTML = '<div class="badge badge-warn">' + escapeHtml(message) + "</div>";
+          return;
+        }
         const tpl = res.count === 1 ? t("targetsValidSingle") : t("targetsValidPlural");
         const msg = tpl.replace("{count}", String(res.count)).replace("{chain}", res.chain);
         box.innerHTML = '<div class="badge badge-ok">' + escapeHtml(msg) + "</div>";
@@ -14323,10 +14677,15 @@ zoo`.split("\n"));
       }
       box.innerHTML = '<div class="badge badge-err">' + shown.join("<br>") + "</div>";
     }
-    function refreshAddressHighlight(chain, rawAddr, container) {
+    function refreshAddressHighlight(chain, rawAddr, container, conflict) {
       container.innerHTML = "";
       const s = (rawAddr || "").trim();
       if (!s) return;
+      if (conflict) {
+        const message = t("refundMatchesTarget").replace("{line}", String(conflict.lineNo));
+        container.innerHTML = '<div class="badge badge-err">✗ ' + escapeHtml(message) + "</div>";
+        return;
+      }
       try {
         const spk = decodePayoutAddressToSpk(chain, s);
         const canon = spkToAddress(chain, spk);
@@ -14371,8 +14730,7 @@ zoo`.split("\n"));
       }
       refreshCoinXprvStatus();
       refreshMnemonicStatus();
-      refreshAddressHighlight(c, $("refundAddrInput").value, $("refundAddrPreview"));
-      refreshTargetsStatus();
+      restartTargetCheck();
     }
     function bindInvalidate(ids, fn) {
       for (let i = 0; i < ids.length; i++) {
@@ -14408,7 +14766,6 @@ zoo`.split("\n"));
         "refundAddrInput",
         "targetsInput",
         "tipPctInput",
-        "privacyMessageInput",
         "ackWaiver",
         "clearedConfirm"
       ],
@@ -14437,20 +14794,20 @@ zoo`.split("\n"));
     if ($("verifierPubkey")) {
       $("verifierPubkey").addEventListener("input", function() {
         refreshVerifierPreview();
-        refreshPrivacyPubPreview();
+        refreshPrivacyMsgCounter();
       });
     }
     if ($("privacyPubkey")) {
       $("privacyPubkey").addEventListener("input", refreshPrivacyMsgCounter);
     }
-    if ($("privacyMessageInput")) {
-      $("privacyMessageInput").addEventListener("input", refreshPrivacyMsgCounter);
-    }
     if ($("targetsInput")) {
       $("targetsInput").addEventListener("input", function() {
-        refreshTargetsStatus();
+        restartTargetCheck();
         refreshPrivacyMsgCounter();
       });
+    }
+    for (const id of ["coinXprvInput", "mnemonicInput", "passphraseInput"]) {
+      if ($(id)) $(id).addEventListener("input", restartTargetCheck);
     }
     if ($("passphraseInput")) {
       $("passphraseInput").addEventListener("paste", function(ev) {
@@ -14496,10 +14853,7 @@ zoo`.split("\n"));
         setSecretInputMode("mnemonic", true);
       });
     }
-    $("refundAddrInput").addEventListener("input", function() {
-      refreshAddressHighlight($("prepChain").value, this.value, $("refundAddrPreview"));
-      refreshTargetsStatus();
-    });
+    $("refundAddrInput").addEventListener("input", refreshTargetsStatus);
     $("toggleCoinXprvVisBtn").addEventListener("click", function() {
       const inp = $("coinXprvInput");
       const isPw = inp.type === "password";
@@ -14590,7 +14944,7 @@ zoo`.split("\n"));
           const rawVerifierPubVal = EMBEDDED_PROFILE ? EMBEDDED_PROFILE.verifier_pubkey : $("verifierPubkey") ? $("verifierPubkey").value.trim() : "";
           const rawVerifierContractVal = EMBEDDED_PROFILE ? EMBEDDED_PROFILE.verifier_contract_addr : $("verifierContractAddr") ? $("verifierContractAddr").value.trim() : "";
           const rawPrivacyPubVal = EMBEDDED_PROFILE ? EMBEDDED_PROFILE.privacy_pubkey : $("privacyPubkey") ? $("privacyPubkey").value.trim() : "";
-          const rawPrivacyMsgVal = $("privacyMessageInput") ? $("privacyMessageInput").value : "";
+          const rawPrivacyMsgVal = privateNote.serialize();
           const prepOpts = {
             chain: $("prepChain").value,
             ver: ANCHOR_VER,
@@ -14782,7 +15136,7 @@ zoo`.split("\n"));
       $("refundAddrInput").value = "";
       $("targetsInput").value = "";
       if ($("tipPctInput")) $("tipPctInput").value = String(DEFAULT_TIP_PCT);
-      if ($("privacyMessageInput")) $("privacyMessageInput").value = "";
+      privateNote.clear();
       if ($("standaloneRefCommitInput")) $("standaloneRefCommitInput").value = "";
       if ($("standalonePrivacyMsgInput")) $("standalonePrivacyMsgInput").value = "";
       refreshTipPctDisplay();
@@ -14797,12 +15151,11 @@ zoo`.split("\n"));
       invalidateStandalonePrivacyResults();
       refreshEthChainIdPreview();
       refreshVerifierPreview();
-      refreshPrivacyPubPreview();
       refreshPrivacyMsgCounter();
       refreshProverEthPreview();
       refreshCoinXprvStatus();
       refreshMnemonicStatus();
-      refreshTargetsStatus();
+      restartTargetCheck();
       refreshStandaloneRefCommitStatus();
       refreshStandalonePrivacyCounter();
       $("refundAddrPreview").innerHTML = "";
@@ -14813,7 +15166,6 @@ zoo`.split("\n"));
           "coinXprvInput",
           "mnemonicInput",
           "passphraseInput",
-          "privacyMessageInput",
           "standalonePrivacyMsgInput"
         ];
         for (let i = 0; i < secretIds.length; i++) {
@@ -14822,7 +15174,12 @@ zoo`.split("\n"));
         }
         if ($("coinXprvInput")) $("coinXprvInput").type = "password";
         if ($("passphraseInput")) $("passphraseInput").type = "password";
+        privateNote.clear();
+        refreshPrivacyMsgCounter();
         setMnemonicMasked(true);
+        cancelTargetCheck();
+        refreshTargetsStatus();
+        refreshGenerateBtnState();
       });
     }
     if ($("waiverText")) {
@@ -14840,7 +15197,6 @@ zoo`.split("\n"));
     refreshTipPctDisplay();
     refreshEthChainIdPreview();
     refreshVerifierPreview();
-    refreshPrivacyPubPreview();
     refreshPrivacyMsgCounter();
     refreshProverEthPreview();
     refreshStandaloneRefCommitStatus();
