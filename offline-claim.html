@@ -233,29 +233,48 @@ textarea { resize: vertical; min-height: 68px; }
   border-color: #bfdbfe;
   box-shadow: 0 1px 2px rgba(15, 23, 42, 0.06);
 }
-.secret-masked-box {
-  width: 100%;
-  min-height: 68px;
-  padding: 12px 14px;
-  border: 1px dashed var(--border-strong);
-  border-radius: 7px;
-  background: var(--surface-alt);
-  color: var(--text-muted);
-  font-family: var(--mono);
-  font-size: 13px;
-  display: flex;
-  align-items: center;
-  justify-content: center;
-  text-align: center;
-  cursor: pointer;
-  user-select: none;
+#secretModeLabel { scroll-margin-top: 16px; }
+.word-counts, .word-grid {
+  display: grid;
+  grid-template-columns: repeat(5, minmax(0, 1fr));
+  gap: 8px;
 }
-.secret-masked-box:hover,
-.secret-masked-box:focus {
-  outline: none;
+.word-counts .btn { display: block; padding: 9px 0; }
+.word-counts .btn[aria-pressed="true"] {
+  background: var(--accent-soft);
+  color: var(--accent);
   border-color: var(--accent);
-  color: var(--text);
-  box-shadow: 0 0 0 3px rgba(29, 78, 216, 0.14);
+  box-shadow: inset 0 0 0 1px var(--accent);
+}
+.word-counts .btn::after { content: " words"; }
+#mnemonicEntry { margin-top: 14px; }
+#mnemonicEntry .field-head { align-items: center; }
+#wordProgress { font-size: 12px; color: var(--text-muted); font-variant-numeric: tabular-nums; }
+.word-grid { grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 10px 12px; margin: 10px 0; }
+.word-slot { position: relative; }
+.word-slot span {
+  position: absolute;
+  left: 0;
+  top: 50%;
+  transform: translateY(-50%);
+  width: 34px;
+  text-align: center;
+  border-right: 1px solid var(--border);
+  color: var(--text-muted);
+  font-size: 12px;
+  font-variant-numeric: tabular-nums;
+}
+.word-slot input:is([type="text"], [type="password"]) { padding-left: 44px; font-size: 14px; }
+.word-slot input[aria-invalid="true"] { border-color: var(--danger); background: var(--danger-bg); }
+.word-slot input[aria-invalid="false"]:not(:focus) { border-color: var(--ok); }
+@media (max-width: 620px) {
+  .word-counts .btn::after { content: none; }
+  .word-grid { grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 8px; }
+  .word-slot span { width: 26px; }
+  .word-slot input:is([type="text"], [type="password"]) { padding: 9px 4px 9px 32px; }
+}
+@media (max-width: 360px) {
+  .word-grid { grid-template-columns: minmax(0, 1fr); }
 }
 
 .grid-2 {
@@ -688,17 +707,32 @@ footer.foot {
 
       <div id="mnemonicModeSection" class="hidden" role="tabpanel" aria-labelledby="modeMnemonicBtn">
         <div class="banner banner-warn" style="margin-bottom:12px;">
-          <strong>Stays Offline on This Device:</strong> Your recovery phrase and optional passphrase are used only on this device to generate the claim files and are <strong>never saved into any exported file</strong>. Still, make sure ALL funds across every coin, account, and passphrase of the old wallet are emptied first.
+          <strong>Offline use only:</strong> Empty and retire your old wallet first. This device derives the single-chain key locally. Your recovery phrase and optional passphrase are <strong>never saved into any exported file</strong> or sent to the Verifier.
         </div>
         <div class="field" style="margin-bottom:12px;">
           <div class="field-head">
-            <label class="field-label" for="mnemonicInput">Old Wallet Mnemonic (12 / 15 / 18 / 21 / 24 English words)</label>
-            <button type="button" id="toggleMnemonicVisBtn" class="btn btn-sm">Show</button>
+            <strong id="wordCountLabel">How many words are in your old wallet’s recovery phrase?</strong>
           </div>
-          <textarea id="mnemonicInput" class="hidden" rows="3" autocomplete="off" data-1p-ignore="true" data-bwignore="true" data-lpignore="true" data-form-type="other" autocorrect="off" autocapitalize="off" spellcheck="false" placeholder="Enter your 12–24 word English recovery phrase separated by spaces"></textarea>
-          <div id="mnemonicMaskedBox" class="secret-masked-box" tabindex="0" role="button" aria-label="Show hidden mnemonic">•••••••••••• (mnemonic hidden — click or press Enter/Space to show)</div>
-          <div class="hint"><strong>Used only locally on this offline device to derive this chain's key and prove ownership</strong> (never written to any exported file). Make sure ALL funds under this mnemonic are emptied first, and <strong>keep it strictly private</strong>.</div>
-          <div id="mnemonicStatus"></div>
+          <div class="word-counts" role="group" aria-labelledby="wordCountLabel">
+            <button type="button" class="btn" id="wordCount12" aria-pressed="false">12</button>
+            <button type="button" class="btn" id="wordCount15" aria-pressed="false">15</button>
+            <button type="button" class="btn" id="wordCount18" aria-pressed="false">18</button>
+            <button type="button" class="btn" id="wordCount21" aria-pressed="false">21</button>
+            <button type="button" class="btn" id="wordCount24" aria-pressed="false">24</button>
+          </div>
+          <div id="mnemonicEntry" class="hidden">
+            <div class="field-head">
+              <strong id="wordGridLabel">Old Wallet Recovery Phrase</strong>
+              <div class="input-row">
+                <span id="wordProgress"></span>
+                <button type="button" id="toggleMnemonicVisBtn" class="btn btn-sm" aria-controls="mnemonicGrid">Show</button>
+              </div>
+            </div>
+            <div class="hint" id="wordGridHint">Enter one English word per box in order. Press Space to move forward, or paste the entire phrase into any box.</div>
+            <div id="mnemonicGrid" class="word-grid" role="group" aria-labelledby="wordGridLabel" aria-describedby="wordGridHint"></div>
+            <div class="hint">Changing the word count clears all words.</div>
+          </div>
+          <div id="mnemonicStatus" aria-live="polite"></div>
           <div id="testMnemonicNotice" class="badge badge-warn hidden">Notice: Public test mnemonic detected (demo only). Never use for real claims!</div>
         </div>
         <div class="field" style="margin-bottom:0;">
@@ -8553,7 +8587,7 @@ zoo`.split("\n"));
 </script>
 <!-- VENDOR:END -->
 
-<!-- APP:BEGIN sha256=ffd7730c66ce202791ae4a297c4638d92f48ba70fb2a7b5e0a0a1748382d9e7b -->
+<!-- APP:BEGIN sha256=aed00988db6394dc56a8148c57df36731cffbaa9798af74a49a5836953b57f85 -->
 <script>
 /*!
  * SOC-COIN-v1 first-party application bundle for offline-claim.html (unminified, deterministic build)
@@ -14008,6 +14042,127 @@ zoo`.split("\n"));
     return { serialize, clear };
   }
 
+  // src/offline/mnemonic-grid.js
+  var WORD_COUNTS = [12, 15, 18, 21, 24];
+  var englishWords = new Set(wordlist);
+  function initMnemonicGrid(onChange) {
+    const grid = document.getElementById("mnemonicGrid");
+    const entry = document.getElementById("mnemonicEntry");
+    const progress = document.getElementById("wordProgress");
+    const toggle = document.getElementById("toggleMnemonicVisBtn");
+    const fields = [];
+    let masked = true;
+    let pasteError = "";
+    function setMasked(next) {
+      masked = next;
+      for (const input of fields) input.type = masked ? "password" : "text";
+      toggle.textContent = masked ? "Show" : "Hide";
+    }
+    function read() {
+      if (pasteError) throw new Error(pasteError);
+      if (!fields.length) return "";
+      const words = fields.map((input) => input.value.normalize("NFKD"));
+      const invalid = words.findIndex((word) => word && !englishWords.has(word));
+      if (invalid !== -1) {
+        throw new Error("Word " + (invalid + 1) + " is not in the English BIP-39 word list.");
+      }
+      return words.every(Boolean) ? words.join(" ") : "";
+    }
+    function update() {
+      let filled = 0;
+      for (const input of fields) {
+        const word = input.value.normalize("NFKD");
+        if (word) filled++;
+        input.ariaInvalid = word ? String(!englishWords.has(word)) : null;
+      }
+      progress.textContent = filled + " / " + fields.length + " entered";
+      onChange();
+    }
+    function focusWord(index) {
+      const next = fields[index];
+      if (!next) return;
+      next.focus();
+      next.select();
+    }
+    function paste(event, index) {
+      event.preventDefault();
+      const text = event.clipboardData?.getData("text/plain") || "";
+      const words = text.normalize("NFKD").split(/[ \t\n\r\f]+/).filter(Boolean);
+      pasteError = "";
+      if (words.length === 1) {
+        fields[index].value = words[0];
+      } else if (words.length === fields.length) {
+        fields.forEach((input, position) => {
+          input.value = words[position];
+        });
+      } else {
+        pasteError = "Paste one word or all " + fields.length + " words. No words were replaced.";
+      }
+      update();
+    }
+    function appendWord(index) {
+      const label = document.createElement("label");
+      label.className = "word-slot";
+      const number = document.createElement("span");
+      number.textContent = String(index + 1);
+      const input = document.createElement("input");
+      input.type = "password";
+      input.setAttribute("aria-label", "Word " + (index + 1));
+      input.setAttribute("autocomplete", "off");
+      input.setAttribute("autocorrect", "off");
+      input.setAttribute("autocapitalize", "off");
+      input.setAttribute("data-1p-ignore", "true");
+      input.setAttribute("data-bwignore", "true");
+      input.setAttribute("data-lpignore", "true");
+      input.setAttribute("data-form-type", "other");
+      input.spellcheck = false;
+      input.addEventListener("paste", (event) => paste(event, index));
+      input.addEventListener("keydown", (event) => {
+        if (event.isComposing || event.key !== " " && event.key !== "Enter") return;
+        event.preventDefault();
+        if (input.value) focusWord(index + 1);
+      });
+      input.addEventListener("input", () => {
+        pasteError = "";
+        if (input.value.endsWith(" ")) {
+          input.value = input.value.trimEnd();
+          if (input.value) focusWord(index + 1);
+        }
+        update();
+      });
+      label.appendChild(number);
+      label.appendChild(input);
+      grid.appendChild(label);
+      fields.push(input);
+    }
+    function clear() {
+      for (const input of fields) input.value = "";
+      fields.length = 0;
+      grid.replaceChildren();
+      pasteError = "";
+      progress.textContent = "";
+      entry.classList.add("hidden");
+      setMasked(true);
+      for (const count of WORD_COUNTS) {
+        document.getElementById("wordCount" + count).setAttribute("aria-pressed", "false");
+      }
+    }
+    for (const count of WORD_COUNTS) {
+      const button = document.getElementById("wordCount" + count);
+      button.addEventListener("click", () => {
+        if (fields.length === count) return;
+        clear();
+        button.setAttribute("aria-pressed", "true");
+        for (let index = 0; index < count; index++) appendWord(index);
+        entry.classList.remove("hidden");
+        update();
+        fields[0].focus();
+      });
+    }
+    toggle.addEventListener("click", () => setMasked(!masked));
+    return { read, clear };
+  }
+
   // src/offline/ui.js
   function initOfflineUi() {
     if (typeof document === "undefined") {
@@ -14063,7 +14218,6 @@ zoo`.split("\n"));
     let lastStandalonePrivacyResult = null;
     let prepGenToken = 0;
     let secretInputMode = "coinXprv";
-    let isMnemonicMasked = true;
     function utf8ByteLengthChecked(str) {
       const tmp = utf8Encode(str);
       try {
@@ -14141,6 +14295,12 @@ zoo`.split("\n"));
       invalidatePrepResults(true);
       refreshPrivacyMsgCounter();
     });
+    const mnemonicGrid = initMnemonicGrid(() => {
+      invalidatePrepResults(true);
+      invalidateStandalonePrivacyResults();
+      refreshMnemonicStatus();
+      restartTargetCheck();
+    });
     function isPrepFormReady() {
       if (isPrepComputing || !targetCheck || !targetCheck.verified) return false;
       if (isProfileRetired()) return false;
@@ -14168,7 +14328,7 @@ zoo`.split("\n"));
         const proverNorm = validateEthAddress($("proverEthAddrInput").value.trim());
         if (proverNorm.toLowerCase() === contractNorm.toLowerCase()) return false;
         if (secretInputMode === "mnemonic") {
-          canonicalMnemonic($("mnemonicInput") ? $("mnemonicInput").value : "");
+          canonicalMnemonic(mnemonicGrid.read());
         } else {
           validateCoinXprvOnly($("coinXprvInput").value.trim(), chain);
         }
@@ -14485,45 +14645,29 @@ zoo`.split("\n"));
       }
     }
     function refreshMnemonicStatus() {
-      const inp = $("mnemonicInput");
       const box = $("mnemonicStatus");
       const notice = $("testMnemonicNotice");
-      if (!inp || !box) return;
-      const raw = inp.value;
+      if (!box) return;
       const chain = $("prepChain").value;
       box.innerHTML = "";
-      if (!raw.trim()) {
-        if (notice) notice.classList.add("hidden");
-        return;
-      }
+      if (notice) notice.classList.add("hidden");
       try {
+        const raw = mnemonicGrid.read();
+        if (!raw) return;
         const canon = canonicalMnemonic(raw);
         const count = canon.split(" ").length;
         const info = getChainInfo(chain);
         const msg = t("mnemonicValid").replace("{count}", String(count)).replace("{chain}", info.name).replace("{path}", info.pathPrefix);
         box.innerHTML = '<div class="badge badge-ok">' + escapeHtml(msg) + "</div>";
-        if (notice) {
-          if (isTestMnemonic(canon)) notice.classList.remove("hidden");
-          else notice.classList.add("hidden");
-        }
+        if (notice && isTestMnemonic(canon)) notice.classList.remove("hidden");
       } catch (err) {
         box.innerHTML = '<div class="badge badge-err">✗ ' + escapeHtml(err.message) + "</div>";
-        if (notice) notice.classList.add("hidden");
       }
     }
     function setClass(el, cls, enabled) {
       if (!el || !el.classList) return;
       if (enabled) el.classList.add(cls);
       else el.classList.remove(cls);
-    }
-    function setMnemonicMasked(masked) {
-      isMnemonicMasked = Boolean(masked);
-      const inp = $("mnemonicInput");
-      const box = $("mnemonicMaskedBox");
-      const btn = $("toggleMnemonicVisBtn");
-      setClass(inp, "hidden", isMnemonicMasked);
-      setClass(box, "hidden", !isMnemonicMasked);
-      if (btn) btn.textContent = isMnemonicMasked ? t("showBtn") : t("hideBtn");
     }
     function setSecretInputMode(mode, shouldInvalidate) {
       const nextMode = mode === "mnemonic" ? "mnemonic" : "coinXprv";
@@ -14558,7 +14702,7 @@ zoo`.split("\n"));
             $("toggleCoinXprvVisBtn").textContent = t("showBtn");
           }
         } else {
-          if ($("mnemonicInput")) $("mnemonicInput").value = "";
+          mnemonicGrid.clear();
           if ($("passphraseInput")) {
             $("passphraseInput").value = "";
             $("passphraseInput").type = "password";
@@ -14569,7 +14713,6 @@ zoo`.split("\n"));
           if ($("passphraseStatus")) {
             $("passphraseStatus").innerHTML = "";
           }
-          setMnemonicMasked(true);
         }
         refreshCoinXprvStatus();
         refreshMnemonicStatus();
@@ -14592,7 +14735,7 @@ zoo`.split("\n"));
       if (targetCheck !== check) return;
       try {
         if (!check.scanner) {
-          const secret = secretInputMode === "mnemonic" ? { mnemonic: $("mnemonicInput").value, passphrase: $("passphraseInput").value } : { coinXprv: $("coinXprvInput").value.trim() };
+          const secret = secretInputMode === "mnemonic" ? { mnemonic: mnemonicGrid.read(), passphrase: $("passphraseInput").value } : { coinXprv: $("coinXprvInput").value.trim() };
           check.scanner = startTargetCheck($("prepChain").value, check.entries, secret);
         }
         const step = check.scanner.paths.next();
@@ -14625,7 +14768,7 @@ zoo`.split("\n"));
       const result = inspectTargetsInput(chain, $("targetsInput").value, null, entries);
       if (!isProfileRetired() && entries.length) {
         try {
-          if (secretInputMode === "mnemonic") canonicalMnemonic($("mnemonicInput").value);
+          if (secretInputMode === "mnemonic") canonicalMnemonic(mnemonicGrid.read());
           else validateCoinXprvOnly($("coinXprvInput").value.trim(), chain);
           const check = { entries, complete: result.ok, verified: false, errors: [], scanner: null };
           targetCheck = check;
@@ -14761,7 +14904,6 @@ zoo`.split("\n"));
         "verifierContractAddr",
         "proverEthAddrInput",
         "coinXprvInput",
-        "mnemonicInput",
         "passphraseInput",
         "refundAddrInput",
         "targetsInput",
@@ -14779,7 +14921,6 @@ zoo`.split("\n"));
         "verifierContractAddr",
         "proverEthAddrInput",
         "coinXprvInput",
-        "mnemonicInput",
         "passphraseInput",
         "standaloneRefCommitInput",
         "standalonePrivacyMsgInput"
@@ -14806,7 +14947,7 @@ zoo`.split("\n"));
         refreshPrivacyMsgCounter();
       });
     }
-    for (const id of ["coinXprvInput", "mnemonicInput", "passphraseInput"]) {
+    for (const id of ["coinXprvInput", "passphraseInput"]) {
       if ($(id)) $(id).addEventListener("input", restartTargetCheck);
     }
     if ($("passphraseInput")) {
@@ -14840,9 +14981,6 @@ zoo`.split("\n"));
     }
     $("proverEthAddrInput").addEventListener("input", refreshProverEthPreview);
     $("coinXprvInput").addEventListener("input", refreshCoinXprvStatus);
-    if ($("mnemonicInput")) {
-      $("mnemonicInput").addEventListener("input", refreshMnemonicStatus);
-    }
     if ($("modeCoinXprvBtn")) {
       $("modeCoinXprvBtn").addEventListener("click", function() {
         setSecretInputMode("coinXprv", true);
@@ -14860,24 +14998,6 @@ zoo`.split("\n"));
       inp.type = isPw ? "text" : "password";
       this.textContent = isPw ? t("hideBtn") : t("showBtn");
     });
-    if ($("toggleMnemonicVisBtn")) {
-      $("toggleMnemonicVisBtn").addEventListener("click", function() {
-        setMnemonicMasked(!isMnemonicMasked);
-      });
-    }
-    if ($("mnemonicMaskedBox")) {
-      $("mnemonicMaskedBox").addEventListener("click", function() {
-        setMnemonicMasked(false);
-        if ($("mnemonicInput")) $("mnemonicInput").focus();
-      });
-      $("mnemonicMaskedBox").addEventListener("keydown", function(ev) {
-        if (ev && (ev.key === "Enter" || ev.key === " ")) {
-          if (typeof ev.preventDefault === "function") ev.preventDefault();
-          setMnemonicMasked(false);
-          if ($("mnemonicInput")) $("mnemonicInput").focus();
-        }
-      });
-    }
     if ($("togglePassVisBtn")) {
       $("togglePassVisBtn").addEventListener("click", function() {
         const inp = $("passphraseInput");
@@ -14958,7 +15078,7 @@ zoo`.split("\n"));
             targets: lines
           };
           if (secretInputMode === "mnemonic") {
-            prepOpts.mnemonic = $("mnemonicInput") ? $("mnemonicInput").value : "";
+            prepOpts.mnemonic = mnemonicGrid.read();
             prepOpts.passphrase = $("passphraseInput") ? $("passphraseInput").value : "";
           } else {
             prepOpts.coinXprv = $("coinXprvInput").value.trim();
@@ -15072,7 +15192,7 @@ zoo`.split("\n"));
             privacyMessage: $("standalonePrivacyMsgInput") ? $("standalonePrivacyMsgInput").value : ""
           };
           if (secretInputMode === "mnemonic") {
-            pmOpts.mnemonic = $("mnemonicInput") ? $("mnemonicInput").value : "";
+            pmOpts.mnemonic = mnemonicGrid.read();
             pmOpts.passphrase = $("passphraseInput") ? $("passphraseInput").value : "";
           } else {
             pmOpts.coinXprv = $("coinXprvInput").value.trim();
@@ -15128,7 +15248,6 @@ zoo`.split("\n"));
       $("proverEthAddrInput").value = "";
       $("coinXprvInput").value = "";
       $("coinXprvInput").type = "password";
-      if ($("mnemonicInput")) $("mnemonicInput").value = "";
       if ($("passphraseInput")) {
         $("passphraseInput").value = "";
         $("passphraseInput").type = "password";
@@ -15143,7 +15262,6 @@ zoo`.split("\n"));
       if ($("ackWaiver")) $("ackWaiver").checked = false;
       $("clearedConfirm").checked = false;
       $("toggleCoinXprvVisBtn").textContent = t("showBtn");
-      setMnemonicMasked(true);
       if ($("togglePassVisBtn")) $("togglePassVisBtn").textContent = t("showBtn");
       if ($("passphraseStatus")) $("passphraseStatus").innerHTML = "";
       setSecretInputMode("coinXprv", false);
@@ -15164,7 +15282,6 @@ zoo`.split("\n"));
       window.addEventListener("pagehide", function() {
         const secretIds = [
           "coinXprvInput",
-          "mnemonicInput",
           "passphraseInput",
           "standalonePrivacyMsgInput"
         ];
@@ -15176,7 +15293,8 @@ zoo`.split("\n"));
         if ($("passphraseInput")) $("passphraseInput").type = "password";
         privateNote.clear();
         refreshPrivacyMsgCounter();
-        setMnemonicMasked(true);
+        mnemonicGrid.clear();
+        refreshMnemonicStatus();
         cancelTargetCheck();
         refreshTargetsStatus();
         refreshGenerateBtnState();
@@ -15201,7 +15319,6 @@ zoo`.split("\n"));
     refreshProverEthPreview();
     refreshStandaloneRefCommitStatus();
     refreshStandalonePrivacyCounter();
-    setMnemonicMasked(true);
     setSecretInputMode("coinXprv", false);
     updateChainPlaceholders();
     refreshGenerateBtnState();
