@@ -652,6 +652,10 @@ footer.foot {
     <strong>⚠ CLICKJACKING PROTECTION — BROADCAST DISABLED:</strong> This page is running inside an embedded frame (<code>iframe</code>). Transaction broadcasting is disabled to protect against clickjacking. Open <code>online-anchor.html</code> directly in a top-level browser tab.
   </div>
 
+  <div id="lockedProfileBanner" class="banner banner-info">
+    <strong>Locked Verifier Profile:</strong> Chain <code>#1</code> · Contract <code>0x6360C160d640C29Ff2bE35b1B10A15Df4cB5F419</code> · Start Block <code>#26654597</code> · Runtime Codehash <code>0x835fa6966dd76ef8ab5296f449a6bc761257ee7cb1f7d377028fa9ff76dced5c</code>
+  </div>
+
   <div class="banner banner-info">
     <strong>What This Page Does:</strong> Used online only to send your Step 1 file (<code>1-anchor-*.json</code>), wait for Ethereum confirmation, and then send your Step 2 file (<code>2-reveal-*.json</code>, or optional <code>3-private-msg-*.json</code>). It <strong>never</strong> asks for your recovery phrase, private keys, <code>audit-bundle.json</code>, or raw <code>backup-*</code> files — only connect your browser wallet.
   </div>
@@ -4145,13 +4149,13 @@ footer.foot {
 </script>
 <!-- VENDOR:END -->
 
-<!-- APP:BEGIN sha256=902caa3de907953fa3daf501ca3e678622f2a35176b44d899ee817e77c1fc898 -->
+<!-- APP:BEGIN sha256=701d2fdda3296f226b3c914f2c68820618eb18608709e8b6b8b42f37a70239f3 -->
 <script>
 /*!
  * SOC-COIN-v1 first-party application bundle for online-anchor.html (unminified, deterministic build)
  * Vendor global: globalThis.SocVendorOnline
  * License: MIT (Copyright (c) SOC-COIN contributors)
- * Built with esbuild from web-src/src/online/entry.js (reproducible via: npm ci --ignore-scripts && node build.mjs)
+ * Built with esbuild from web-src/src/online/entry.js (reproducible via: npm ci --ignore-scripts && node build.mjs --profile <verifier-profile.json> --out-dir <dir>)
  */
 (() => {
   var __defProp = Object.defineProperty;
@@ -4161,7 +4165,18 @@ footer.foot {
   };
 
   // soc-embedded-profile:soc:embedded-profile
-  var EMBEDDED_PROFILE = null;
+  var EMBEDDED_PROFILE = Object.freeze({
+    protocol: "SOC-COIN-v1",
+    type: "SOC-COIN-v1/verifier-profile",
+    eth_chain_id: 1,
+    verifier_contract_addr: "0x6360C160d640C29Ff2bE35b1B10A15Df4cB5F419",
+    verifier_pubkey: "69b37924f1a94df986ecc14e6106deea7085f8d4eec90c68600cf6f818a42130",
+    privacy_pubkey: "2ee46a1e14076dbf3e1d28d9875b702caebe14fed7b0ce00a88caf1ec1f2c76d",
+    start_block: 26654597,
+    runtime_codehash: "0x835fa6966dd76ef8ab5296f449a6bc761257ee7cb1f7d377028fa9ff76dced5c",
+    retired: false,
+    retired_at_block: null
+  });
 
   // src/shared/utils.js
   var utils_exports = {};

@@ -1,26 +1,20 @@
-# SOC-COIN-v1 证明方工具（临时占位）
+# SOC-COIN-v1 证明方工具（临时发布仓库）
 
-> **这是临时占位仓库，不是正式发布。** 验证方参数（`verifier-profile.json`）尚未公布，正式发布仓库的链接也还没定。在验证方官网公布正式链接之前，不要用这里的文件发起真实申领。
+本仓库供核对完整发布流程。两份工具已绑定仓库内的 `verifier-profile.json`，网络为以太坊主网。预览时不要输入真实密钥、连接钱包或发送交易。实际开放时间以验证方公告为准。
 
 ## 文件
 
 | 文件 | 大小（字节） | SHA-256 |
-|---|---|---|
-| `prover-guide.html` | 22526 | `e6365a0746519be157a090bcbfb00fc1417d169a106022637f8f80978f1080db` |
-| `offline-claim.html` | 521871 | `99b1b049437c93ef8e8906d8fdefd93fdcec9bac212b6103dd761b98a63609c7` |
-| `online-anchor.html` | 448501 | `5a51aab250c01f0198af05c50be2ae8b7c38e2e863c92b23bb81b55db9fb06fa` |
-| `verifier-profile.json` | — | 待公布 |
+|---|---:|---|
+| `offline-claim.html` | 521899 | `d1e97b447c2f4b8707774884938973249eb1a1898b0b2da4a090652dfdf7220f` |
+| `online-anchor.html` | 449420 | `4c574777fb17f7d21562f946c626810b1eeb043728da20ae4b1f5f0834693565` |
+| `verifier-profile.json` | 761 | `cd789d411a7ba18facd801e19ccc34e22cb1b1944d8335f6006f252a838d2e98` |
 
-## 来源
+## 来源与核对
 
-三个 html 原样取自 `coin-ownership-proof` 仓库提交 `7453191`（2026-12-18）的 `proposal-1-commit-reveal/web/` 目录，未做任何修改。
-
-`offline-claim.html` 和 `online-anchor.html` 是通用版，没有内置验证方参数。正式发布时会换成内置验证方参数的版本，并补上 `verifier-profile.json`。
-
-## 核对
-
-下载后自己计算 SHA-256，与上表和验证方官网公布的值逐一对照，例如：
+两份 HTML 使用 `coin-ownership-proof` 提交 `74531913e6f755ec70e540c203835e4c07866109` 的 `proposal-1-commit-reveal/web-src/build.mjs` 和本仓库的验证方参数构建。操作说明见官网。下载同一提交中的三个文件，在本地核对大小和 SHA-256，并与官网公布的值逐项比对。
 
 ```
-shasum -a 256 prover-guide.html offline-claim.html online-anchor.html
+wc -c offline-claim.html online-anchor.html verifier-profile.json
+shasum -a 256 offline-claim.html online-anchor.html verifier-profile.json
 ```

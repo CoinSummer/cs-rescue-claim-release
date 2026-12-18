@@ -542,32 +542,6 @@ textarea { resize: vertical; min-height: 68px; }
 }
 .sub-label:first-child { margin-top: 0; }
 
-.debug-panel {
-  border-style: dashed;
-  border-color: var(--border-strong);
-  background: var(--surface-alt);
-}
-.debug-summary {
-  cursor: pointer;
-  font-weight: 700;
-  font-size: 14px;
-  color: var(--text-muted);
-  display: flex;
-  align-items: center;
-  gap: 8px;
-  flex-wrap: wrap;
-}
-.debug-pill {
-  display: inline-block;
-  padding: 1px 7px;
-  border-radius: 999px;
-  font-size: 11px;
-  font-weight: 700;
-  font-family: var(--mono);
-  background: var(--warn-bg);
-  color: var(--warn);
-  border: 1px solid var(--warn-border);
-}
 .locked-pill {
   display: inline-block;
   padding: 1px 7px;
@@ -983,58 +957,52 @@ footer.foot {
     </details>
   </section>
 
-  <section id="panelVerifierDebug" class="panel debug-panel">
-    <details id="verifierDebugDetails" open>
-      <summary class="debug-summary">
-        <span>Debug: Verifier Configuration (Development Build Only)</span>
-        <span class="debug-pill">DEBUG</span>
-      </summary>
-      <div style="margin-top:12px;">
-        <div class="banner banner-warn" style="margin-bottom:14px;">
-          <strong>Unconfigured Development Build:</strong> These editable Verifier fields exist for local development and testing only. Production releases <strong>MUST</strong> be built with <code>node build.mjs --profile &lt;verifier-profile.json&gt; --out-dir &lt;dir&gt;</code> so <code>VERIFIER_PUBKEY</code>, <code>VERIFIER_CONTRACT_ADDR</code>, <code>PRIVACY_PUBKEY</code>, and <code>eth_chain_id</code> are baked in read-only.
+  <section id="panelVerifierConfig" class="panel">
+    <div class="locked-summary">
+      <span>VERIFIER CONFIG (LOCKED)</span>
+      <span class="locked-pill">LOCKED</span>
+    </div>
+    <div style="margin-top:12px;">
+      <div class="banner banner-ok" style="margin-bottom:14px;">
+        <strong>Production Release Configuration:</strong> Verifier parameters were injected at build time from a validated <code>verifier-profile.json</code> and locked read-only. Start Block: <code>#26654597</code> · Runtime Codehash: <code>0x835fa6966dd76ef8ab5296f449a6bc761257ee7cb1f7d377028fa9ff76dced5c</code>
+      </div>
+      <div class="grid-2">
+        <div class="field">
+          <div class="field-head">
+            <label class="field-label" for="verifierPubkey">Verifier Encryption Pubkey (VERIFIER_PUBKEY · 32B X25519)</label>
+          </div>
+          <input type="text" id="verifierPubkey" value="69b37924f1a94df986ecc14e6106deea7085f8d4eec90c68600cf6f818a42130" readonly disabled autocomplete="off" spellcheck="false" style="background: var(--surface-alt); color: var(--text-muted); cursor: not-allowed;">
+          <div class="hint">Encrypts <code>reveal.enc</code> (RFC 9180 HPKE). Cross-checked against on-chain <code>verifierPubkey()</code> by <code>online-anchor.html</code>.</div>
+          <div id="verifierPubStatus"></div>
         </div>
-
-        <div class="grid-2">
-          <div class="field">
-            <div class="field-head">
-              <label class="field-label" for="verifierPubkey">Verifier Encryption Pubkey (VERIFIER_PUBKEY · 32B X25519)</label>
-            </div>
-            <input type="text" id="verifierPubkey" autocomplete="off" spellcheck="false" placeholder="64 hex chars X25519 pubkey">
-            <div class="hint">Encrypts <code>reveal.enc</code> (RFC 9180 HPKE). Cross-checked against on-chain <code>verifierPubkey()</code> by <code>online-anchor.html</code>.</div>
-            <div id="verifierPubStatus"></div>
+        <div class="field">
+          <div class="field-head">
+            <label class="field-label" for="verifierContractAddr">Verifier Inbox Contract (VERIFIER_CONTRACT_ADDR · Locked)</label>
           </div>
-
-          <div class="field">
-            <div class="field-head">
-              <label class="field-label" for="verifierContractAddr">Verifier Inbox Contract (VERIFIER_CONTRACT_ADDR · Required)</label>
-            </div>
-            <input type="text" id="verifierContractAddr" required autocomplete="off" spellcheck="false" placeholder="0x... (SocCoinInbox contract on Ethereum)">
-            <div class="hint">Deployed <code>SocCoinInbox</code> address (<code>to</code> target, bound into <code>commit</code> and EIP-712 signatures).</div>
-            <div id="verifierContractStatus"></div>
-          </div>
-        </div>
-
-        <div class="grid-2">
-          <div class="field">
-            <div class="field-head">
-              <label class="field-label" for="privacyPubkey">Verifier Privacy Pubkey (PRIVACY_PUBKEY · 32B X25519)</label>
-            </div>
-            <input type="text" id="privacyPubkey" autocomplete="off" spellcheck="false" placeholder="64 hex chars X25519 pubkey (required for privacy messages; locked in release builds)">
-            <div class="hint">Separate public key for optional encrypted privacy messages (must differ from <code>VERIFIER_PUBKEY</code>).</div>
-            <div id="privacyPubStatus"></div>
-          </div>
-
-          <div class="field">
-            <div class="field-head">
-              <label class="field-label" for="ethChainIdInput">Ethereum Chain ID (eth_chain_id · Fixed 1 Mainnet)</label>
-            </div>
-            <input type="text" id="ethChainIdInput" inputmode="numeric" value="1" readonly disabled required autocomplete="off" spellcheck="false" placeholder="1 (Ethereum Mainnet)" style="background: var(--surface-alt); color: var(--text-muted); cursor: not-allowed;">
-            <div class="hint">Fixed to Ethereum Mainnet (<code>chain_id = 1</code>).</div>
-            <div id="ethChainIdStatus"></div>
-          </div>
+          <input type="text" id="verifierContractAddr" value="0x6360C160d640C29Ff2bE35b1B10A15Df4cB5F419" readonly disabled required autocomplete="off" spellcheck="false" style="background: var(--surface-alt); color: var(--text-muted); cursor: not-allowed;">
+          <div class="hint">Deployed <code>SocCoinInbox</code> address (<code>to</code> target, bound into <code>commit</code> and EIP-712 signatures).</div>
+          <div id="verifierContractStatus"></div>
         </div>
       </div>
-    </details>
+      <div class="grid-2">
+        <div class="field">
+          <div class="field-head">
+            <label class="field-label" for="privacyPubkey">Verifier Privacy Pubkey (PRIVACY_PUBKEY · 32B X25519)</label>
+          </div>
+          <input type="text" id="privacyPubkey" value="2ee46a1e14076dbf3e1d28d9875b702caebe14fed7b0ce00a88caf1ec1f2c76d" readonly disabled autocomplete="off" spellcheck="false" style="background: var(--surface-alt); color: var(--text-muted); cursor: not-allowed;">
+          <div class="hint">Separate public key for optional encrypted privacy messages (must differ from <code>VERIFIER_PUBKEY</code>).</div>
+          <div id="privacyPubStatus"></div>
+        </div>
+        <div class="field">
+          <div class="field-head">
+            <label class="field-label" for="ethChainIdInput">Ethereum Chain ID (eth_chain_id · Locked #1 Mainnet)</label>
+          </div>
+          <input type="text" id="ethChainIdInput" inputmode="numeric" value="1" readonly disabled required autocomplete="off" spellcheck="false" style="background: var(--surface-alt); color: var(--text-muted); cursor: not-allowed;">
+          <div class="hint">Locked to <code>eth_chain_id = 1</code> from the published Verifier profile.</div>
+          <div id="ethChainIdStatus"></div>
+        </div>
+      </div>
+    </div>
   </section>
 
   <footer class="foot">
@@ -8671,13 +8639,13 @@ zoo`.split("\n"));
 </script>
 <!-- VENDOR:END -->
 
-<!-- APP:BEGIN sha256=611222ee77d5e945bf5c55f1af2275377b4a6d0c4ea4cfc10e8f01e641a20feb -->
+<!-- APP:BEGIN sha256=8c6e05eb159aeef50f881d435718475dbd30d1759afebf00a1a18bd0fe45700f -->
 <script>
 /*!
  * SOC-COIN-v1 first-party application bundle for offline-claim.html (unminified, deterministic build)
  * Vendor global: globalThis.SocVendor
  * License: MIT (Copyright (c) SOC-COIN contributors)
- * Built with esbuild from web-src/src/offline/entry.js (reproducible via: npm ci --ignore-scripts && node build.mjs)
+ * Built with esbuild from web-src/src/offline/entry.js (reproducible via: npm ci --ignore-scripts && node build.mjs --profile <verifier-profile.json> --out-dir <dir>)
  */
 (() => {
   var __defProp = Object.defineProperty;
@@ -8724,7 +8692,18 @@ zoo`.split("\n"));
   assertSocVendor();
 
   // soc-embedded-profile:soc:embedded-profile
-  var EMBEDDED_PROFILE = null;
+  var EMBEDDED_PROFILE = Object.freeze({
+    protocol: "SOC-COIN-v1",
+    type: "SOC-COIN-v1/verifier-profile",
+    eth_chain_id: 1,
+    verifier_contract_addr: "0x6360C160d640C29Ff2bE35b1B10A15Df4cB5F419",
+    verifier_pubkey: "69b37924f1a94df986ecc14e6106deea7085f8d4eec90c68600cf6f818a42130",
+    privacy_pubkey: "2ee46a1e14076dbf3e1d28d9875b702caebe14fed7b0ce00a88caf1ec1f2c76d",
+    start_block: 26654597,
+    runtime_codehash: "0x835fa6966dd76ef8ab5296f449a6bc761257ee7cb1f7d377028fa9ff76dced5c",
+    retired: false,
+    retired_at_block: null
+  });
 
   // src/shared/utils.js
   var utils_exports = {};
