@@ -5,7 +5,7 @@
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <meta http-equiv="Content-Security-Policy" content="default-src 'none'; base-uri 'none'; form-action 'none'; script-src 'unsafe-inline'; style-src 'unsafe-inline'; img-src data:;">
 <link rel="icon" href="data:,">
-<title>SOC-COIN-v1 Offline Claim Tool</title>
+<title>Offline Claim Tool</title>
 <style>
 :root {
   --bg: #f4f6f9;
@@ -123,6 +123,14 @@ label.field-label {
   font-size: 12px;
   color: var(--text-muted);
   margin-top: 4px;
+}
+code {
+  font-family: var(--mono);
+  font-size: 0.92em;
+  background: rgba(15, 23, 42, 0.06);
+  border: 1px solid rgba(15, 23, 42, 0.08);
+  padding: 0 4px;
+  border-radius: 4px;
 }
 input[type="text"],
 input[type="password"],
@@ -248,15 +256,10 @@ textarea { resize: vertical; min-height: 68px; }
   font-size: 13px;
   word-break: break-all;
 }
-.addr-preview .edge {
-  background: #dbeafe;
-  color: #1e3a8a;
+.addr-preview .full {
+  color: var(--text);
   font-weight: 700;
-  padding: 1px 4px;
-  border-radius: 4px;
-}
-.addr-preview .mid {
-  color: var(--text-muted);
+  letter-spacing: 0.02em;
 }
 
 .tip-slider-box {
@@ -599,23 +602,20 @@ footer.foot {
 <div class="container">
   <header class="topbar">
     <div class="brand">
-      <h1>SOC-COIN-v1 Offline Claim Tool</h1>
-      <div class="subtitle">Single-file · Zero network deps · Vendored audited crypto · 100% offline</div>
+      <h1>Offline Claim Tool</h1>
+      <div class="subtitle">For physically air-gapped offline use only · Verify SHA-256 before use</div>
     </div>
   </header>
 
-  <div class="banner banner-warn">
-    <strong>Mandatory Air-Gap Prerequisite:</strong> Open this file ONLY on a <strong>physically air-gapped, diskless machine</strong> (network unplugged, Wi-Fi/Bluetooth off) and verify its <strong>SHA-256</strong> checksum before use. <strong>Empty ALL funds</strong> from the old wallet first (every chain, account, and passphrase derived from the retired mnemonic). Power off immediately after exporting to wipe RAM.
-  </div>
-
   <div id="keyExposureBanner" class="banner banner-danger">
-    <strong>⚠ Private-Key Disclosure, Risks &amp; Disclaimer (Must Read):</strong>
+    <strong>⚠ Important Warnings &amp; Disclaimer (Must Read Before Starting):</strong>
     <ul class="disclosure-list">
-      <li><strong>Empty ALL coins under the same mnemonic first:</strong> Before using this tool, empty <strong>every asset across every coin/chain, account, and passphrase</strong> derived from the old mnemonic, and permanently retire the old wallet.</li>
-      <li><strong>All private keys on the claimed chain path will become public:</strong> <code>reveal.enc</code> encrypts plaintext <code>coin_xprv</code> (depth-2: Kaspa <code>m/44'/111111'</code> or BTC Taproot <code>m/86'/0'</code>). After verification and public audit, <strong>every address (past, present, and future) on the claimed chain path under the same mnemonic will have its private key exposed publicly</strong>, and its full address history can be linked. Never send funds to any address on that path again. <strong>If you have any concerns, do NOT use this tool.</strong></li>
-      <li><strong>Air-gapped use only; keep secrets private &amp; anchor once:</strong> Run only on a physically air-gapped, diskless machine and power off immediately afterwards (JS cannot guarantee complete RAM wiping). Keep the mnemonic and <code>coin_xprv</code> strictly private until paid, and <strong>never submit a second different anchor</strong> for the same <code>coin_xprv</code> (triggers <code>manual_review</code>).</li>
-      <li><strong>Permanent on-chain record:</strong> <code>PAYOUT_ADDR</code> (must come from an independent new wallet), <code>affected_addrs</code>, <code>tip_pct</code>, <code>waiver</code>, and ciphertexts are written permanently to Ethereum and cannot be changed or deleted.</li>
-      <li><strong>Disclaimer (AS IS):</strong> Provided <strong>AS IS</strong> without warranty of any kind. Generating or submitting claim materials does not guarantee eligibility, approval, or payout, and is not legal, financial, or security advice; you assume all operational, cryptographic, and financial risk.</li>
+      <li><strong>Empty your old wallet completely first:</strong> Move <strong>every asset across every coin, account, and passphrase</strong> under your old recovery phrase before using this tool, and never use the old wallet again.</li>
+      <li><strong>All private keys for the selected chain (Kaspa or Bitcoin) may become public:</strong> Once you complete Step 2, assume <strong>every address (past, present, and future) for that chain under your old recovery phrase may have its private key exposed publicly</strong> and its full history linked. Never send funds to any address under your old wallet again — any funds left on or sent to those addresses can be taken immediately and cannot be recovered. <strong>If you have any concerns, do NOT use this tool.</strong></li>
+      <li><strong>Use an offline device only:</strong> Verify this file's <strong>SHA-256</strong> checksum first, run it only on a physically air-gapped, diskless machine (network unplugged, Wi-Fi/Bluetooth off), and <strong>power off the computer immediately after saving the files</strong> so your secrets are cleared from memory.</li>
+      <li><strong>Keep your secrets private &amp; submit only once:</strong> Never enter your old recovery phrase or private keys online or share them with anyone. <strong>Submit Step 1 once and Step 2 once</strong> — sending a second or different submission cannot change your original terms and may delay, suspend, or block processing (subject to the Verifier's published notice and rules).</li>
+      <li><strong>Permanent on-chain record:</strong> Everything you submit (your refund address, claimed addresses, tip preference, waiver, and encrypted data) is written permanently to Ethereum and cannot be changed or deleted.</li>
+      <li><strong>Disclaimer (AS IS):</strong> Provided <strong>AS IS</strong> without warranty of any kind (express or implied), and is not legal, financial, or security advice. Generating or broadcasting materials does not guarantee eligibility, review, approval, confidentiality, timing, or return; all review, handling, and any return are governed solely by the Verifier's published notice and rules, which may be applied or updated at the Verifier's discretion. You assume all operational, gas, cryptographic, and financial risk, and the authors and operators disclaim all liability to the fullest extent permitted by law.</li>
     </ul>
   </div>
 
@@ -633,20 +633,24 @@ footer.foot {
 
     <div class="field">
       <div class="field-head">
-        <label class="field-label" for="payoutAddrInput">Fresh Same-Chain Payout Address (PAYOUT_ADDR)</label>
+        <label class="field-label" for="refundAddrInput">Your New Refund Address</label>
       </div>
-      <input type="text" id="payoutAddrInput" autocomplete="off" spellcheck="false" placeholder="kaspa:q... (Schnorr/ECDSA) or kaspa:p... (P2SH)">
-      <div class="hint">Must come from a physically separate new hardware wallet — <strong>keep its mnemonic and private keys strictly safe</strong>, and verify the highlighted first &amp; last 8 chars below. Anchored on-chain in plaintext and locked into <code>commit</code> (cannot be changed automatically after anchoring).</div>
-      <div id="payoutAddrPreview"></div>
+      <input type="text" id="refundAddrInput" autocomplete="off" spellcheck="false" placeholder="kaspa:q... or kaspa:p... (your new refund address)">
+      <div class="hint"><strong>Purpose:</strong> Refund address for any returned funds on the selected chain (independent new wallet, never from the old mnemonic).</div>
+      <div id="refundAddrPreview"></div>
     </div>
 
     <div class="field">
       <div class="field-head">
-        <label class="field-label" for="proverEthAddrInput">Your ETH Sender Address (PROVER_ETH_ADDR)</label>
+        <label class="field-label" for="proverEthAddrInput">Your Ethereum Sender Address</label>
       </div>
-      <input type="text" id="proverEthAddrInput" required autocomplete="off" spellcheck="false" placeholder="0x... (ETH EOA that will broadcast the 0 ETH anchor &amp; reveal txs)">
-      <div class="hint">Bound into the EIP-712 signature as <code>tx.from</code>. Use a direct EOA whose <strong>private keys are strictly secure</strong> (never compromised or EIP-7702 delegated); you <strong>must</strong> broadcast both the anchor and reveal transactions from this exact address.</div>
+      <input type="text" id="proverEthAddrInput" required autocomplete="off" spellcheck="false" placeholder="0x... (your Ethereum address for sending the claim transactions)">
+      <div class="hint"><strong>Purpose:</strong> Ethereum address used to send both Step 1 and Step 2 transactions (0 ETH, gas only; standard self-custodied EOA, not a contract/EIP-7702/exchange address).</div>
       <div id="proverEthStatus"></div>
+    </div>
+
+    <div class="banner banner-warn" style="margin-top:-6px;margin-bottom:16px;">
+      <strong>For both addresses above:</strong> Keep their mnemonics and private keys <strong>strictly safe</strong>, and verify every character of both addresses — they are locked on-chain once anchored and cannot be changed.
     </div>
 
     <div class="field">
@@ -660,37 +664,37 @@ footer.foot {
 
       <div id="coinXprvModeSection" role="tabpanel" aria-labelledby="modeCoinXprvBtn">
         <div class="field-head">
-          <label class="field-label" for="coinXprvInput">Single-Chain coin_xprv (depth=2 · 111-char Base58Check)</label>
+          <label class="field-label" for="coinXprvInput">Old Wallet Single-Chain Key (coin_xprv)</label>
           <button type="button" id="toggleCoinXprvVisBtn" class="btn btn-sm">Show</button>
         </div>
-        <input type="password" id="coinXprvInput" autocomplete="off" data-1p-ignore="true" data-bwignore="true" data-lpignore="true" data-form-type="other" autocorrect="off" autocapitalize="off" spellcheck="false" placeholder="xprv... (111-char Base58Check, Kaspa m/44'/111111')">
-        <div class="hint">Pre-derived depth-2 <code>coin_xprv</code> only (<code>m/44'/111111'</code> for Kaspa; <code>m/86'/0'</code> for BTC Taproot). Master root <code>m</code>, depth-1/depth-3 keys, and wrong-chain keys are rejected.</div>
+        <input type="password" id="coinXprvInput" autocomplete="off" data-1p-ignore="true" data-bwignore="true" data-lpignore="true" data-form-type="other" autocorrect="off" autocapitalize="off" spellcheck="false" placeholder="xprv... (single-chain key for Kaspa m/44'/111111')">
+        <div class="hint"><strong>Used to prove ownership of your compromised addresses.</strong> Paste only the single-chain extended private key for this chain (<code>m/44'/111111'</code> for Kaspa; <code>m/86'/0'</code> for BTC Taproot — not the master root key). <strong>Keep it strictly private.</strong></div>
         <div id="coinXprvStatus"></div>
         <div id="testCoinXprvNotice" class="badge badge-warn hidden">Notice: Public test coin_xprv detected (demo only). Never use for real claims!</div>
       </div>
 
       <div id="mnemonicModeSection" class="hidden" role="tabpanel" aria-labelledby="modeMnemonicBtn">
         <div class="banner banner-warn" style="margin-bottom:12px;">
-          <strong>Local Derivation Only:</strong> Your BIP-39 mnemonic and optional passphrase are used strictly locally to derive the single-chain depth-2 <code>coin_xprv</code> (Kaspa <code>m/44'/111111'</code> / BTC <code>m/86'/0'</code>). <strong>Only <code>coin_xprv</code> is encrypted into <code>reveal.enc</code></strong> — the mnemonic and passphrase are never written to any exported file. Still, ensure ALL funds across every chain, account, and passphrase of the retired wallet are emptied before entering your mnemonic offline.
+          <strong>Stays Offline on This Device:</strong> Your recovery phrase and optional passphrase are used only on this device to generate the claim files and are <strong>never saved into any exported file</strong>. Still, make sure ALL funds across every coin, account, and passphrase of the old wallet are emptied first.
         </div>
         <div class="field" style="margin-bottom:12px;">
           <div class="field-head">
-            <label class="field-label" for="mnemonicInput">BIP-39 English Mnemonic (12 / 15 / 18 / 21 / 24 words)</label>
+            <label class="field-label" for="mnemonicInput">Old Wallet Mnemonic (12 / 15 / 18 / 21 / 24 English words)</label>
             <button type="button" id="toggleMnemonicVisBtn" class="btn btn-sm">Show</button>
           </div>
-          <textarea id="mnemonicInput" class="hidden" rows="3" autocomplete="off" data-1p-ignore="true" data-bwignore="true" data-lpignore="true" data-form-type="other" autocorrect="off" autocapitalize="off" spellcheck="false" placeholder="Enter your 12–24 word BIP-39 English mnemonic separated by spaces"></textarea>
+          <textarea id="mnemonicInput" class="hidden" rows="3" autocomplete="off" data-1p-ignore="true" data-bwignore="true" data-lpignore="true" data-form-type="other" autocorrect="off" autocapitalize="off" spellcheck="false" placeholder="Enter your 12–24 word English recovery phrase separated by spaces"></textarea>
           <div id="mnemonicMaskedBox" class="secret-masked-box" tabindex="0" role="button" aria-label="Show hidden mnemonic">•••••••••••• (mnemonic hidden — click or press Enter/Space to show)</div>
-          <div class="hint">Standard BIP-39 English wordlist with checksum verification (NFKD normalized). Derived strictly locally in this air-gapped page.</div>
+          <div class="hint"><strong>Used only locally on this offline device to derive this chain's key and prove ownership</strong> (never written to any exported file). Make sure ALL funds under this mnemonic are emptied first, and <strong>keep it strictly private</strong>.</div>
           <div id="mnemonicStatus"></div>
           <div id="testMnemonicNotice" class="badge badge-warn hidden">Notice: Public test mnemonic detected (demo only). Never use for real claims!</div>
         </div>
         <div class="field" style="margin-bottom:0;">
           <div class="field-head">
-            <label class="field-label" for="passphraseInput">Optional BIP-39 Passphrase (leave blank if none)</label>
+            <label class="field-label" for="passphraseInput">Old Wallet Passphrase (Optional — leave blank if none)</label>
             <button type="button" id="togglePassVisBtn" class="btn btn-sm">Show</button>
           </div>
-          <input type="password" id="passphraseInput" autocomplete="off" data-1p-ignore="true" data-bwignore="true" data-lpignore="true" data-form-type="other" autocorrect="off" autocapitalize="off" spellcheck="false" placeholder="Optional BIP-39 passphrase (exact case &amp; spaces preserved)">
-          <div class="hint">Leave blank if your wallet did not use a 25th-word BIP-39 passphrase. Single-line UTF-8 only (leading/trailing spaces &amp; exact case preserved, NFKD normalized; CR/LF newlines are not supported in this single-line input).</div>
+          <input type="password" id="passphraseInput" autocomplete="off" data-1p-ignore="true" data-bwignore="true" data-lpignore="true" data-form-type="other" autocorrect="off" autocapitalize="off" spellcheck="false" placeholder="Optional 25th-word passphrase (leave blank if your old wallet did not use one)">
+          <div class="hint">Leave blank if your old wallet did not use a passphrase (25th word). Exact capitalization and spaces are preserved (single line only).</div>
           <div id="passphraseStatus"></div>
         </div>
       </div>
@@ -698,10 +702,10 @@ footer.foot {
 
     <div class="field">
       <div class="field-head">
-        <label class="field-label" for="targetsInput">Compromised Target Address(es) (1–32, one per line)</label>
+        <label class="field-label" for="targetsInput">Compromised Address(es) to Claim (1–32, one per line)</label>
       </div>
       <textarea id="targetsInput" rows="3" autocomplete="off" autocorrect="off" autocapitalize="off" spellcheck="false" placeholder="kaspa:qq...&#10;kaspa:qq...:0'/0/0&#10;kaspa:qq..., 0'/0/0"></textarea>
-      <div class="hint">Kaspa ver=0 (<code>kaspa:q...</code>) or BTC Taproot (<code>bc1p...</code>) only. Formats: <code>address</code>, <code>address:rel_path</code>, or <code>address, rel_path</code>. Omit path to auto-scan acct <code>0..9</code>, chg <code>0..1</code>, idx <code>0..49</code>. Anchored on-chain in plaintext.</div>
+      <div class="hint"><strong>Affected addresses you are claiming</strong> (<code>kaspa:q...</code> or <code>bc1p...</code>), one per line — cannot be added later. Standard paths are auto-detected; append <code>:0'/0/0</code> only for custom paths.</div>
     </div>
 
     <div class="field">
@@ -719,7 +723,7 @@ footer.foot {
           <span>20%</span>
         </div>
       </div>
-      <div class="hint">Optional percentage retained by the custodian upon return (default 10%, adjustable down to 0%). Anchored on-chain in plaintext.</div>
+      <div class="hint">Optional tip preference (0–20%, default 10%) recorded on-chain; handling is subject to published rules.</div>
     </div>
 
     <div class="field">
@@ -728,7 +732,7 @@ footer.foot {
         <span id="privacyMsgByteCounter" class="hint" style="margin:0;font-family:var(--mono);">0 / 8190 bytes</span>
       </div>
       <textarea id="privacyMessageInput" rows="3" autocomplete="off" autocorrect="off" autocapitalize="off" spellcheck="false" placeholder="Optional private contact info or note for the Verifier (leave blank to omit)"></textarea>
-      <div class="hint">Leave blank to omit. Encrypted under <code>PRIVACY_PUBKEY</code> (padded RFC 9180 HPKE) and embedded in <code>2-reveal-&lt;chain&gt;-&lt;commit8&gt;.json</code> — never stored in plaintext, though ciphertext lives permanently on Ethereum.</div>
+      <div class="hint"><strong>Optional private note or contact info for the Verifier</strong> (leave blank if not needed). Encrypted and attached to your Step 2 file — ciphertext is written permanently to Ethereum and cannot be deleted, so include only necessary info and <strong>never paste mnemonics, private keys, or unnecessary personal data</strong>.</div>
       <div id="privacyMsgStatus"></div>
     </div>
 
@@ -736,8 +740,8 @@ footer.foot {
       <div class="field-head">
         <label class="field-label" for="waiverText">Legal Waiver (Anchored On-Chain in Plaintext)</label>
       </div>
-      <div id="waiverText" class="code-box light" style="font-family:var(--sans);white-space:pre-wrap;word-break:break-word;margin:0;" aria-readonly="true">I voluntarily request white-hat custody return to the designated refund address, accept the published notice, arbitration, and tip rules, and upon settlement irrevocably waive any further legal claims, actions, or recourse against the custodian and operators arising from this custody and return.</div>
-      <div class="hint">Anchored verbatim on-chain with <code>affected_addrs</code>, <code>payout_addr</code>, and <code>tip_pct</code>. <code>coin_xprv</code> and derivation paths remain encrypted inside <code>reveal.enc</code>.</div>
+      <div id="waiverText" class="code-box light" style="font-family:var(--sans);font-size:13px;line-height:1.6;padding:12px 14px;white-space:pre-wrap;word-break:break-word;margin:0;" aria-readonly="true">I voluntarily request white-hat custody return to the designated refund address, accept the published notice, arbitration, and tip rules, and upon settlement irrevocably waive any further legal claims, actions, or recourse against the custodian and operators arising from this custody and return.</div>
+      <div class="hint">Recorded verbatim on-chain in plaintext along with your claimed addresses, refund address, and tip preference. Your key and derivation paths are never written in plaintext.</div>
     </div>
 
     <label class="check-box">
@@ -745,13 +749,9 @@ footer.foot {
       <span>I have read and irrevocably accept the Legal Waiver above.</span>
     </label>
 
-    <div class="banner banner-warn">
-      <strong>Keep Your Secrets Private &amp; Anchor Once (Important):</strong> Until your funds are returned, keep the retired mnemonic, passphrase, and <code>coin_xprv</code> <strong>strictly private</strong> — do not discard them, never enter them on an online device, and never send them to anyone. If they leak before payout, anyone can submit a competing anchor for the same <code>coin_xprv</code>, which may delay or block your recovery (<strong>all target addresses under this <code>coin_xprv</code> move to manual review</strong>). For the same reason, never submit a second different anchor <code>commit</code> yourself.
-    </div>
-
     <label class="check-box">
       <input type="checkbox" id="clearedConfirm">
-      <span>I confirm that: (1) ALL funds across every coin/chain, account, and passphrase under the old mnemonic have been emptied; (2) I understand <code>coin_xprv</code> — and every private key &amp; address history on this claimed chain path under the same mnemonic — will be exposed publicly in the future and this path is permanently burned; (3) I will keep the mnemonic and <code>coin_xprv</code> strictly private until paid and will NOT submit a second different anchor; and (4) my new <code>PAYOUT_ADDR</code> and <code>PROVER_ETH_ADDR</code> come from secure wallets and I accept the permanent on-chain record and AS IS disclaimer above.</span>
+      <span>I confirm that: (1) ALL funds across every coin, account, and passphrase under my old recovery phrase have been emptied and the old wallet is retired; (2) I understand every private key and address history for the selected chain under my old recovery phrase may become public and my old wallet must never be used again; (3) I will keep my recovery phrase and private keys strictly private and will submit Step 1 once and Step 2 once; and (4) my Refund Address and Ethereum Sender Address come from secure wallets and I accept the permanent on-chain record and AS IS disclaimer above.</span>
     </label>
 
     <div class="action-bar">
@@ -766,7 +766,7 @@ footer.foot {
     <div id="prepResults" class="results-section hidden">
       <div id="payoutCoverageWarnBanner" class="banner banner-warn hidden"></div>
       <div class="summary-strip">
-        <h3 id="resSummaryTitle">Local Verification Passed: All targets matched &amp; payout address passed bounded old-wallet isolation check</h3>
+        <h3 id="resSummaryTitle">Local Verification Passed: All targets matched &amp; refund address passed bounded old-wallet isolation check</h3>
         <div class="kv-grid">
           <div class="k">eth_chain_id</div><div class="v" id="resEthChainId"></div>
           <div class="k">VERIFIER_CONTRACT_ADDR</div><div class="v" id="resVerifierContractAddr"></div>
@@ -776,9 +776,9 @@ footer.foot {
           <div class="k">P_tag (20B EIP-55)</div><div class="v" id="resPTag"></div>
           <div class="k">commit (32B)</div><div class="v" id="resCommit"></div>
           <div class="k">sig (65B ECDSA)</div><div class="v" id="resAnchorSig"></div>
-          <div class="k">PROVER_ETH_ADDR</div><div class="v" id="resProverEthAddr"></div>
+          <div class="k">Ethereum Sender Address (from)</div><div class="v" id="resProverEthAddr"></div>
           <div class="k">affected_addrs</div><div class="v" id="resAffectedAddrs"></div>
-          <div class="k">PAYOUT_ADDR</div><div class="v" id="resPayoutAddr"></div>
+          <div class="k">Refund Address (refund_addr)</div><div class="v" id="resRefundAddr"></div>
           <div class="k">tip_pct</div><div class="v" id="resTipPct"></div>
           <div class="k">waiver</div><div class="v" id="resWaiver" style="font-family:var(--sans);white-space:pre-wrap;word-break:break-word;"></div>
         </div>
@@ -819,21 +819,21 @@ footer.foot {
               <tr>
                 <td class="mono"><strong id="handoffRevealFilename">2-reveal-&lt;chain&gt;-&lt;commit8&gt;.json</strong></td>
                 <td><span class="dest-pill dest-verifier">online-anchor.html · Card 5 (Step 2 Reveal)</span></td>
-                <td>Load <strong>ONLY AFTER</strong> Step 1 reaches <strong>ETH Finalized + 64-block delay</strong> (~13 min), using the exact same <code>PROVER_ETH_ADDR</code>.</td>
+                <td>Load <strong>ONLY AFTER</strong> Step 1 reaches <strong>Ethereum Finalized + 64-block delay</strong> (~13 min), using the exact same Ethereum Sender Address.</td>
               </tr>
             </tbody>
           </table>
 
           <div class="banner banner-warn" style="margin:8px 0 10px;">
-            <strong>Do NOT rename exported files:</strong> Keep the exact filenames exported below (no custom names or duplicate <code>(1)</code> suffixes). <code>online-anchor.html</code> strictly checks every filename against its step, chain, and commit prefix to prevent accidental wrong-order or mismatched uploads.
+            <strong>Do NOT rename exported files:</strong> Keep the exact filenames exported below (no custom names or duplicate <code>(1)</code> suffixes), otherwise the online broadcast tool will reject them to prevent sending the wrong file or wrong step.
           </div>
 
           <div class="sub-label">Handoff Checklist</div>
           <ol class="handoff-steps">
-            <li><strong>Download &amp; power off:</strong> Save both <code>1-anchor-*.json</code> and <code>2-reveal-*.json</code> to USB without renaming them, then immediately close this page and <strong>power off</strong> the air-gapped device to wipe RAM.</li>
-            <li><strong>Step 1 — Broadcast Anchor (<code>1-anchor-*.json</code>):</strong> Open <code>online-anchor.html</code> online, load <code>1-anchor-*.json</code> in Card 1 (never private keys/mnemonics), connect <code>PROVER_ETH_ADDR</code>, and send the 0 ETH anchor tx.</li>
+            <li><strong>Download &amp; power off:</strong> Save both <code>1-anchor-*.json</code> and <code>2-reveal-*.json</code> to USB without renaming them, then immediately close this page and <strong>power off</strong> the air-gapped device to clear memory.</li>
+            <li><strong>Step 1 — Broadcast Anchor (<code>1-anchor-*.json</code>):</strong> Open <code>online-anchor.html</code> online, load <code>1-anchor-*.json</code> in Card 1 (never private keys/mnemonics), connect your Ethereum Sender Address, and send the 0 ETH anchor tx.</li>
             <li><strong>Wait for finality:</strong> Wait for Ethereum <strong>Finalized</strong> AND the contract's <strong>64-block delay</strong> (~13 min).</li>
-            <li><strong>Step 2 — Broadcast Reveal (<code>2-reveal-*.json</code>):</strong> From the <strong>exact same <code>PROVER_ETH_ADDR</code></strong>, load <code>2-reveal-*.json</code> into Card 5 of <code>online-anchor.html</code> and send the 0 ETH <code>submitMessage</code> tx. Keep <code>1-anchor-*.json</code> / <code>eth_txid</code> if you ever need to rebuild <code>audit-bundle.json</code>.</li>
+            <li><strong>Step 2 — Broadcast Reveal (<code>2-reveal-*.json</code>):</strong> From the <strong>exact same Ethereum Sender Address</strong>, load <code>2-reveal-*.json</code> into Card 5 of <code>online-anchor.html</code> and send the 0 ETH <code>submitMessage</code> tx. Save <code>eth_txid</code> / <code>eth_block_hash</code> for your personal records.</li>
           </ol>
         </div>
       </div>
@@ -850,7 +850,7 @@ footer.foot {
           <div class="sub-label">Ethereum Chain ID (eth_chain_id)</div>
           <div class="code-box light" style="margin:0;" id="resEthChainIdCard"></div>
 
-          <div class="sub-label">From (PROVER_ETH_ADDR — must match exactly)</div>
+          <div class="sub-label">From (Ethereum Sender Address — must match exactly)</div>
           <div class="input-row">
             <div class="code-box light" style="flex:1;margin:0;" id="resEthFrom"></div>
             <button type="button" class="btn btn-sm" data-copy-target="resEthFrom">Copy</button>
@@ -885,7 +885,7 @@ footer.foot {
           </div>
         </div>
         <div class="card-body">
-          <div class="banner banner-warn"><strong>Pre-Reveal Gate:</strong> Wait until Step 1 (<code>1-anchor-*.json</code>) reaches <strong>ETH Finalized</strong> AND passes the <strong>64-block delay</strong> (~13 min) before sending from the <strong>exact same <code>PROVER_ETH_ADDR</code></strong>. Replaying the exact same <code>2-reveal-*.json</code> is idempotent, but sending a second <em>different</em> reveal for the same <code>(pTag, refCommit)</code> triggers <code>manual_review</code>. Do NOT rename the file. Ciphertext lives permanently on Ethereum.</div>
+          <div class="banner banner-warn"><strong>Wait before Step 2:</strong> Do not send <code>2-reveal-*.json</code> until Step 1 has reached <strong>Ethereum Finalized + 64 blocks</strong> (~13 min), and send it from the <strong>exact same Ethereum Sender Address</strong>. Re-sending the exact same file is safe if a transaction gets stuck, but sending a second different Step 2 file cannot change your terms and may delay, suspend, or block processing. Do not rename the file.</div>
           <div id="resRevealPrivacyBadge" style="margin-bottom:8px;"></div>
           <div class="sub-label" id="resRevealTxJsonLabel">2-reveal-*.json (12 fields · 0 ETH · submitMessage(address,bytes32,string,bytes) = 0x0deda8fe · zero plaintext secrets)</div>
           <div class="code-box light" id="resRevealTxJson"></div>
@@ -909,12 +909,12 @@ footer.foot {
               </div>
             </div>
           </details>
-          <div class="hint">Save both JSON files without renaming them and power off immediately to wipe RAM. Broadcast via <code>online-anchor.html</code> only after Step 1 is Finalized + 64 blocks.</div>
+          <div class="hint">Save both JSON files without renaming them and power off immediately to clear memory. Broadcast via <code>online-anchor.html</code> only after Step 1 is Finalized + 64 blocks.</div>
         </div>
       </div>
 
       <div class="banner banner-ok">
-        <strong>Terms Locked On-Chain:</strong> <code>PAYOUT_ADDR</code>, <code>affected_addrs</code>, <code>tip_pct</code>, and <code>waiver</code> are deterministically bound into <code>commit</code> (post-anchor changes require manual handling). Public audit proof (<code>audit-bundle.json</code>) can be rebuilt anytime from on-chain anchor data + <code>coin_xprv</code> (default auto-discovery window: <code>acct 0..9 / chg 0..1 / idx 0..49</code>; keep a note of any out-of-window <code>rel_path</code> offline for independent audit bundle reconstruction).
+        <strong>Locked Once Submitted:</strong> Your refund address, claimed addresses, tip preference, and waiver cannot be changed after Step 1 is submitted. Save both exported files without renaming them (and note any custom path shown above for your records), then close this page and power off the offline computer.
       </div>
     </div>
   </section>
@@ -925,15 +925,16 @@ footer.foot {
       <summary style="cursor:pointer;font-weight:700;font-size:14px;">Standalone Encrypted Privacy Message (Optional · Post-Reveal Follow-up)</summary>
       <div style="margin-top:12px;">
         <div class="banner banner-warn">
-          <strong>Purpose:</strong> Generate a follow-up <code>3-private-msg-&lt;chain&gt;-&lt;commit8&gt;.json</code> (<code>private_message</code>, encrypted to <code>PRIVACY_PUBKEY</code>, no <code>coin_xprv</code> or mnemonic) bound to an existing <code>ref_commit</code>, then broadcast it in Card 5 of <code>online-anchor.html</code> without renaming the file. Reuses chain, <code>PROVER_ETH_ADDR</code>, and the active key input (<code>coin_xprv</code> or optional BIP-39 mnemonic) from above, plus the Verifier parameters below.
+          <strong>Purpose:</strong> Generate a follow-up <code>3-private-msg-&lt;chain&gt;-&lt;commit8&gt;.json</code> (<code>private_message</code>, encrypted to <code>PRIVACY_PUBKEY</code>, no <code>coin_xprv</code> or mnemonic) bound to an existing <code>ref_commit</code>, then broadcast it in Card 5 of <code>online-anchor.html</code> without renaming the file. Reuses chain, Ethereum Sender Address, and the active key input (<code>coin_xprv</code> or optional BIP-39 mnemonic) from above, plus the Verifier parameters below.
         </div>
 
         <div class="field">
           <div class="field-head">
-            <label class="field-label" for="standaloneRefCommitInput">Anchored Commitment Hash (ref_commit · 64 hex chars)</label>
+            <label class="field-label" for="standaloneRefCommitInput">Step 1 Claim ID (commit from 1-anchor-*.json)</label>
             <button type="button" id="fillRefCommitFromPrepBtn" class="btn btn-sm hidden">Use commit generated above</button>
           </div>
-          <input type="text" id="standaloneRefCommitInput" autocomplete="off" spellcheck="false" placeholder="64-hex commit from 1-anchor-*.json (optional 0x prefix)">
+          <input type="text" id="standaloneRefCommitInput" autocomplete="off" spellcheck="false" placeholder="Paste the commit value from your Step 1 1-anchor-*.json file">
+          <div class="hint">Links this follow-up message to your existing Step 1 claim on-chain.</div>
           <div id="standaloneRefCommitStatus"></div>
         </div>
 
@@ -942,7 +943,8 @@ footer.foot {
             <label class="field-label" for="standalonePrivacyMsgInput">Privacy Message Body (max 8,190 bytes)</label>
             <span id="standalonePrivacyByteCounter" class="hint" style="margin:0;font-family:var(--mono);">0 / 8190 bytes</span>
           </div>
-          <textarea id="standalonePrivacyMsgInput" rows="3" autocomplete="off" autocorrect="off" autocapitalize="off" spellcheck="false" placeholder="Enter follow-up private message encrypted to PRIVACY_PUBKEY"></textarea>
+          <textarea id="standalonePrivacyMsgInput" rows="3" autocomplete="off" autocorrect="off" autocapitalize="off" spellcheck="false" placeholder="Optional follow-up contact info or note for the Verifier"></textarea>
+          <div class="hint">Ciphertext is written permanently to Ethereum and cannot be deleted; include only necessary information and never paste mnemonics, private keys, or unnecessary sensitive personal data.</div>
           <div id="standalonePrivacyMsgStatus"></div>
         </div>
 
@@ -1018,7 +1020,7 @@ footer.foot {
               <label class="field-label" for="privacyPubkey">Verifier Privacy Pubkey (PRIVACY_PUBKEY · 32B X25519)</label>
             </div>
             <input type="text" id="privacyPubkey" autocomplete="off" spellcheck="false" placeholder="64 hex chars X25519 pubkey (required for privacy messages; locked in release builds)">
-            <div class="hint">Separate public key for encrypted privacy messages (must differ from <code>VERIFIER_PUBKEY</code>; its private key <code>PRIVACY_PRIVKEY</code> and decrypted messages are never disclosed in audit bundles).</div>
+            <div class="hint">Separate public key for optional encrypted privacy messages (must differ from <code>VERIFIER_PUBKEY</code>).</div>
             <div id="privacyPubStatus"></div>
           </div>
 
@@ -1036,7 +1038,7 @@ footer.foot {
   </section>
 
   <footer class="foot">
-    SOC-COIN-v1 · Vendored audited noble/scure crypto · Zero network dependencies · Verify file SHA-256 before use
+    Offline Claim Tool · For physically air-gapped offline use only · Verify file SHA-256 before use
   </footer>
 </div>
 
@@ -8669,7 +8671,7 @@ zoo`.split("\n"));
 </script>
 <!-- VENDOR:END -->
 
-<!-- APP:BEGIN sha256=fb96e00382123fea8cf4f0ccfafa5711774e9feb1888e2133007bc128f76b559 -->
+<!-- APP:BEGIN sha256=611222ee77d5e945bf5c55f1af2275377b4a6d0c4ea4cfc10e8f01e641a20feb -->
 <script>
 /*!
  * SOC-COIN-v1 first-party application bundle for offline-claim.html (unminified, deterministic build)
@@ -9309,282 +9311,6 @@ zoo`.split("\n"));
     parseAnchorMsgJson: () => parseAnchorMsgJson,
     validateTipPct: () => validateTipPct
   });
-  var PROTOCOL = "SOC-COIN-v1";
-  var ANCHOR_VER = 1;
-  var DEFAULT_TIP_PCT = 10;
-  var MAX_TIP_PCT = 20;
-  var MAX_TARGETS = 32;
-  var MAX_ANCHOR_MSG_JSON_BYTES = 8192;
-  var CANONICAL_WAIVER = "I voluntarily request white-hat custody return to the designated refund address, accept the published notice, arbitration, and tip rules, and upon settlement irrevocably waive any further legal claims, actions, or recourse against the custodian and operators arising from this custody and return.";
-  var SUBMIT_MESSAGE_TX_TYPE = "SOC-COIN-v1/submit-message-tx";
-  var PRIVATE_MESSAGE_TYPE = "private_message";
-  var ANCHOR_MSG_JSON_KEYS = Object.freeze([
-    "ver",
-    "affected_addrs",
-    "payout_addr",
-    "tip_pct",
-    "waiver"
-  ]);
-  var ANCHOR_ADDR_RE = /^[!-~]+$/;
-  function isAnchorAddrString(value) {
-    return typeof value === "string" && ANCHOR_ADDR_RE.test(value);
-  }
-  function validateTipPct(tipPct) {
-    if (typeof tipPct !== "number" || !Number.isInteger(tipPct) || tipPct < 0 || tipPct > MAX_TIP_PCT) {
-      throw new Error("Invalid tip_pct: expected integer in [0, " + MAX_TIP_PCT + "], got " + String(tipPct));
-    }
-    return tipPct;
-  }
-  function normalizeAffectedAddrs(targetsOrAddrs) {
-    if (!Array.isArray(targetsOrAddrs) || targetsOrAddrs.length < 1 || targetsOrAddrs.length > MAX_TARGETS) {
-      throw new Error("affected_addrs must be an array of 1.." + MAX_TARGETS + " addresses");
-    }
-    const addrs = [];
-    const seen = /* @__PURE__ */ new Set();
-    for (let i = 0; i < targetsOrAddrs.length; i++) {
-      const item = targetsOrAddrs[i];
-      let addr;
-      if (typeof item === "string") {
-        addr = item;
-      } else if (item && typeof item === "object" && typeof item.address === "string") {
-        addr = item.address;
-      } else {
-        throw new Error("Invalid affected address entry at index " + i);
-      }
-      if (!isAnchorAddrString(addr)) {
-        throw new Error("Affected address must be a non-empty whitespace-free printable ASCII string (0x21..0x7e)");
-      }
-      if (seen.has(addr)) {
-        throw new Error("Duplicate address in affected_addrs: " + addr);
-      }
-      seen.add(addr);
-      addrs.push(addr);
-    }
-    addrs.sort(function(a, b) {
-      return a < b ? -1 : a > b ? 1 : 0;
-    });
-    return addrs;
-  }
-  function encodeAnchorMsgJson(affectedAddrs, payoutAddr, tipPct, ver, waiver) {
-    const effTipPct = tipPct === void 0 ? DEFAULT_TIP_PCT : tipPct;
-    const effVer = ver === void 0 ? ANCHOR_VER : ver;
-    const effWaiver = waiver === void 0 ? CANONICAL_WAIVER : waiver;
-    if (typeof effVer !== "number" || !Number.isInteger(effVer) || effVer !== ANCHOR_VER) {
-      throw new Error("Unsupported anchor ver: expected " + ANCHOR_VER + ", got " + String(effVer));
-    }
-    const sortedAddrs = normalizeAffectedAddrs(affectedAddrs);
-    if (!isAnchorAddrString(payoutAddr)) {
-      throw new Error("payout_addr must be a non-empty whitespace-free printable ASCII string (0x21..0x7e)");
-    }
-    const tipPctInt = validateTipPct(effTipPct);
-    if (typeof effWaiver !== "string" || effWaiver !== CANONICAL_WAIVER) {
-      throw new Error("waiver must match canonical SOC-COIN-v1 legal waiver text");
-    }
-    const msgJson = JSON.stringify({
-      ver: effVer,
-      affected_addrs: sortedAddrs,
-      payout_addr: payoutAddr,
-      tip_pct: tipPctInt,
-      waiver: effWaiver
-    });
-    const byteLen = utf8Encode(msgJson).length;
-    if (byteLen > MAX_ANCHOR_MSG_JSON_BYTES) {
-      throw new Error(
-        "Encoded msgJson exceeds maximum size of " + MAX_ANCHOR_MSG_JSON_BYTES + " bytes (got " + byteLen + ")"
-      );
-    }
-    return msgJson;
-  }
-  function parseAnchorMsgJson(msgJson) {
-    if (typeof msgJson !== "string" || msgJson.length === 0) {
-      throw new Error("msgJson must be a non-empty string");
-    }
-    if (msgJson.charCodeAt(0) === 65279) {
-      throw new Error("msgJson must not contain a leading UTF-8 BOM");
-    }
-    const byteLen = utf8Encode(msgJson).length;
-    if (byteLen > MAX_ANCHOR_MSG_JSON_BYTES) {
-      throw new Error(
-        "msgJson exceeds maximum size of " + MAX_ANCHOR_MSG_JSON_BYTES + " bytes (got " + byteLen + ")"
-      );
-    }
-    const parsedMeta = parseStrictJsonWithMeta(msgJson, MAX_ANCHOR_MSG_JSON_BYTES);
-    const obj = parsedMeta.value;
-    const floatKeys = parsedMeta.topLevelFloatKeys;
-    if (!obj || typeof obj !== "object" || Array.isArray(obj)) {
-      throw new Error("msgJson must decode to a JSON object");
-    }
-    const keys = Object.keys(obj);
-    for (let i = 0; i < ANCHOR_MSG_JSON_KEYS.length; i++) {
-      const k = ANCHOR_MSG_JSON_KEYS[i];
-      if (!Object.prototype.hasOwnProperty.call(obj, k)) {
-        throw new Error('msgJson missing required key: "' + k + '"');
-      }
-    }
-    for (let i = 0; i < keys.length; i++) {
-      if (ANCHOR_MSG_JSON_KEYS.indexOf(keys[i]) === -1) {
-        throw new Error('msgJson contains unexpected key: "' + keys[i] + '"');
-      }
-    }
-    if (floatKeys.has("ver") || typeof obj.ver !== "number" || !Number.isInteger(obj.ver) || obj.ver !== ANCHOR_VER) {
-      throw new Error("msgJson.ver must be integer " + ANCHOR_VER + " (got " + JSON.stringify(obj.ver) + ")");
-    }
-    if (!Array.isArray(obj.affected_addrs) || obj.affected_addrs.length < 1 || obj.affected_addrs.length > MAX_TARGETS) {
-      throw new Error("msgJson.affected_addrs must be an array of 1.." + MAX_TARGETS + " addresses");
-    }
-    const cleanAddrs = [];
-    for (let i = 0; i < obj.affected_addrs.length; i++) {
-      const addr = obj.affected_addrs[i];
-      if (!isAnchorAddrString(addr)) {
-        throw new Error(
-          "msgJson.affected_addrs[" + i + "] must be a non-empty whitespace-free printable ASCII string (0x21..0x7e)"
-        );
-      }
-      if (i > 0) {
-        const prev = cleanAddrs[i - 1];
-        if (prev === addr) {
-          throw new Error("Duplicate address in msgJson.affected_addrs: " + addr);
-        }
-        if (!(prev < addr)) {
-          throw new Error("msgJson.affected_addrs must be strictly sorted in ascending ASCII order");
-        }
-      }
-      cleanAddrs.push(addr);
-    }
-    if (!isAnchorAddrString(obj.payout_addr)) {
-      throw new Error("msgJson.payout_addr must be a non-empty whitespace-free printable ASCII string (0x21..0x7e)");
-    }
-    if (floatKeys.has("tip_pct") || typeof obj.tip_pct !== "number" || !Number.isInteger(obj.tip_pct) || obj.tip_pct < 0 || obj.tip_pct > MAX_TIP_PCT) {
-      throw new Error("msgJson.tip_pct must be an integer in [0, " + MAX_TIP_PCT + "] (got " + JSON.stringify(obj.tip_pct) + ")");
-    }
-    if (typeof obj.waiver !== "string" || obj.waiver !== CANONICAL_WAIVER) {
-      throw new Error("msgJson.waiver does not match canonical SOC-COIN-v1 legal waiver text");
-    }
-    const canonical = encodeAnchorMsgJson(cleanAddrs, obj.payout_addr, obj.tip_pct, obj.ver, obj.waiver);
-    if (msgJson !== canonical) {
-      throw new Error("msgJson must be canonical compact JSON with fixed key order");
-    }
-    return {
-      ver: obj.ver,
-      affected_addrs: cleanAddrs,
-      payout_addr: obj.payout_addr,
-      tip_pct: obj.tip_pct,
-      waiver: obj.waiver
-    };
-  }
-
-  // src/shared/artifact-names.js
-  var CHAIN_SLUGS = Object.freeze({
-    "kaspa-mainnet": "kaspa",
-    "btc-mainnet": "btc"
-  });
-  var ANCHOR_TX_FILENAME_RE = /^1-anchor-(kaspa|btc)-[0-9a-f]{8}\.json$/;
-  var REVEAL_TX_FILENAME_RE = /^2-reveal-(kaspa|btc)-[0-9a-f]{8}\.json$/;
-  var PRIVATE_MSG_TX_FILENAME_RE = /^3-private-msg-(kaspa|btc)-[0-9a-f]{8}\.json$/;
-  var SUBMIT_MSG_TX_FILENAME_RE = /^(2-reveal|3-private-msg)-(kaspa|btc)-[0-9a-f]{8}\.json$/;
-  var COMMIT64_RE = /^[0-9a-f]{64}$/;
-  function chainSlug(chain) {
-    if (typeof chain === "string" && Object.prototype.hasOwnProperty.call(CHAIN_SLUGS, chain)) {
-      return CHAIN_SLUGS[chain];
-    }
-    throw new Error(
-      "Unsupported chain for artifact filename: " + JSON.stringify(chain) + " (expected kaspa-mainnet or btc-mainnet)"
-    );
-  }
-  function commitPrefix8(commitHex) {
-    if (typeof commitHex !== "string" || !COMMIT64_RE.test(commitHex)) {
-      throw new Error("commit / ref_commit must be 64 lowercase hex chars for artifact filename");
-    }
-    return commitHex.slice(0, 8);
-  }
-  function anchorTxFilename(chain, commitHex) {
-    return "1-anchor-" + chainSlug(chain) + "-" + commitPrefix8(commitHex) + ".json";
-  }
-  function revealTxFilename(chain, refCommitHex) {
-    return "2-reveal-" + chainSlug(chain) + "-" + commitPrefix8(refCommitHex) + ".json";
-  }
-  function privateMsgTxFilename(chain, refCommitHex) {
-    return "3-private-msg-" + chainSlug(chain) + "-" + commitPrefix8(refCommitHex) + ".json";
-  }
-  function backupRevealEncFilename(chain, commitHex) {
-    return "backup-reveal-ciphertext-" + chainSlug(chain) + "-" + commitPrefix8(commitHex) + ".enc";
-  }
-  function backupRevealB64Filename(chain, commitHex) {
-    return "backup-reveal-ciphertext-" + chainSlug(chain) + "-" + commitPrefix8(commitHex) + ".b64";
-  }
-  function backupPrivacyEncFilename(chain, commitHex) {
-    return "backup-private-msg-ciphertext-" + chainSlug(chain) + "-" + commitPrefix8(commitHex) + ".enc";
-  }
-  function backupPrivacyB64Filename(chain, commitHex) {
-    return "backup-private-msg-ciphertext-" + chainSlug(chain) + "-" + commitPrefix8(commitHex) + ".b64";
-  }
-  function backupFollowupPrivacyEncFilename(chain, refCommitHex) {
-    return "backup-followup-private-msg-" + chainSlug(chain) + "-" + commitPrefix8(refCommitHex) + ".enc";
-  }
-  function backupFollowupPrivacyB64Filename(chain, refCommitHex) {
-    return "backup-followup-private-msg-" + chainSlug(chain) + "-" + commitPrefix8(refCommitHex) + ".b64";
-  }
-
-  // src/shared/x25519-check.js
-  var x25519_check_exports = {};
-  __export(x25519_check_exports, {
-    CURVE25519_P: () => CURVE25519_P,
-    HPKE_MIN_LEN: () => HPKE_MIN_LEN,
-    HPKE_VERSION: () => HPKE_VERSION,
-    MAX_PRIVACY_PLAINTEXT_BYTES: () => MAX_PRIVACY_PLAINTEXT_BYTES,
-    PRIVACY_PADDING_BUCKETS: () => PRIVACY_PADDING_BUCKETS,
-    PRIVACY_WIRE_LENGTHS: () => PRIVACY_WIRE_LENGTHS,
-    X25519_LOW_ORDER_HEX: () => X25519_LOW_ORDER_HEX,
-    isValidX25519PubkeyBytes: () => isValidX25519PubkeyBytes,
-    isValidX25519PubkeyHex: () => isValidX25519PubkeyHex,
-    validateX25519Pubkey32: () => validateX25519Pubkey32
-  });
-  var CURVE25519_P = (1n << 255n) - 19n;
-  var X25519_LOW_ORDER_HEX = /* @__PURE__ */ new Set([
-    "0000000000000000000000000000000000000000000000000000000000000000",
-    "0100000000000000000000000000000000000000000000000000000000000000",
-    "e0eb7a7c3b41b8ae1656e3faf19fc46ada098deb9c32b1fd866205165f49b800",
-    "5f9c95bca3508c24b1d0b1559c83ef5b04445cc4581c8e86d8224eddd09f1157",
-    "ecffffffffffffffffffffffffffffffffffffffffffffffffffffffffffff7f"
-  ]);
-  var HPKE_VERSION = 2;
-  var HPKE_MIN_LEN = 49;
-  var MAX_PRIVACY_PLAINTEXT_BYTES = 8190;
-  var PRIVACY_PADDING_BUCKETS = Object.freeze([256, 512, 1024, 2048, 4096, 8192]);
-  var PRIVACY_WIRE_LENGTHS = Object.freeze([305, 561, 1073, 2097, 4145, 8241]);
-  function isValidX25519PubkeyBytes(u8) {
-    if (!isUint8Array(u8) || u8.length !== 32) return false;
-    const raw = toLocalUint8Array(u8);
-    const u = bytesToBigIntLE(raw);
-    if (u >= CURVE25519_P) return false;
-    return !X25519_LOW_ORDER_HEX.has(bytesToHex(raw));
-  }
-  function isValidX25519PubkeyHex(hex64) {
-    if (typeof hex64 !== "string" || !/^[0-9a-f]{64}$/.test(hex64)) return false;
-    if (X25519_LOW_ORDER_HEX.has(hex64)) return false;
-    let u = 0n;
-    for (let i = 62; i >= 0; i -= 2) {
-      u = u << 8n | BigInt(parseInt(hex64.slice(i, i + 2), 16));
-    }
-    return u < CURVE25519_P;
-  }
-  function validateX25519Pubkey32(input, label) {
-    const lbl = label || "VERIFIER_PUBKEY";
-    if (typeof input === "string" && looksLikeEthAddress(input)) {
-      throw new Error(
-        lbl + " looks like a 20-byte Ethereum address (0x...); did you swap " + lbl + " and VERIFIER_CONTRACT_ADDR?"
-      );
-    }
-    const pub32 = asFixedBytes(input, 32, lbl, true);
-    const u = bytesToBigIntLE(pub32);
-    if (u >= CURVE25519_P) {
-      throw new Error(lbl + " is a non-canonical X25519 public key encoding (u >= 2^255 - 19)");
-    }
-    if (X25519_LOW_ORDER_HEX.has(bytesToHex(pub32))) {
-      throw new Error(lbl + " is a low-order RFC 7748 X25519 point");
-    }
-    return pub32;
-  }
 
   // src/shared/abi.js
   var abi_exports = {};
@@ -9655,6 +9381,67 @@ zoo`.split("\n"));
   // soc-vendor-global:@noble/curves/secp256k1.js
   var { secp256k1 } = globalThis.SocVendor;
 
+  // src/shared/x25519-check.js
+  var x25519_check_exports = {};
+  __export(x25519_check_exports, {
+    CURVE25519_P: () => CURVE25519_P,
+    HPKE_MIN_LEN: () => HPKE_MIN_LEN,
+    HPKE_VERSION: () => HPKE_VERSION,
+    MAX_PRIVACY_PLAINTEXT_BYTES: () => MAX_PRIVACY_PLAINTEXT_BYTES,
+    PRIVACY_PADDING_BUCKETS: () => PRIVACY_PADDING_BUCKETS,
+    PRIVACY_WIRE_LENGTHS: () => PRIVACY_WIRE_LENGTHS,
+    X25519_LOW_ORDER_HEX: () => X25519_LOW_ORDER_HEX,
+    isValidX25519PubkeyBytes: () => isValidX25519PubkeyBytes,
+    isValidX25519PubkeyHex: () => isValidX25519PubkeyHex,
+    validateX25519Pubkey32: () => validateX25519Pubkey32
+  });
+  var CURVE25519_P = (1n << 255n) - 19n;
+  var X25519_LOW_ORDER_HEX = /* @__PURE__ */ new Set([
+    "0000000000000000000000000000000000000000000000000000000000000000",
+    "0100000000000000000000000000000000000000000000000000000000000000",
+    "e0eb7a7c3b41b8ae1656e3faf19fc46ada098deb9c32b1fd866205165f49b800",
+    "5f9c95bca3508c24b1d0b1559c83ef5b04445cc4581c8e86d8224eddd09f1157",
+    "ecffffffffffffffffffffffffffffffffffffffffffffffffffffffffffff7f"
+  ]);
+  var HPKE_VERSION = 2;
+  var HPKE_MIN_LEN = 49;
+  var MAX_PRIVACY_PLAINTEXT_BYTES = 8190;
+  var PRIVACY_PADDING_BUCKETS = Object.freeze([256, 512, 1024, 2048, 4096, 8192]);
+  var PRIVACY_WIRE_LENGTHS = Object.freeze([305, 561, 1073, 2097, 4145, 8241]);
+  function isValidX25519PubkeyBytes(u8) {
+    if (!isUint8Array(u8) || u8.length !== 32) return false;
+    const raw = toLocalUint8Array(u8);
+    const u = bytesToBigIntLE(raw);
+    if (u >= CURVE25519_P) return false;
+    return !X25519_LOW_ORDER_HEX.has(bytesToHex(raw));
+  }
+  function isValidX25519PubkeyHex(hex64) {
+    if (typeof hex64 !== "string" || !/^[0-9a-f]{64}$/.test(hex64)) return false;
+    if (X25519_LOW_ORDER_HEX.has(hex64)) return false;
+    let u = 0n;
+    for (let i = 62; i >= 0; i -= 2) {
+      u = u << 8n | BigInt(parseInt(hex64.slice(i, i + 2), 16));
+    }
+    return u < CURVE25519_P;
+  }
+  function validateX25519Pubkey32(input, label) {
+    const lbl = label || "VERIFIER_PUBKEY";
+    if (typeof input === "string" && looksLikeEthAddress(input)) {
+      throw new Error(
+        lbl + " looks like a 20-byte Ethereum address (0x...); did you swap " + lbl + " and VERIFIER_CONTRACT_ADDR?"
+      );
+    }
+    const pub32 = asFixedBytes(input, 32, lbl, true);
+    const u = bytesToBigIntLE(pub32);
+    if (u >= CURVE25519_P) {
+      throw new Error(lbl + " is a non-canonical X25519 public key encoding (u >= 2^255 - 19)");
+    }
+    if (X25519_LOW_ORDER_HEX.has(bytesToHex(pub32))) {
+      throw new Error(lbl + " is a low-order RFC 7748 X25519 point");
+    }
+    return pub32;
+  }
+
   // src/shared/abi.js
   var ANCHOR_SELECTOR = "0x4437220f";
   var ANCHOR_SELECTOR_HEX = "4437220f";
@@ -9670,6 +9457,7 @@ zoo`.split("\n"));
   var FIRST_ANCHOR_SELECTOR_HEX = "6d3db7c2";
   var ANCHORED_EVENT_TOPIC0 = "0xc669825d43094bb8c9991b4a2b7f3e7e3a22466c994b49714ccb25a4cbdf06d9";
   var MESSAGE_SUBMITTED_EVENT_TOPIC0 = "0x5da5b894a063b82fbfd297c5eb75c33a1e5d02792f8df33ff2bb7ed6a2ca67cc";
+  var MAX_ANCHOR_MSG_JSON_BYTES = 8192;
   var MAX_MESSAGE_JSON_BYTES = 16384;
   var MAX_ANCHOR_CALLDATA_BYTES = 16384;
   var MAX_SUBMIT_MESSAGE_CALLDATA_BYTES = 24576;
@@ -10416,6 +10204,227 @@ zoo`.split("\n"));
       commit,
       msgJsonHash
     };
+  }
+
+  // src/shared/protocol-msg.js
+  var PROTOCOL = "SOC-COIN-v1";
+  var ANCHOR_VER = 1;
+  var DEFAULT_TIP_PCT = 10;
+  var MAX_TIP_PCT = 20;
+  var MAX_TARGETS = 32;
+  var CANONICAL_WAIVER = "I voluntarily request white-hat custody return to the designated refund address, accept the published notice, arbitration, and tip rules, and upon settlement irrevocably waive any further legal claims, actions, or recourse against the custodian and operators arising from this custody and return.";
+  var SUBMIT_MESSAGE_TX_TYPE = "SOC-COIN-v1/submit-message-tx";
+  var PRIVATE_MESSAGE_TYPE = "private_message";
+  var ANCHOR_MSG_JSON_KEYS = Object.freeze([
+    "ver",
+    "affected_addrs",
+    "refund_addr",
+    "prover_eth_addr",
+    "tip_pct",
+    "waiver"
+  ]);
+  var ANCHOR_ADDR_RE = /^[!-~]+$/;
+  function isAnchorAddrString(value) {
+    return typeof value === "string" && ANCHOR_ADDR_RE.test(value);
+  }
+  function validateTipPct(tipPct) {
+    if (typeof tipPct !== "number" || !Number.isInteger(tipPct) || tipPct < 0 || tipPct > MAX_TIP_PCT) {
+      throw new Error("Invalid tip_pct: expected integer in [0, " + MAX_TIP_PCT + "], got " + String(tipPct));
+    }
+    return tipPct;
+  }
+  function normalizeAffectedAddrs(targetsOrAddrs) {
+    if (!Array.isArray(targetsOrAddrs) || targetsOrAddrs.length < 1 || targetsOrAddrs.length > MAX_TARGETS) {
+      throw new Error("affected_addrs must be an array of 1.." + MAX_TARGETS + " addresses");
+    }
+    const addrs = [];
+    const seen = /* @__PURE__ */ new Set();
+    for (let i = 0; i < targetsOrAddrs.length; i++) {
+      const item = targetsOrAddrs[i];
+      let addr;
+      if (typeof item === "string") {
+        addr = item;
+      } else if (item && typeof item === "object" && typeof item.address === "string") {
+        addr = item.address;
+      } else {
+        throw new Error("Invalid affected address entry at index " + i);
+      }
+      if (!isAnchorAddrString(addr)) {
+        throw new Error("Affected address must be a non-empty whitespace-free printable ASCII string (0x21..0x7e)");
+      }
+      if (seen.has(addr)) {
+        throw new Error("Duplicate address in affected_addrs: " + addr);
+      }
+      seen.add(addr);
+      addrs.push(addr);
+    }
+    addrs.sort(function(a, b) {
+      return a < b ? -1 : a > b ? 1 : 0;
+    });
+    return addrs;
+  }
+  function encodeAnchorMsgJson(affectedAddrs, refundAddr, proverEthAddr, tipPct, ver, waiver) {
+    const effTipPct = tipPct === void 0 ? DEFAULT_TIP_PCT : tipPct;
+    const effVer = ver === void 0 ? ANCHOR_VER : ver;
+    const effWaiver = waiver === void 0 ? CANONICAL_WAIVER : waiver;
+    if (typeof effVer !== "number" || !Number.isInteger(effVer) || effVer !== ANCHOR_VER) {
+      throw new Error("Unsupported anchor ver: expected " + ANCHOR_VER + ", got " + String(effVer));
+    }
+    const sortedAddrs = normalizeAffectedAddrs(affectedAddrs);
+    if (!isAnchorAddrString(refundAddr)) {
+      throw new Error("refund_addr must be a non-empty whitespace-free printable ASCII string (0x21..0x7e)");
+    }
+    const proverEip55 = requireStrictEip55Address(proverEthAddr, "prover_eth_addr");
+    const tipPctInt = validateTipPct(effTipPct);
+    if (typeof effWaiver !== "string" || effWaiver !== CANONICAL_WAIVER) {
+      throw new Error("waiver must match canonical SOC-COIN-v1 legal waiver text");
+    }
+    const msgJson = JSON.stringify({
+      ver: effVer,
+      affected_addrs: sortedAddrs,
+      refund_addr: refundAddr,
+      prover_eth_addr: proverEip55,
+      tip_pct: tipPctInt,
+      waiver: effWaiver
+    });
+    const byteLen = utf8Encode(msgJson).length;
+    if (byteLen > MAX_ANCHOR_MSG_JSON_BYTES) {
+      throw new Error(
+        "Encoded msgJson exceeds maximum size of " + MAX_ANCHOR_MSG_JSON_BYTES + " bytes (got " + byteLen + ")"
+      );
+    }
+    return msgJson;
+  }
+  function parseAnchorMsgJson(msgJson) {
+    if (typeof msgJson !== "string" || msgJson.length === 0) {
+      throw new Error("msgJson must be a non-empty string");
+    }
+    if (msgJson.charCodeAt(0) === 65279) {
+      throw new Error("msgJson must not contain a leading UTF-8 BOM");
+    }
+    const byteLen = utf8Encode(msgJson).length;
+    if (byteLen > MAX_ANCHOR_MSG_JSON_BYTES) {
+      throw new Error(
+        "msgJson exceeds maximum size of " + MAX_ANCHOR_MSG_JSON_BYTES + " bytes (got " + byteLen + ")"
+      );
+    }
+    const parsedMeta = parseStrictJsonWithMeta(msgJson, MAX_ANCHOR_MSG_JSON_BYTES);
+    const obj = parsedMeta.value;
+    const floatKeys = parsedMeta.topLevelFloatKeys;
+    if (!obj || typeof obj !== "object" || Array.isArray(obj)) {
+      throw new Error("msgJson must decode to a JSON object");
+    }
+    const keys = Object.keys(obj);
+    for (let i = 0; i < ANCHOR_MSG_JSON_KEYS.length; i++) {
+      const k = ANCHOR_MSG_JSON_KEYS[i];
+      if (!Object.prototype.hasOwnProperty.call(obj, k)) {
+        throw new Error('msgJson missing required key: "' + k + '"');
+      }
+    }
+    for (let i = 0; i < keys.length; i++) {
+      if (ANCHOR_MSG_JSON_KEYS.indexOf(keys[i]) === -1) {
+        throw new Error('msgJson contains unexpected key: "' + keys[i] + '"');
+      }
+    }
+    if (floatKeys.has("ver") || typeof obj.ver !== "number" || !Number.isInteger(obj.ver) || obj.ver !== ANCHOR_VER) {
+      throw new Error("msgJson.ver must be integer " + ANCHOR_VER + " (got " + JSON.stringify(obj.ver) + ")");
+    }
+    if (!Array.isArray(obj.affected_addrs) || obj.affected_addrs.length < 1 || obj.affected_addrs.length > MAX_TARGETS) {
+      throw new Error("msgJson.affected_addrs must be an array of 1.." + MAX_TARGETS + " addresses");
+    }
+    const cleanAddrs = [];
+    for (let i = 0; i < obj.affected_addrs.length; i++) {
+      const addr = obj.affected_addrs[i];
+      if (!isAnchorAddrString(addr)) {
+        throw new Error(
+          "msgJson.affected_addrs[" + i + "] must be a non-empty whitespace-free printable ASCII string (0x21..0x7e)"
+        );
+      }
+      if (i > 0) {
+        const prev = cleanAddrs[i - 1];
+        if (prev === addr) {
+          throw new Error("Duplicate address in msgJson.affected_addrs: " + addr);
+        }
+        if (!(prev < addr)) {
+          throw new Error("msgJson.affected_addrs must be strictly sorted in ascending ASCII order");
+        }
+      }
+      cleanAddrs.push(addr);
+    }
+    if (!isAnchorAddrString(obj.refund_addr)) {
+      throw new Error("msgJson.refund_addr must be a non-empty whitespace-free printable ASCII string (0x21..0x7e)");
+    }
+    const proverEip55 = requireStrictEip55Address(obj.prover_eth_addr, "msgJson.prover_eth_addr");
+    if (floatKeys.has("tip_pct") || typeof obj.tip_pct !== "number" || !Number.isInteger(obj.tip_pct) || obj.tip_pct < 0 || obj.tip_pct > MAX_TIP_PCT) {
+      throw new Error("msgJson.tip_pct must be an integer in [0, " + MAX_TIP_PCT + "] (got " + JSON.stringify(obj.tip_pct) + ")");
+    }
+    if (typeof obj.waiver !== "string" || obj.waiver !== CANONICAL_WAIVER) {
+      throw new Error("msgJson.waiver does not match canonical SOC-COIN-v1 legal waiver text");
+    }
+    const canonical = encodeAnchorMsgJson(cleanAddrs, obj.refund_addr, proverEip55, obj.tip_pct, obj.ver, obj.waiver);
+    if (msgJson !== canonical) {
+      throw new Error("msgJson must be canonical compact JSON with fixed key order");
+    }
+    return {
+      ver: obj.ver,
+      affected_addrs: cleanAddrs,
+      refund_addr: obj.refund_addr,
+      prover_eth_addr: proverEip55,
+      tip_pct: obj.tip_pct,
+      waiver: obj.waiver
+    };
+  }
+
+  // src/shared/artifact-names.js
+  var CHAIN_SLUGS = Object.freeze({
+    "kaspa-mainnet": "kaspa",
+    "btc-mainnet": "btc"
+  });
+  var ANCHOR_TX_FILENAME_RE = /^1-anchor-(kaspa|btc)-[0-9a-f]{8}\.json$/;
+  var REVEAL_TX_FILENAME_RE = /^2-reveal-(kaspa|btc)-[0-9a-f]{8}\.json$/;
+  var PRIVATE_MSG_TX_FILENAME_RE = /^3-private-msg-(kaspa|btc)-[0-9a-f]{8}\.json$/;
+  var SUBMIT_MSG_TX_FILENAME_RE = /^(2-reveal|3-private-msg)-(kaspa|btc)-[0-9a-f]{8}\.json$/;
+  var COMMIT64_RE = /^[0-9a-f]{64}$/;
+  function chainSlug(chain) {
+    if (typeof chain === "string" && Object.prototype.hasOwnProperty.call(CHAIN_SLUGS, chain)) {
+      return CHAIN_SLUGS[chain];
+    }
+    throw new Error(
+      "Unsupported chain for artifact filename: " + JSON.stringify(chain) + " (expected kaspa-mainnet or btc-mainnet)"
+    );
+  }
+  function commitPrefix8(commitHex) {
+    if (typeof commitHex !== "string" || !COMMIT64_RE.test(commitHex)) {
+      throw new Error("commit / ref_commit must be 64 lowercase hex chars for artifact filename");
+    }
+    return commitHex.slice(0, 8);
+  }
+  function anchorTxFilename(chain, commitHex) {
+    return "1-anchor-" + chainSlug(chain) + "-" + commitPrefix8(commitHex) + ".json";
+  }
+  function revealTxFilename(chain, refCommitHex) {
+    return "2-reveal-" + chainSlug(chain) + "-" + commitPrefix8(refCommitHex) + ".json";
+  }
+  function privateMsgTxFilename(chain, refCommitHex) {
+    return "3-private-msg-" + chainSlug(chain) + "-" + commitPrefix8(refCommitHex) + ".json";
+  }
+  function backupRevealEncFilename(chain, commitHex) {
+    return "backup-reveal-ciphertext-" + chainSlug(chain) + "-" + commitPrefix8(commitHex) + ".enc";
+  }
+  function backupRevealB64Filename(chain, commitHex) {
+    return "backup-reveal-ciphertext-" + chainSlug(chain) + "-" + commitPrefix8(commitHex) + ".b64";
+  }
+  function backupPrivacyEncFilename(chain, commitHex) {
+    return "backup-private-msg-ciphertext-" + chainSlug(chain) + "-" + commitPrefix8(commitHex) + ".enc";
+  }
+  function backupPrivacyB64Filename(chain, commitHex) {
+    return "backup-private-msg-ciphertext-" + chainSlug(chain) + "-" + commitPrefix8(commitHex) + ".b64";
+  }
+  function backupFollowupPrivacyEncFilename(chain, refCommitHex) {
+    return "backup-followup-private-msg-" + chainSlug(chain) + "-" + commitPrefix8(refCommitHex) + ".enc";
+  }
+  function backupFollowupPrivacyB64Filename(chain, refCommitHex) {
+    return "backup-followup-private-msg-" + chainSlug(chain) + "-" + commitPrefix8(refCommitHex) + ".b64";
   }
 
   // src/offline/sign.js
@@ -12842,10 +12851,14 @@ zoo`.split("\n"));
       throw new Error("verifierContractAddr: zero address (0x000...000) is not allowed");
     }
     const parsedMsg = parseAnchorMsgJson(msgJson);
-    const payoutSpk = decodePayoutAddressToSpk(info.name, parsedMsg.payout_addr);
-    const canonPayoutAddr = spkToAddress(info.name, payoutSpk);
-    if (canonPayoutAddr !== parsedMsg.payout_addr) {
-      throw new Error("msgJson.payout_addr is not in canonical format for chain " + info.name);
+    const proverAddr20 = parseEthAddress(parsedMsg.prover_eth_addr);
+    if (bytesEqual(proverAddr20, verifierContractAddr20)) {
+      throw new Error("msgJson.prover_eth_addr must differ from verifierContractAddr");
+    }
+    const payoutSpk = decodePayoutAddressToSpk(info.name, parsedMsg.refund_addr);
+    const canonRefundAddr = spkToAddress(info.name, payoutSpk);
+    if (canonRefundAddr !== parsedMsg.refund_addr) {
+      throw new Error("msgJson.refund_addr is not in canonical format for chain " + info.name);
     }
     const seenTargetSpks = /* @__PURE__ */ new Set();
     for (let i = 0; i < parsedMsg.affected_addrs.length; i++) {
@@ -12856,7 +12869,7 @@ zoo`.split("\n"));
         throw new Error("msgJson.affected_addrs[" + i + "] is not in canonical format for chain " + info.name);
       }
       if (bytesEqual(tSpk, payoutSpk)) {
-        throw new Error("msgJson.payout_addr must differ from all affected_addrs");
+        throw new Error("msgJson.refund_addr must differ from all affected_addrs");
       }
       const spkHex = bytesToHex(tSpk);
       if (seenTargetSpks.has(spkHex)) {
@@ -13100,7 +13113,7 @@ zoo`.split("\n"));
       for (let i = 0; i < entries.length; i++) {
         const e = entries[i];
         if (e.spkHex === payoutSpkHex) {
-          throw new Error("PAYOUT_ADDR must differ from every compromised target address K");
+          throw new Error("REFUND_ADDR must differ from every compromised target address K");
         }
         if (e.explicitRelPath) {
           const parsed = parseRelPath(chain, e.explicitRelPath);
@@ -13192,7 +13205,7 @@ zoo`.split("\n"));
       if (scanRes.matchedSpks.size > 0) {
         const matchedRelPath = scanRes.matchedSpks.get(payoutSpkHex) || "unknown";
         throw new Error(
-          "PAYOUT_ADDR matched retired coin_xprv bounded scan at " + matchedRelPath + "! You MUST use a fresh payout address from a different mnemonic."
+          "REFUND_ADDR matched retired coin_xprv bounded scan at " + matchedRelPath + "! You MUST use a fresh refund address from a different mnemonic."
         );
       }
       return {
@@ -13396,8 +13409,8 @@ zoo`.split("\n"));
     if (hasPrivacyMessage) {
       validatePrivacyMsgLength(rawPrivacyMsg);
     }
-    const payoutSpk = decodePayoutAddressToSpk(info.name, opts.payoutAddr);
-    const payoutAddrCanonical = spkToAddress(info.name, payoutSpk);
+    const payoutSpk = decodePayoutAddressToSpk(info.name, opts.refundAddr);
+    const refundAddrCanonical = spkToAddress(info.name, payoutSpk);
     const payoutSpkHex = bytesToHex(payoutSpk);
     const targetEntries = normalizeTargetEntries(info.name, opts.targets);
     let derived = null;
@@ -13417,7 +13430,7 @@ zoo`.split("\n"));
         const extraMatchPath = findBtcExtraPurposePayoutMatch(rawMnemonic, rawPassphrase, payoutSpk);
         if (extraMatchPath) {
           throw new Error(
-            "PAYOUT_ADDR matched retired mnemonic at " + extraMatchPath + "! You MUST use a fresh payout address from a different mnemonic."
+            "REFUND_ADDR matched retired mnemonic at " + extraMatchPath + "! You MUST use a fresh refund address from a different mnemonic."
           );
         }
       }
@@ -13426,7 +13439,7 @@ zoo`.split("\n"));
       const payoutScanPriorityPhaseCompleted = resolvedInfo.payoutScanPriorityPhaseCompleted;
       const payoutScanCoverage = payoutScanCoverageNote(info.name, payoutSpk, payoutScanBudgetExceeded);
       const affectedAddrs = normalizeAffectedAddrs(resolvedTargets);
-      const msgJson = encodeAnchorMsgJson(affectedAddrs, payoutAddrCanonical, tipPct, ver, waiver);
+      const msgJson = encodeAnchorMsgJson(affectedAddrs, refundAddrCanonical, proverEthAddr, tipPct, ver, waiver);
       const parsedMsg = parseAnchorMsgJson(msgJson);
       const commit32 = computeCommit(
         info.name,
@@ -13468,7 +13481,7 @@ zoo`.split("\n"));
         protocol: "SOC-COIN-v1",
         chain: info.name,
         coin_xprv: derived.coinXprv,
-        payout_addr: payoutAddrCanonical,
+        refund_addr: refundAddrCanonical,
         targets: targetsList
       };
       const revealPlaintextJson = JSON.stringify(revealObj);
@@ -13582,7 +13595,7 @@ zoo`.split("\n"));
         anchorSigHex,
         anchorCalldataBytes,
         anchorCalldataHex,
-        payoutAddr: payoutAddrCanonical,
+        refundAddr: refundAddrCanonical,
         payoutSpkHex,
         payoutScanCoverage,
         payoutScanBudgetExceeded,
@@ -13777,7 +13790,7 @@ zoo`.split("\n"));
       ethChainIdValidPrefix: "✓ Valid eth_chain_id = ",
       ethChainIdMainnetNote: " (Ethereum Mainnet)",
       verifierPubValid: "✓ Valid 32-byte X25519 pubkey (offline RFC 9180 HPKE key)",
-      verifierPubSwappedErr: "✗ This looks like a 20-byte Ethereum address (0x...), not a 32-byte X25519 pubkey. Paste it into VERIFIER_CONTRACT_ADDR (or PROVER_ETH_ADDR); this field expects 64 hex chars.",
+      verifierPubSwappedErr: "✗ This looks like a 20-byte Ethereum address (0x...), not a 32-byte X25519 pubkey. Paste it into VERIFIER_CONTRACT_ADDR (or Your Ethereum Sender Address); this field expects 64 hex chars.",
       verifierContractRequiredHint: "⚠ Required: enter the Verifier's published SocCoinInbox contract address (VERIFIER_CONTRACT_ADDR)",
       verifierContractValidPrefix: "✓ Valid EIP-55 contract address (SocCoinInbox): ",
       verifierContractSwappedErr: "✗ This looks like a 32-byte (64-hex) X25519 pubkey. Paste it into VERIFIER_PUBKEY instead; this field expects a 42-char 0x... Ethereum contract address.",
@@ -13797,33 +13810,33 @@ zoo`.split("\n"));
       standaloneRefCommitValid: "✓ Valid 32-byte ref_commit",
       proverEthValidPrefix: "✓ Valid EIP-55 sender address (tx.from): ",
       proverEthSwappedErr: "✗ This looks like a 32-byte (64-hex) X25519 pubkey. Paste it into VERIFIER_PUBKEY instead; this field expects your own 42-char 0x... Ethereum EOA address.",
-      proverEthEqualsContractErr: "✗ PROVER_ETH_ADDR cannot equal VERIFIER_CONTRACT_ADDR! Enter your own ETH EOA sender address, not the Verifier's SocCoinInbox contract address.",
+      proverEthEqualsContractErr: "✗ Your Ethereum Sender Address cannot equal VERIFIER_CONTRACT_ADDR! Enter your own Ethereum EOA sender address, not the Verifier's SocCoinInbox contract address.",
       coinXprvValid: "✓ Valid depth-2 single-chain coin_xprv ({chain} · {path} · Base58Check OK)",
-      coinXprvPlaceholderKaspa: "xprv... (111-char Base58Check, Kaspa path m/44'/111111')",
-      coinXprvPlaceholderBtc: "xprv... (111-char Base58Check, BTC Taproot path m/86'/0')",
+      coinXprvPlaceholderKaspa: "xprv... (single-chain key for Kaspa m/44'/111111')",
+      coinXprvPlaceholderBtc: "xprv... (single-chain key for BTC Taproot m/86'/0')",
       mnemonicValid: "✓ Valid {count}-word BIP-39 mnemonic (derives {chain} · {path} locally)",
       showBtn: "Show",
       hideBtn: "Hide",
-      payoutAddrPlaceholderKaspa: "kaspa:q... (Schnorr ver=0 / ECDSA ver=1) or kaspa:p... (P2SH ver=8)",
-      payoutAddrPlaceholderBtc: "bc1p... (P2TR) / bc1q... (P2WPKH/P2WSH) / 3... (P2SH) / 1... (P2PKH)",
-      summaryTitle: "Local Verification Passed: All targets matched & payout address passed bounded old-wallet isolation check",
+      refundAddrPlaceholderKaspa: "kaspa:q... or kaspa:p... (your new refund address)",
+      refundAddrPlaceholderBtc: "bc1p... / bc1q... / 3... / 1... (your new refund address)",
+      summaryTitle: "Local Verification Passed: All targets matched & refund address passed bounded old-wallet isolation check",
       summaryTitleBip86Only: "Local Verification Passed: All targets matched (BTC scan covers m/86'/0' only — confirm independent new wallet)",
-      summaryTitlePartialP2sh: "Local Verification Passed: All targets matched (BTC P2SH payout scanned for nested P2SH-P2WPKH under m/86'/0' only — verify independent wallet manually)",
-      summaryTitlePartialBudgetExceeded: "Local Verification Passed: All targets matched (payout isolation scan hit the 4,096-derivation budget — partial coverage; verify independent wallet manually)",
-      summaryTitlePartialBudgetExceededPriority: "Local Verification Passed: All targets matched (payout isolation scan hit the 4,096-derivation budget during the priority-window phase — partial coverage; verify independent wallet manually)",
-      summaryTitleUnscannedScriptHash: "Local Verification Passed: All targets matched (script-hash payout cannot be auto-scanned — verify independent wallet manually)",
-      payoutWarnBip86Only: "<strong>Payout Isolation Coverage Notice (BTC BIP-86 Only):</strong> The single-chain <code>coin_xprv</code> covers <code>m/86'/0'</code> (Taproot) only and does NOT scan <code>m/84'/0'</code>, <code>m/49'/0'</code>, or <code>m/44'/0'</code> under the same mnemonic. Confirm your payout address comes from a physically separate new hardware wallet.",
-      payoutWarnPartialP2sh: "<strong>Payout Isolation Coverage Notice (BTC P2SH):</strong> Your payout address is Bitcoin P2SH (<code>3...</code>). Local scanning only checks nested P2SH-P2WPKH under <code>m/86'/0'</code>; arbitrary/multisig redeem scripts and <code>m/49'/0'</code>/<code>m/84'/0'</code>/<code>m/44'/0'</code> branches are unscanned. Manually verify this address originates from an independent new hardware wallet.",
-      payoutWarnPartialBudgetExceeded: "<strong>Payout Isolation Coverage Notice (Derivation Budget Reached):</strong> Because a claimed target path has a high index, the local payout isolation scan hit the <code>4,096</code>-derivation budget after checking priority windows <code>0..20</code> and <code>claimed &plusmn; 20</code> per account, so intermediate gap indices were only partially scanned (partial coverage). Manually verify this payout address originates from a physically separate new hardware wallet.",
-      payoutWarnPartialBudgetExceededPriority: "<strong>Payout Isolation Coverage Notice (Derivation Budget Reached During Priority Phase):</strong> Local payout isolation scanning exhausted the <code>4,096</code>-derivation budget during the <strong>priority-window phase</strong>, so even priority windows <code>0..20</code> and <code>claimed &plusmn; 20</code> per account were only partially checked. Manually verify this payout address originates from a physically separate new hardware wallet.",
-      payoutWarnUnscannedScriptHash: "<strong>Payout Isolation Coverage Notice (Script-Hash Payout):</strong> Your payout address is a script-hash output (BTC P2WSH <code>bc1q...</code> 32B or Kaspa ver=8 <code>kaspa:p...</code>) and cannot be derived-scanned from leaf public keys. Manually verify this address originates from an independent new hardware wallet.",
+      summaryTitlePartialP2sh: "Local Verification Passed: All targets matched (BTC P2SH refund address scanned for nested P2SH-P2WPKH under m/86'/0' only — verify independent wallet manually)",
+      summaryTitlePartialBudgetExceeded: "Local Verification Passed: All targets matched (refund-address isolation scan hit the 4,096-derivation budget — partial coverage; verify independent wallet manually)",
+      summaryTitlePartialBudgetExceededPriority: "Local Verification Passed: All targets matched (refund-address isolation scan hit the 4,096-derivation budget during the priority-window phase — partial coverage; verify independent wallet manually)",
+      summaryTitleUnscannedScriptHash: "Local Verification Passed: All targets matched (script-hash refund address cannot be auto-scanned — verify independent wallet manually)",
+      payoutWarnBip86Only: "<strong>Refund-Address Isolation Coverage Notice (BTC BIP-86 Only):</strong> The single-chain <code>coin_xprv</code> covers <code>m/86'/0'</code> (Taproot) only and does NOT scan <code>m/84'/0'</code>, <code>m/49'/0'</code>, or <code>m/44'/0'</code> under the same mnemonic. Confirm your refund address comes from a physically separate new hardware wallet.",
+      payoutWarnPartialP2sh: "<strong>Refund-Address Isolation Coverage Notice (BTC P2SH):</strong> Your refund address is Bitcoin P2SH (<code>3...</code>). Local scanning only checks nested P2SH-P2WPKH under <code>m/86'/0'</code>; arbitrary/multisig redeem scripts and <code>m/49'/0'</code>/<code>m/84'/0'</code>/<code>m/44'/0'</code> branches are unscanned. Manually verify this address originates from an independent new hardware wallet.",
+      payoutWarnPartialBudgetExceeded: "<strong>Refund-Address Isolation Coverage Notice (Derivation Budget Reached):</strong> Because a claimed target path has a high index, the local refund-address isolation scan hit the <code>4,096</code>-derivation budget after checking priority windows <code>0..20</code> and <code>claimed &plusmn; 20</code> per account, so intermediate gap indices were only partially scanned (partial coverage). Manually verify this refund address originates from a physically separate new hardware wallet.",
+      payoutWarnPartialBudgetExceededPriority: "<strong>Refund-Address Isolation Coverage Notice (Derivation Budget Reached During Priority Phase):</strong> Local refund-address isolation scanning exhausted the <code>4,096</code>-derivation budget during the <strong>priority-window phase</strong>, so even priority windows <code>0..20</code> and <code>claimed &plusmn; 20</code> per account were only partially checked. Manually verify this refund address originates from a physically separate new hardware wallet.",
+      payoutWarnUnscannedScriptHash: "<strong>Refund-Address Isolation Coverage Notice (Script-Hash Address):</strong> Your refund address is a script-hash output (BTC P2WSH <code>bc1q...</code> 32B or Kaspa ver=8 <code>kaspa:p...</code>) and cannot be derived-scanned from leaf public keys. Manually verify this address originates from an independent new hardware wallet.",
       matchedOk: "✓ Matched",
       ethDataLabel: "Contract Calldata ({bytes} bytes · anchor(address,bytes32,string,bytes) = 0x4437220f)",
       copyCalldataBtn: "Copy Calldata (0x...)",
-      card1Hint: "<strong>Recommended:</strong> Load <code>{anchor_file}</code> (do NOT rename) into Card 1 of <code>online-anchor.html</code> on your online device. It automatically checks <code>eth_chain_id={chain_id}</code>, sender <code>PROVER_ETH_ADDR</code>, Direct EOA (<code>eth_getCode</code> / no EIP-7702 delegation), and on-chain <code>verifierPubkey()</code> (plus optional <code>privacyPubkey()</code>) before broadcasting, then tracks <strong>ETH Finalized</strong> (~13 min).<br>Manual send: broadcast exactly <strong>1</strong> 0 ETH tx on <code>eth_chain_id={chain_id}</code> from <code>PROVER_ETH_ADDR</code> to <code>VERIFIER_CONTRACT_ADDR</code> with the calldata above. <strong>Do NOT submit a second different anchor commit</strong> for the same <code>coin_xprv</code>.",
+      card1Hint: "<strong>Recommended:</strong> Load <code>{anchor_file}</code> (do NOT rename) into Card 1 of <code>online-anchor.html</code> on your online device. It automatically checks <code>eth_chain_id={chain_id}</code>, your Ethereum Sender Address, Direct EOA (<code>eth_getCode</code> / no EIP-7702 delegation), and on-chain <code>verifierPubkey()</code> (plus optional <code>privacyPubkey()</code>) before broadcasting, then tracks <strong>Ethereum Finalized</strong> (~13 min).<br>Manual send: broadcast exactly <strong>1</strong> 0 ETH tx on <code>eth_chain_id={chain_id}</code> from your Ethereum Sender Address to <code>VERIFIER_CONTRACT_ADDR</code> with the calldata above. <strong>Do NOT submit a second different anchor commit</strong> for the same <code>coin_xprv</code>.",
       copyBtn: "Copy",
       copiedBtn: "Copied ✓",
-      addrCheckPrefix: "Verify first & last 8 chars: ",
+      addrCheckPrefix: "Verify entire address character-by-character: ",
       errMustConfirmCleared: "Please check the mandatory safety confirmation box first (retired wallet emptied + secrets kept private + single-anchor rule).",
       errMustAcceptWaiver: "Please read and accept the legal waiver checkbox first.",
       errProfileRetired: "This Verifier profile is permanently retired; generating new claim or private-message materials is disabled.",
@@ -13904,7 +13917,7 @@ zoo`.split("\n"));
       const oowBanner = $("outOfWindowRelPathWarn");
       if (oowBanner) {
         if (outOfWindow.length > 0) {
-          oowBanner.textContent = "Out-of-window target path(s) detected (beyond default audit auto-scan acct 0..9 / chg 0..1 / idx 0..49). Before powering off, write down these address:rel_path mappings offline if you ever need to rebuild audit-bundle.json independently: " + outOfWindow.join(" , ");
+          oowBanner.textContent = "Out-of-window target path(s) detected (beyond default scan window acct 0..9 / chg 0..1 / idx 0..49). Before powering off, write down these address:rel_path mappings offline for your personal records: " + outOfWindow.join(" , ");
           oowBanner.classList.remove("hidden");
         } else {
           oowBanner.textContent = "";
@@ -14045,7 +14058,7 @@ zoo`.split("\n"));
         } else {
           validateCoinXprvOnly($("coinXprvInput").value.trim(), chain);
         }
-        const payoutSpk = decodePayoutAddressToSpk(chain, $("payoutAddrInput").value.trim());
+        const payoutSpk = decodePayoutAddressToSpk(chain, $("refundAddrInput").value.trim());
         const payoutSpkHex = bytesToHex(payoutSpk);
         const lines = $("targetsInput").value.split(/\r?\n/).map(function(s) {
           return s.trim();
@@ -14097,7 +14110,7 @@ zoo`.split("\n"));
       "resAnchorSig",
       "resProverEthAddr",
       "resAffectedAddrs",
-      "resPayoutAddr",
+      "resRefundAddr",
       "resTipPct",
       "resWaiver",
       "resEthFrom",
@@ -14528,10 +14541,7 @@ zoo`.split("\n"));
       try {
         const spk = decodePayoutAddressToSpk(chain, s);
         const canon = spkToAddress(chain, spk);
-        const head = canon.slice(0, 8);
-        const mid = canon.slice(8, -8);
-        const tail = canon.slice(-8);
-        container.innerHTML = '<div class="addr-preview"><span style="color:var(--ok);font-family:var(--sans);font-size:12px;font-weight:600;margin-right:6px;">✓ ' + escapeHtml(t("addrCheckPrefix")) + '</span><span class="edge">' + escapeHtml(head) + '</span><span class="mid">' + escapeHtml(mid) + '</span><span class="edge">' + escapeHtml(tail) + "</span></div>";
+        container.innerHTML = '<div class="addr-preview"><span style="color:var(--ok);font-family:var(--sans);font-size:12px;font-weight:600;margin-right:6px;">✓ ' + escapeHtml(t("addrCheckPrefix")) + '</span><span class="full">' + escapeHtml(canon) + "</span></div>";
       } catch (err) {
         container.innerHTML = '<div class="badge badge-err">✗ ' + escapeHtml(err.message) + "</div>";
       }
@@ -14563,16 +14573,16 @@ zoo`.split("\n"));
       const c = $("prepChain").value;
       if (c === "kaspa-mainnet") {
         $("coinXprvInput").placeholder = t("coinXprvPlaceholderKaspa");
-        $("payoutAddrInput").placeholder = t("payoutAddrPlaceholderKaspa");
+        $("refundAddrInput").placeholder = t("refundAddrPlaceholderKaspa");
         $("targetsInput").placeholder = "kaspa:qq...\nkaspa:qq...:0'/0/0\nkaspa:qq..., 0'/0/0";
       } else {
         $("coinXprvInput").placeholder = t("coinXprvPlaceholderBtc");
-        $("payoutAddrInput").placeholder = t("payoutAddrPlaceholderBtc");
+        $("refundAddrInput").placeholder = t("refundAddrPlaceholderBtc");
         $("targetsInput").placeholder = "bc1p...\nbc1p...:0'/0/0\nbc1p..., 0'/0/0";
       }
       refreshCoinXprvStatus();
       refreshMnemonicStatus();
-      refreshAddressHighlight(c, $("payoutAddrInput").value, $("payoutAddrPreview"));
+      refreshAddressHighlight(c, $("refundAddrInput").value, $("refundAddrPreview"));
     }
     function bindInvalidate(ids, fn) {
       for (let i = 0; i < ids.length; i++) {
@@ -14605,7 +14615,7 @@ zoo`.split("\n"));
         "coinXprvInput",
         "mnemonicInput",
         "passphraseInput",
-        "payoutAddrInput",
+        "refundAddrInput",
         "targetsInput",
         "tipPctInput",
         "privacyMessageInput",
@@ -14689,8 +14699,8 @@ zoo`.split("\n"));
         setSecretInputMode("mnemonic", true);
       });
     }
-    $("payoutAddrInput").addEventListener("input", function() {
-      refreshAddressHighlight($("prepChain").value, this.value, $("payoutAddrPreview"));
+    $("refundAddrInput").addEventListener("input", function() {
+      refreshAddressHighlight($("prepChain").value, this.value, $("refundAddrPreview"));
     });
     $("toggleCoinXprvVisBtn").addEventListener("click", function() {
       const inp = $("coinXprvInput");
@@ -14792,7 +14802,7 @@ zoo`.split("\n"));
             verifierPubkeyHex: rawVerifierPubVal,
             verifierContractAddr: rawVerifierContractVal,
             proverEthAddr: $("proverEthAddrInput").value.trim(),
-            payoutAddr: $("payoutAddrInput").value.trim(),
+            refundAddr: $("refundAddrInput").value.trim(),
             targets: lines
           };
           if (secretInputMode === "mnemonic") {
@@ -14825,7 +14835,7 @@ zoo`.split("\n"));
             waiver: res.waiver,
             anchorSigHex: res.anchorSigHex,
             anchorCalldataHex: res.anchorCalldataHex,
-            payoutAddr: res.payoutAddr,
+            refundAddr: res.refundAddr,
             payoutScanCoverage: res.payoutScanCoverage,
             payoutScanPriorityPhaseCompleted: res.payoutScanPriorityPhaseCompleted,
             targets: res.targets,
@@ -14850,7 +14860,7 @@ zoo`.split("\n"));
           $("resAnchorSig").textContent = lastPrepResult.anchorSigHex;
           $("resProverEthAddr").textContent = lastPrepResult.proverEthAddr;
           if ($("resAffectedAddrs")) $("resAffectedAddrs").textContent = lastPrepResult.affectedAddrs.join(", ");
-          $("resPayoutAddr").textContent = lastPrepResult.payoutAddr;
+          $("resRefundAddr").textContent = lastPrepResult.refundAddr;
           if ($("resTipPct")) $("resTipPct").textContent = String(lastPrepResult.tipPct) + "%";
           if ($("resWaiver")) $("resWaiver").textContent = lastPrepResult.waiver;
           renderTargetsTable(lastPrepResult.targets, lastPrepResult.chain);
@@ -15056,7 +15066,7 @@ zoo`.split("\n"));
         $("passphraseInput").value = "";
         $("passphraseInput").type = "password";
       }
-      $("payoutAddrInput").value = "";
+      $("refundAddrInput").value = "";
       $("targetsInput").value = "";
       if ($("tipPctInput")) $("tipPctInput").value = String(DEFAULT_TIP_PCT);
       if ($("privacyMessageInput")) $("privacyMessageInput").value = "";
@@ -15081,7 +15091,7 @@ zoo`.split("\n"));
       refreshMnemonicStatus();
       refreshStandaloneRefCommitStatus();
       refreshStandalonePrivacyCounter();
-      $("payoutAddrPreview").innerHTML = "";
+      $("refundAddrPreview").innerHTML = "";
     });
     if (typeof window !== "undefined" && typeof window.addEventListener === "function") {
       window.addEventListener("pagehide", function() {

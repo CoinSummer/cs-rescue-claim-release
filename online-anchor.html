@@ -5,7 +5,7 @@
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'unsafe-inline'; style-src 'unsafe-inline'; connect-src 'none'; img-src data:; base-uri 'none'; form-action 'none'">
 <link rel="icon" href="data:,">
-<title>SOC-COIN-v1 On-Chain Broadcast Tool</title>
+<title>On-Chain Broadcast Tool</title>
 <style>
 :root {
   --bg: #f4f6f9;
@@ -637,8 +637,8 @@ footer.foot {
 <div id="appRoot" class="container">
   <header class="topbar">
     <div class="brand">
-      <h1>SOC-COIN-v1 On-Chain Broadcast Tool</h1>
-      <div class="subtitle">Single-file · Zero network deps · Vendored audited crypto · Wallet EIP-1193 / EIP-6963 only</div>
+      <h1>On-Chain Broadcast Tool</h1>
+      <div class="subtitle">On-chain anchor &amp; encrypted reveal via browser wallet (EIP-1193 / EIP-6963)</div>
     </div>
     <div class="topbar-actions">
       <span id="walletPill" class="pill">
@@ -653,15 +653,15 @@ footer.foot {
   </div>
 
   <div class="banner banner-info">
-    <strong>Online Security Boundary:</strong> Runs online strictly to broadcast Step 1 (<code>1-anchor-*.json</code>), track Ethereum <strong>Finalized</strong> status, and broadcast Step 2/3 (<code>2-reveal-*.json</code> / <code>3-private-msg-*.json</code>) after Finalized + 64-block delay via <code>SocCoinInbox</code>. It <strong>NEVER</strong> asks for or accepts mnemonics, <code>coin_xprv</code>, <code>audit-bundle.json</code>, or raw <code>backup-*</code> ciphertext files, makes zero external network calls (<code>connect-src 'none'</code>), and communicates only through your browser wallet.
+    <strong>What This Page Does:</strong> Used online only to send your Step 1 file (<code>1-anchor-*.json</code>), wait for Ethereum confirmation, and then send your Step 2 file (<code>2-reveal-*.json</code>, or optional <code>3-private-msg-*.json</code>). It <strong>never</strong> asks for your recovery phrase, private keys, <code>audit-bundle.json</code>, or raw <code>backup-*</code> files — only connect your browser wallet.
   </div>
 
   <div id="keyExposureBanner" class="banner banner-warn">
-    <strong>⚠ Private-Key Disclosure &amp; Disclaimer (Read Before Encrypted Reveal):</strong>
+    <strong>⚠ Important Warnings &amp; Disclaimer (Read Before Sending):</strong>
     <ul class="reminder-list">
-      <li><strong>All private keys on the claimed chain path will become public:</strong> Broadcasting <code>2-reveal-&lt;chain&gt;-&lt;commit8&gt;.json</code> via <code>submitMessage</code> permanently records your encrypted reveal envelope on Ethereum containing plaintext <code>coin_xprv</code> (Kaspa <code>m/44'/111111'</code> or BTC Taproot <code>m/86'/0'</code>). After verification and public audit, <strong>every address (past, present, and future) on the claimed chain path under the same mnemonic will have its private key exposed publicly</strong>, and its full address history can be linked. Never send funds to any address on that path again. <strong>If you have any concerns, do NOT use this tool.</strong></li>
-      <li><strong>Permanently burned subtree:</strong> Never send funds to any address under this path again — remaining or future deposits can be swept immediately and cannot be recovered.</li>
-      <li><strong>Disclaimer:</strong> Provided <strong>AS IS</strong>, without warranty of any kind (express or implied), and is not legal, financial, or security advice. Broadcasting transactions does not guarantee claim approval or payout; you assume all operational, gas, cryptographic, and financial risk, and the authors and operators disclaim all liability to the fullest extent permitted by law.</li>
+      <li><strong>All private keys for the claimed chain (Kaspa or Bitcoin) may become public:</strong> Sending Step 2 (<code>2-reveal-*.json</code>) hands over the old wallet's key for that chain. Once sent, assume <strong>every address (past, present, and future) for that chain under your old recovery phrase may have its private key exposed publicly</strong> and its full history linked. Never send funds to any address under your old wallet again — any funds left on or sent to those addresses can be taken immediately and cannot be recovered. <strong>If you have any concerns, do NOT use this tool.</strong></li>
+      <li><strong>Permanent on-chain record:</strong> Your refund address, claimed addresses, tip preference, waiver, and encrypted data are written permanently to Ethereum and cannot be changed or deleted.</li>
+      <li><strong>Disclaimer (AS IS):</strong> Provided <strong>AS IS</strong> without warranty of any kind (express or implied), and is not legal, financial, or security advice. Generating or broadcasting materials does not guarantee eligibility, review, approval, confidentiality, timing, or return; all review, handling, and any return are governed solely by the Verifier's published notice and rules, which may be applied or updated at the Verifier's discretion. You assume all operational, gas, cryptographic, and financial risk, and the authors and operators disclaim all liability to the fullest extent permitted by law.</li>
     </ul>
   </div>
 
@@ -674,7 +674,7 @@ footer.foot {
           <span>Step 1 · Anchor (Cards 1–4)</span>
           <span id="wfStep1Badge" class="badge badge-info">Current</span>
         </div>
-        <div class="wf-step-desc">Import <code>1-anchor-*.json</code> → Connect wallet &amp; send 0 ETH → Wait ~13 min for <strong>ETH Finalized + 64 blocks</strong>.</div>
+        <div class="wf-step-desc">Import <code>1-anchor-*.json</code> → Connect wallet &amp; send 0 ETH → Wait ~13 min for <strong>Ethereum Finalized + 64 blocks</strong>.</div>
       </div>
       <div id="wfStep2" class="wf-step">
         <div class="wf-step-title">
@@ -729,7 +729,7 @@ footer.foot {
     </div>
     <div class="card-body">
       <div class="banner banner-info" style="margin-bottom:12px;">
-        <strong>Start here — import ONLY <code>1-anchor-&lt;chain&gt;-&lt;commit8&gt;.json</code></strong> (do NOT rename the file or add <code>(1)</code> suffixes). Save <code>2-reveal-*.json</code> / <code>3-private-msg-*.json</code> for Card 5 after Finalized + 64 blocks. Never drop raw <code>backup-*</code> ciphertext files, <code>audit-bundle.json</code>, or mnemonics/keys. All transaction fields are read-only and locked to the file.
+        <strong>Start here — upload ONLY <code>1-anchor-&lt;chain&gt;-&lt;commit8&gt;.json</code></strong> (do not rename it or add <code>(1)</code> suffixes). Save <code>2-reveal-*.json</code> / <code>3-private-msg-*.json</code> for Card 5 after Step 1 finishes (~13 min). Never upload <code>backup-*</code> files, <code>audit-bundle.json</code>, recovery phrases, or private keys here.
       </div>
 
       <div id="ethTxDropzone" class="dropzone" tabindex="0" role="button">
@@ -743,7 +743,7 @@ footer.foot {
           <label class="field-label" for="ethTxPaste">Or paste JSON contents of 1-anchor-*.json</label>
           <button type="button" id="loadEthTxPasteBtn" class="btn btn-sm">Parse &amp; Validate</button>
         </div>
-        <textarea id="ethTxPaste" rows="4" spellcheck="false" autocomplete="off" placeholder='{"protocol":"SOC-COIN-v1","chain":"kaspa-mainnet","eth_chain_id":1,...}'></textarea>
+        <textarea id="ethTxPaste" rows="4" spellcheck="false" autocomplete="off" placeholder="Paste JSON contents of 1-anchor-*.json here"></textarea>
       </div>
 
       <div id="ethTxErrorBox" class="alert-box alert-err hidden"></div>
@@ -755,7 +755,7 @@ footer.foot {
           <div class="v" id="sumChainVal"></div>
           <div class="k">Ethereum Network (eth_chain_id)</div>
           <div class="v" id="sumEthChainIdVal"></div>
-          <div class="k">From (PROVER_ETH_ADDR)</div>
+          <div class="k">From (Ethereum Sender Address)</div>
           <div class="v" id="sumFromVal"></div>
           <div class="k">To (VERIFIER_CONTRACT_ADDR)</div>
           <div class="v" id="sumToVal"></div>
@@ -767,8 +767,8 @@ footer.foot {
           <div class="v" id="sumCommitVal"></div>
           <div class="k">Affected Addresses (on-chain)</div>
           <div class="v" id="sumAffectedAddrsVal"></div>
-          <div class="k">Payout Address (on-chain)</div>
-          <div class="v" id="sumPayoutAddrVal"></div>
+          <div class="k">Refund Address (on-chain)</div>
+          <div class="v" id="sumRefundAddrVal"></div>
           <div class="k">Voluntary Tips (on-chain)</div>
           <div class="v" id="sumTipPctVal"></div>
           <div class="k">Legal Waiver (on-chain)</div>
@@ -808,7 +808,7 @@ footer.foot {
         <!-- Check B: Account Match -->
         <div id="checkAccountRow" class="check-row">
           <div class="check-left">
-            <div class="check-title">Sender Account (PROVER_ETH_ADDR)</div>
+            <div class="check-title">Ethereum Sender Address</div>
             <div id="checkAccountDetail" class="check-detail"></div>
           </div>
           <div>
@@ -854,12 +854,12 @@ footer.foot {
     </div>
     <div class="card-body">
       <div class="banner banner-warn" style="margin-bottom:14px;">
-        <strong>Pre-Send Rules (Important):</strong>
+        <strong>Before You Send:</strong>
         <ul class="reminder-list">
-          <li><strong>Keep secrets offline:</strong> This page never needs your mnemonic or <code>coin_xprv</code>. Never enter them here or share them with anyone before you are paid — a leak lets others file a competing claim that may delay or block your recovery.</li>
-          <li><strong>Single anchor only:</strong> Never submit a second different <code>commit</code> for the same <code>coin_xprv</code> — conflicting anchors freeze all targets into <code>manual_review</code>.</li>
-          <li><strong>Wait before revealing:</strong> Wait for Ethereum <strong>Finalized</strong> AND the <strong>64-block delay</strong> (~13 min) before sending Card 5.</li>
-          <li><strong>0 ETH value:</strong> You only pay Ethereum gas.</li>
+          <li><strong>Keep secrets offline:</strong> This page never needs your recovery phrase or private keys — never enter them online or share them with anyone.</li>
+          <li><strong>Submit Step 1 once:</strong> Never send a second different Step 1 file — it cannot change your original terms and may delay, suspend, or block processing (subject to the Verifier's published notice and rules).</li>
+          <li><strong>Wait before Step 2:</strong> Wait ~13 minutes (Ethereum Finalized + 64 blocks) before sending Card 5 from the exact same Ethereum Sender Address.</li>
+          <li><strong>0 ETH transfer:</strong> You only pay Ethereum gas fees.</li>
         </ul>
       </div>
 
@@ -890,7 +890,7 @@ footer.foot {
           <label class="field-label" for="resumeTxHashInput">Resume tracking existing anchor tx hash (optional — no resend needed)</label>
         </div>
         <div class="input-row">
-          <input type="text" id="resumeTxHashInput" spellcheck="false" autocomplete="off" placeholder="0x... (64 hex chars)">
+          <input type="text" id="resumeTxHashInput" spellcheck="false" autocomplete="off" placeholder="0x... (paste Ethereum tx hash if you already sent Step 1)">
           <button type="button" id="startTrackBtn" class="btn btn-sm">Start Tracking</button>
           <button type="button" id="refreshTrackBtn" class="btn btn-sm hidden">Refresh Now</button>
           <button type="button" id="stopTrackBtn" class="btn btn-sm btn-danger-outline hidden">Stop Polling</button>
@@ -935,8 +935,8 @@ footer.foot {
         <div class="banner banner-info" style="margin-top:14px;margin-bottom:0;">
           <strong>Next Step:</strong>
           <ul class="reminder-list">
-            <li>Save <code>eth_txid</code> / <code>eth_block_hash</code> above for your records or future <code>audit-bundle.json</code> reconstruction (no need to send them to the Verifier).</li>
-            <li>Once the 64-block delay is met, load your matching <strong><code id="anchorNextRevealFileHint">2-reveal-&lt;chain&gt;-&lt;commit8&gt;.json</code></strong> into <strong>Card 5</strong> below and broadcast from the <strong>exact same <code>PROVER_ETH_ADDR</code></strong>. Never send your mnemonic or plaintext <code>coin_xprv</code>.</li>
+            <li>Save <code>eth_txid</code> / <code>eth_block_hash</code> above for your personal records (no need to send them to the Verifier).</li>
+            <li>Once the 64-block delay is met, load your matching <strong><code id="anchorNextRevealFileHint">2-reveal-&lt;chain&gt;-&lt;commit8&gt;.json</code></strong> into <strong>Card 5</strong> below and broadcast from the <strong>exact same Ethereum Sender Address</strong>. Never send your mnemonic or plaintext <code>coin_xprv</code>.</li>
           </ul>
         </div>
       </div>
@@ -957,16 +957,16 @@ footer.foot {
     </div>
     <div class="card-body">
       <div id="card5LockBanner" class="card5-lock-banner locked">
-        <strong>Locked — Complete Step 1 First:</strong> Import and broadcast <code>1-anchor-*.json</code> in Cards 1–4 and wait ~13 minutes until <strong>ETH Finalized + 64 blocks</strong> before loading <code>2-reveal-*.json</code> here.
+        <strong>Locked — Complete Step 1 First:</strong> Import and broadcast <code>1-anchor-*.json</code> in Cards 1–4 and wait ~13 minutes until <strong>Ethereum Finalized + 64 blocks</strong> before loading <code>2-reveal-*.json</code> here.
       </div>
 
       <label id="resumeStep2Wrap" class="resume-optin-box">
         <input type="checkbox" id="resumeStep2Confirm">
-        <span>I already completed Step 1 (<code>1-anchor-*.json</code>) in an earlier session and waited ~13 min for ETH Finalized + 64 blocks — unlock Card 5 to resume Step 2 or send a follow-up Step 3 message</span>
+        <span>I already completed Step 1 (<code>1-anchor-*.json</code>) in an earlier session and waited ~13 min for Ethereum Finalized + 64 blocks — unlock Card 5 to resume Step 2 or send a follow-up Step 3 message</span>
       </label>
 
       <div class="banner banner-warn" style="margin-bottom:12px;">
-        <strong>Finalized + 64-Block Delay Gate:</strong> Blocked until Step 1 (<code>1-anchor-*.json</code>) is <strong>ETH Finalized</strong> AND <code>block.number &ge; anchorBlock + 64</code>, sent from the <strong>exact same <code>PROVER_ETH_ADDR</code></strong>. Replaying the exact same <code>2-reveal-*.json</code> is idempotent; submitting a second <em>different</em> reveal for the same <code>(pTag, refCommit)</code> triggers <code>manual_review</code>.
+        <strong>Wait Before Sending:</strong> Card 5 stays blocked until Step 1 reaches <strong>Ethereum Finalized + 64 blocks</strong> (~13 min), and must be sent from the <strong>exact same Ethereum Sender Address</strong>. Re-sending the exact same Step 2 file is safe if a transaction gets stuck, but sending a different Step 2 file cannot change your terms and may delay, suspend, or block processing.
       </div>
 
       <div id="revealTxDropzone" class="dropzone locked-hint" tabindex="0" role="button">
@@ -980,7 +980,7 @@ footer.foot {
           <label class="field-label" for="revealTxPaste">Or paste JSON contents of 2-reveal-*.json / 3-private-msg-*.json</label>
           <button type="button" id="loadRevealTxPasteBtn" class="btn btn-sm">Parse &amp; Validate</button>
         </div>
-        <textarea id="revealTxPaste" rows="4" spellcheck="false" autocomplete="off" placeholder='{"protocol":"SOC-COIN-v1","type":"SOC-COIN-v1/submit-message-tx",...}'></textarea>
+        <textarea id="revealTxPaste" rows="4" spellcheck="false" autocomplete="off" placeholder="Paste JSON contents of 2-reveal-*.json or 3-private-msg-*.json here"></textarea>
       </div>
 
       <div id="revealTxErrorBox" class="alert-box alert-err hidden"></div>
@@ -994,7 +994,7 @@ footer.foot {
           <div class="v" id="revSumChainVal"></div>
           <div class="k">Ethereum Network (eth_chain_id)</div>
           <div class="v" id="revSumEthChainIdVal"></div>
-          <div class="k">From (PROVER_ETH_ADDR)</div>
+          <div class="k">From (Ethereum Sender Address)</div>
           <div class="v" id="revSumFromVal"></div>
           <div class="k">To (VERIFIER_CONTRACT_ADDR)</div>
           <div class="v" id="revSumToVal"></div>
@@ -1040,10 +1040,10 @@ footer.foot {
       <!-- Resume & Track Step 3 Reveal Transaction -->
       <div class="field" style="margin-top:14px;">
         <div class="field-head">
-          <label class="field-label" for="resumeRevealTxHashInput">Resume tracking existing submitMessage tx hash (optional)</label>
+          <label class="field-label" for="resumeRevealTxHashInput">Resume tracking existing Step 2 reveal / message tx hash (optional)</label>
         </div>
         <div class="input-row">
-          <input type="text" id="resumeRevealTxHashInput" spellcheck="false" autocomplete="off" placeholder="0x... (64 hex chars)">
+          <input type="text" id="resumeRevealTxHashInput" spellcheck="false" autocomplete="off" placeholder="0x... (paste Ethereum tx hash if you already sent Step 2)">
           <button type="button" id="startRevealTrackBtn" class="btn btn-sm">Start Tracking</button>
           <button type="button" id="refreshRevealTrackBtn" class="btn btn-sm hidden">Refresh Now</button>
           <button type="button" id="stopRevealTrackBtn" class="btn btn-sm btn-danger-outline hidden">Stop Polling</button>
@@ -1078,13 +1078,13 @@ footer.foot {
 
       <div id="revealFinalizedBox" class="summary-box ok hidden" style="margin-top:14px;">
         <h3 id="revealFinalizedHeading">✓ Reveal Finalized — Delivery Complete</h3>
-        <div id="revealFinalizedHint" class="hint" style="margin-top:4px;">Finalized on Ethereum. The Verifier can now retrieve your encrypted <code>MessageSubmitted</code> reveal for offline verification. If needed, you may also send an optional standalone <code>3-private-msg-*.json</code> follow-up in Card 5. Keep your anchor record (<code>eth_txid</code> / <code>eth_block_hash</code>) safely for future reference or public audit proof.</div>
+        <div id="revealFinalizedHint" class="hint" style="margin-top:4px;">Finalized on Ethereum. If needed, you may also send an optional standalone <code>3-private-msg-*.json</code> follow-up in Card 5. Save your anchor record (<code>eth_txid</code> / <code>eth_block_hash</code>) safely for your personal records.</div>
       </div>
     </div>
   </section>
 
   <footer class="foot">
-    SOC-COIN-v1 On-Chain Broadcast Tool · Zero network deps · Vendored audited crypto · Wallet EIP-1193 / EIP-6963 only · Never handles mnemonics or coin_xprv
+    On-Chain Broadcast Tool · Browser wallet (EIP-1193 / EIP-6963) only · Never handles mnemonics or coin_xprv
   </footer>
 </div>
 
@@ -4145,7 +4145,7 @@ footer.foot {
 </script>
 <!-- VENDOR:END -->
 
-<!-- APP:BEGIN sha256=edd0e94274569e23efdbb6ca78bea5a5193e978ddb801d400b1b1dfdc202c5fa -->
+<!-- APP:BEGIN sha256=902caa3de907953fa3daf501ca3e678622f2a35176b44d899ee817e77c1fc898 -->
 <script>
 /*!
  * SOC-COIN-v1 first-party application bundle for online-anchor.html (unminified, deterministic build)
@@ -4748,343 +4748,6 @@ footer.foot {
     parseAnchorMsgJson: () => parseAnchorMsgJson,
     validateTipPct: () => validateTipPct
   });
-  var PROTOCOL = "SOC-COIN-v1";
-  var ANCHOR_VER = 1;
-  var DEFAULT_TIP_PCT = 10;
-  var MAX_TIP_PCT = 20;
-  var MAX_TARGETS = 32;
-  var MAX_ANCHOR_MSG_JSON_BYTES = 8192;
-  var CANONICAL_WAIVER = "I voluntarily request white-hat custody return to the designated refund address, accept the published notice, arbitration, and tip rules, and upon settlement irrevocably waive any further legal claims, actions, or recourse against the custodian and operators arising from this custody and return.";
-  var SUBMIT_MESSAGE_TX_TYPE = "SOC-COIN-v1/submit-message-tx";
-  var PRIVATE_MESSAGE_TYPE = "private_message";
-  var ANCHOR_MSG_JSON_KEYS = Object.freeze([
-    "ver",
-    "affected_addrs",
-    "payout_addr",
-    "tip_pct",
-    "waiver"
-  ]);
-  var ANCHOR_ADDR_RE = /^[!-~]+$/;
-  function isAnchorAddrString(value) {
-    return typeof value === "string" && ANCHOR_ADDR_RE.test(value);
-  }
-  function validateTipPct(tipPct) {
-    if (typeof tipPct !== "number" || !Number.isInteger(tipPct) || tipPct < 0 || tipPct > MAX_TIP_PCT) {
-      throw new Error("Invalid tip_pct: expected integer in [0, " + MAX_TIP_PCT + "], got " + String(tipPct));
-    }
-    return tipPct;
-  }
-  function normalizeAffectedAddrs(targetsOrAddrs) {
-    if (!Array.isArray(targetsOrAddrs) || targetsOrAddrs.length < 1 || targetsOrAddrs.length > MAX_TARGETS) {
-      throw new Error("affected_addrs must be an array of 1.." + MAX_TARGETS + " addresses");
-    }
-    const addrs = [];
-    const seen = /* @__PURE__ */ new Set();
-    for (let i = 0; i < targetsOrAddrs.length; i++) {
-      const item = targetsOrAddrs[i];
-      let addr;
-      if (typeof item === "string") {
-        addr = item;
-      } else if (item && typeof item === "object" && typeof item.address === "string") {
-        addr = item.address;
-      } else {
-        throw new Error("Invalid affected address entry at index " + i);
-      }
-      if (!isAnchorAddrString(addr)) {
-        throw new Error("Affected address must be a non-empty whitespace-free printable ASCII string (0x21..0x7e)");
-      }
-      if (seen.has(addr)) {
-        throw new Error("Duplicate address in affected_addrs: " + addr);
-      }
-      seen.add(addr);
-      addrs.push(addr);
-    }
-    addrs.sort(function(a, b) {
-      return a < b ? -1 : a > b ? 1 : 0;
-    });
-    return addrs;
-  }
-  function encodeAnchorMsgJson(affectedAddrs, payoutAddr, tipPct, ver, waiver) {
-    const effTipPct = tipPct === void 0 ? DEFAULT_TIP_PCT : tipPct;
-    const effVer = ver === void 0 ? ANCHOR_VER : ver;
-    const effWaiver = waiver === void 0 ? CANONICAL_WAIVER : waiver;
-    if (typeof effVer !== "number" || !Number.isInteger(effVer) || effVer !== ANCHOR_VER) {
-      throw new Error("Unsupported anchor ver: expected " + ANCHOR_VER + ", got " + String(effVer));
-    }
-    const sortedAddrs = normalizeAffectedAddrs(affectedAddrs);
-    if (!isAnchorAddrString(payoutAddr)) {
-      throw new Error("payout_addr must be a non-empty whitespace-free printable ASCII string (0x21..0x7e)");
-    }
-    const tipPctInt = validateTipPct(effTipPct);
-    if (typeof effWaiver !== "string" || effWaiver !== CANONICAL_WAIVER) {
-      throw new Error("waiver must match canonical SOC-COIN-v1 legal waiver text");
-    }
-    const msgJson = JSON.stringify({
-      ver: effVer,
-      affected_addrs: sortedAddrs,
-      payout_addr: payoutAddr,
-      tip_pct: tipPctInt,
-      waiver: effWaiver
-    });
-    const byteLen = utf8Encode(msgJson).length;
-    if (byteLen > MAX_ANCHOR_MSG_JSON_BYTES) {
-      throw new Error(
-        "Encoded msgJson exceeds maximum size of " + MAX_ANCHOR_MSG_JSON_BYTES + " bytes (got " + byteLen + ")"
-      );
-    }
-    return msgJson;
-  }
-  function parseAnchorMsgJson(msgJson) {
-    if (typeof msgJson !== "string" || msgJson.length === 0) {
-      throw new Error("msgJson must be a non-empty string");
-    }
-    if (msgJson.charCodeAt(0) === 65279) {
-      throw new Error("msgJson must not contain a leading UTF-8 BOM");
-    }
-    const byteLen = utf8Encode(msgJson).length;
-    if (byteLen > MAX_ANCHOR_MSG_JSON_BYTES) {
-      throw new Error(
-        "msgJson exceeds maximum size of " + MAX_ANCHOR_MSG_JSON_BYTES + " bytes (got " + byteLen + ")"
-      );
-    }
-    const parsedMeta = parseStrictJsonWithMeta(msgJson, MAX_ANCHOR_MSG_JSON_BYTES);
-    const obj = parsedMeta.value;
-    const floatKeys = parsedMeta.topLevelFloatKeys;
-    if (!obj || typeof obj !== "object" || Array.isArray(obj)) {
-      throw new Error("msgJson must decode to a JSON object");
-    }
-    const keys = Object.keys(obj);
-    for (let i = 0; i < ANCHOR_MSG_JSON_KEYS.length; i++) {
-      const k = ANCHOR_MSG_JSON_KEYS[i];
-      if (!Object.prototype.hasOwnProperty.call(obj, k)) {
-        throw new Error('msgJson missing required key: "' + k + '"');
-      }
-    }
-    for (let i = 0; i < keys.length; i++) {
-      if (ANCHOR_MSG_JSON_KEYS.indexOf(keys[i]) === -1) {
-        throw new Error('msgJson contains unexpected key: "' + keys[i] + '"');
-      }
-    }
-    if (floatKeys.has("ver") || typeof obj.ver !== "number" || !Number.isInteger(obj.ver) || obj.ver !== ANCHOR_VER) {
-      throw new Error("msgJson.ver must be integer " + ANCHOR_VER + " (got " + JSON.stringify(obj.ver) + ")");
-    }
-    if (!Array.isArray(obj.affected_addrs) || obj.affected_addrs.length < 1 || obj.affected_addrs.length > MAX_TARGETS) {
-      throw new Error("msgJson.affected_addrs must be an array of 1.." + MAX_TARGETS + " addresses");
-    }
-    const cleanAddrs = [];
-    for (let i = 0; i < obj.affected_addrs.length; i++) {
-      const addr = obj.affected_addrs[i];
-      if (!isAnchorAddrString(addr)) {
-        throw new Error(
-          "msgJson.affected_addrs[" + i + "] must be a non-empty whitespace-free printable ASCII string (0x21..0x7e)"
-        );
-      }
-      if (i > 0) {
-        const prev = cleanAddrs[i - 1];
-        if (prev === addr) {
-          throw new Error("Duplicate address in msgJson.affected_addrs: " + addr);
-        }
-        if (!(prev < addr)) {
-          throw new Error("msgJson.affected_addrs must be strictly sorted in ascending ASCII order");
-        }
-      }
-      cleanAddrs.push(addr);
-    }
-    if (!isAnchorAddrString(obj.payout_addr)) {
-      throw new Error("msgJson.payout_addr must be a non-empty whitespace-free printable ASCII string (0x21..0x7e)");
-    }
-    if (floatKeys.has("tip_pct") || typeof obj.tip_pct !== "number" || !Number.isInteger(obj.tip_pct) || obj.tip_pct < 0 || obj.tip_pct > MAX_TIP_PCT) {
-      throw new Error("msgJson.tip_pct must be an integer in [0, " + MAX_TIP_PCT + "] (got " + JSON.stringify(obj.tip_pct) + ")");
-    }
-    if (typeof obj.waiver !== "string" || obj.waiver !== CANONICAL_WAIVER) {
-      throw new Error("msgJson.waiver does not match canonical SOC-COIN-v1 legal waiver text");
-    }
-    const canonical = encodeAnchorMsgJson(cleanAddrs, obj.payout_addr, obj.tip_pct, obj.ver, obj.waiver);
-    if (msgJson !== canonical) {
-      throw new Error("msgJson must be canonical compact JSON with fixed key order");
-    }
-    return {
-      ver: obj.ver,
-      affected_addrs: cleanAddrs,
-      payout_addr: obj.payout_addr,
-      tip_pct: obj.tip_pct,
-      waiver: obj.waiver
-    };
-  }
-
-  // src/shared/artifact-names.js
-  var CHAIN_SLUGS = Object.freeze({
-    "kaspa-mainnet": "kaspa",
-    "btc-mainnet": "btc"
-  });
-  var ANCHOR_TX_FILENAME_RE = /^1-anchor-(kaspa|btc)-[0-9a-f]{8}\.json$/;
-  var REVEAL_TX_FILENAME_RE = /^2-reveal-(kaspa|btc)-[0-9a-f]{8}\.json$/;
-  var PRIVATE_MSG_TX_FILENAME_RE = /^3-private-msg-(kaspa|btc)-[0-9a-f]{8}\.json$/;
-  var SUBMIT_MSG_TX_FILENAME_RE = /^(2-reveal|3-private-msg)-(kaspa|btc)-[0-9a-f]{8}\.json$/;
-  var COMMIT64_RE = /^[0-9a-f]{64}$/;
-  function chainSlug(chain) {
-    if (typeof chain === "string" && Object.prototype.hasOwnProperty.call(CHAIN_SLUGS, chain)) {
-      return CHAIN_SLUGS[chain];
-    }
-    throw new Error(
-      "Unsupported chain for artifact filename: " + JSON.stringify(chain) + " (expected kaspa-mainnet or btc-mainnet)"
-    );
-  }
-  function commitPrefix8(commitHex) {
-    if (typeof commitHex !== "string" || !COMMIT64_RE.test(commitHex)) {
-      throw new Error("commit / ref_commit must be 64 lowercase hex chars for artifact filename");
-    }
-    return commitHex.slice(0, 8);
-  }
-  function anchorTxFilename(chain, commitHex) {
-    return "1-anchor-" + chainSlug(chain) + "-" + commitPrefix8(commitHex) + ".json";
-  }
-  function revealTxFilename(chain, refCommitHex) {
-    return "2-reveal-" + chainSlug(chain) + "-" + commitPrefix8(refCommitHex) + ".json";
-  }
-  function privateMsgTxFilename(chain, refCommitHex) {
-    return "3-private-msg-" + chainSlug(chain) + "-" + commitPrefix8(refCommitHex) + ".json";
-  }
-  function extractStrictBasename(fileName) {
-    if (typeof fileName !== "string") {
-      return "";
-    }
-    const idxSlash = fileName.lastIndexOf("/");
-    const idxBack = fileName.lastIndexOf("\\");
-    const cut = Math.max(idxSlash, idxBack);
-    return cut >= 0 ? fileName.slice(cut + 1) : fileName;
-  }
-  function validateArtifactFilename(fileName, mode) {
-    if (fileName === void 0 || fileName === null || fileName === "") {
-      return null;
-    }
-    const isReveal = mode === "reveal";
-    if (typeof fileName !== "string") {
-      return {
-        kind: "invalid_filename",
-        message: isReveal ? "INVALID FILENAME: Card 5 strictly requires the exact unmodified Step 2 (2-reveal-<chain>-<commit8>.json) or Step 3 (3-private-msg-<chain>-<commit8>.json) filename exported by offline-claim.html." : "INVALID FILENAME: Card 1 strictly requires the exact unmodified Step 1 (1-anchor-<chain>-<commit8>.json) filename exported by offline-claim.html."
-      };
-    }
-    const base = extractStrictBasename(fileName);
-    const hasOuterWhitespace = fileName !== fileName.trim() || base !== base.trim();
-    const trimmedLower = base.trim().toLowerCase();
-    if (trimmedLower.indexOf("audit-bundle") !== -1 || trimmedLower.indexOf("audit_bundle") !== -1) {
-      return {
-        kind: "audit_bundle",
-        message: isReveal ? 'SECURITY BLOCK — WRONG FILE ("' + base + '"): NEVER upload audit-bundle.json on this online page! It contains plaintext coin_xprv. What to do next: load ONLY your 2-reveal-<chain>-<commit8>.json or 3-private-msg-<chain>-<commit8>.json file in Card 5.' : 'SECURITY BLOCK — WRONG FILE ("' + base + '"): NEVER upload audit-bundle.json on this online page! It contains plaintext coin_xprv. What to do next: load ONLY your 1-anchor-<chain>-<commit8>.json file in Card 1.'
-      };
-    }
-    if (/^backup-/.test(trimmedLower) || trimmedLower.endsWith(".enc") || trimmedLower.endsWith(".b64") || trimmedLower.indexOf("reveal.enc") !== -1 || trimmedLower.indexOf("privacy.enc") !== -1) {
-      return {
-        kind: "reveal_enc",
-        message: isReveal ? 'WRONG FILE ("' + base + '"): Never upload raw backup ciphertext files (.enc / .b64 / backup-*) here! What to do next: load your Step 2 file (2-reveal-<chain>-<commit8>.json) or Step 3 file (3-private-msg-<chain>-<commit8>.json) in Card 5.' : 'WRONG FILE ("' + base + '"): Never upload raw backup ciphertext files (.enc / .b64 / backup-*) here! What to do next: load your Step 1 file (1-anchor-<chain>-<commit8>.json) in Card 1.'
-      };
-    }
-    if (!isReveal) {
-      if (/^(2-reveal|3-private-msg)-/.test(trimmedLower) || trimmedLower === "eth-reveal-tx.json" || trimmedLower === "eth-privacy-tx.json") {
-        return {
-          kind: "reveal_tx_json",
-          message: 'WRONG CARD ("' + base + '"): That is a Step 2/3 file, not a Step 1 anchor file! What to do next: load your Step 1 file (1-anchor-<chain>-<commit8>.json) in Card 1 first, broadcast it, wait ~13 minutes until ETH Finalized + 64 blocks, and ONLY THEN load your Step 2/3 file in Card 5 below.'
-        };
-      }
-      if (hasOuterWhitespace || !ANCHOR_TX_FILENAME_RE.test(base)) {
-        return {
-          kind: "invalid_filename",
-          message: 'INVALID FILENAME ("' + base + '"): Card 1 strictly requires the exact, unmodified Step 1 filename exported by offline-claim.html: 1-anchor-<chain>-<commit8>.json (for example: 1-anchor-kaspa-a1b2c3d4.json or 1-anchor-btc-a1b2c3d4.json). What to do next: do NOT rename exported files or upload browser duplicate copies with suffixes like "(1)" — select the original 1-anchor-*.json file exported by offline-claim.html.'
-        };
-      }
-      return null;
-    }
-    if (/^1-anchor-/.test(trimmedLower) || trimmedLower === "eth-tx.json") {
-      return {
-        kind: "eth_tx_json",
-        message: 'WRONG CARD ("' + base + '"): That is a Step 1 anchor file, not a Step 2/3 file! What to do next: scroll up to Card 1 and load your 1-anchor-<chain>-<commit8>.json file there first.'
-      };
-    }
-    if (hasOuterWhitespace || !SUBMIT_MSG_TX_FILENAME_RE.test(base)) {
-      return {
-        kind: "invalid_filename",
-        message: 'INVALID FILENAME ("' + base + '"): Card 5 strictly requires the exact, unmodified Step 2 or Step 3 filename exported by offline-claim.html: 2-reveal-<chain>-<commit8>.json or 3-private-msg-<chain>-<commit8>.json (for example: 2-reveal-kaspa-a1b2c3d4.json). What to do next: do NOT rename exported files or upload browser duplicate copies with suffixes like "(1)" — select the original file exported by offline-claim.html.'
-      };
-    }
-    return null;
-  }
-  function checkArtifactFilenameParity(fileName, expectedFileName) {
-    if (fileName === void 0 || fileName === null || fileName === "") {
-      return null;
-    }
-    const base = extractStrictBasename(fileName);
-    if (fileName !== fileName.trim() || base !== expectedFileName) {
-      return {
-        kind: "filename_content_mismatch",
-        expectedFilename: expectedFileName,
-        actualFilename: base,
-        message: 'FILENAME DOES NOT MATCH FILE CONTENTS: Expected "' + expectedFileName + '" based on the JSON contents (step number, chain, and commit prefix), but got "' + base + '". What to do next: do NOT rename exported files! Re-select the original unmodified file exported by offline-claim.html.'
-      };
-    }
-    return null;
-  }
-
-  // src/shared/x25519-check.js
-  var x25519_check_exports = {};
-  __export(x25519_check_exports, {
-    CURVE25519_P: () => CURVE25519_P,
-    HPKE_MIN_LEN: () => HPKE_MIN_LEN,
-    HPKE_VERSION: () => HPKE_VERSION,
-    MAX_PRIVACY_PLAINTEXT_BYTES: () => MAX_PRIVACY_PLAINTEXT_BYTES,
-    PRIVACY_PADDING_BUCKETS: () => PRIVACY_PADDING_BUCKETS,
-    PRIVACY_WIRE_LENGTHS: () => PRIVACY_WIRE_LENGTHS,
-    X25519_LOW_ORDER_HEX: () => X25519_LOW_ORDER_HEX,
-    isValidX25519PubkeyBytes: () => isValidX25519PubkeyBytes,
-    isValidX25519PubkeyHex: () => isValidX25519PubkeyHex,
-    validateX25519Pubkey32: () => validateX25519Pubkey32
-  });
-  var CURVE25519_P = (1n << 255n) - 19n;
-  var X25519_LOW_ORDER_HEX = /* @__PURE__ */ new Set([
-    "0000000000000000000000000000000000000000000000000000000000000000",
-    "0100000000000000000000000000000000000000000000000000000000000000",
-    "e0eb7a7c3b41b8ae1656e3faf19fc46ada098deb9c32b1fd866205165f49b800",
-    "5f9c95bca3508c24b1d0b1559c83ef5b04445cc4581c8e86d8224eddd09f1157",
-    "ecffffffffffffffffffffffffffffffffffffffffffffffffffffffffffff7f"
-  ]);
-  var HPKE_VERSION = 2;
-  var HPKE_MIN_LEN = 49;
-  var MAX_PRIVACY_PLAINTEXT_BYTES = 8190;
-  var PRIVACY_PADDING_BUCKETS = Object.freeze([256, 512, 1024, 2048, 4096, 8192]);
-  var PRIVACY_WIRE_LENGTHS = Object.freeze([305, 561, 1073, 2097, 4145, 8241]);
-  function isValidX25519PubkeyBytes(u8) {
-    if (!isUint8Array(u8) || u8.length !== 32) return false;
-    const raw = toLocalUint8Array(u8);
-    const u = bytesToBigIntLE(raw);
-    if (u >= CURVE25519_P) return false;
-    return !X25519_LOW_ORDER_HEX.has(bytesToHex(raw));
-  }
-  function isValidX25519PubkeyHex(hex64) {
-    if (typeof hex64 !== "string" || !/^[0-9a-f]{64}$/.test(hex64)) return false;
-    if (X25519_LOW_ORDER_HEX.has(hex64)) return false;
-    let u = 0n;
-    for (let i = 62; i >= 0; i -= 2) {
-      u = u << 8n | BigInt(parseInt(hex64.slice(i, i + 2), 16));
-    }
-    return u < CURVE25519_P;
-  }
-  function validateX25519Pubkey32(input, label) {
-    const lbl = label || "VERIFIER_PUBKEY";
-    if (typeof input === "string" && looksLikeEthAddress(input)) {
-      throw new Error(
-        lbl + " looks like a 20-byte Ethereum address (0x...); did you swap " + lbl + " and VERIFIER_CONTRACT_ADDR?"
-      );
-    }
-    const pub32 = asFixedBytes(input, 32, lbl, true);
-    const u = bytesToBigIntLE(pub32);
-    if (u >= CURVE25519_P) {
-      throw new Error(lbl + " is a non-canonical X25519 public key encoding (u >= 2^255 - 19)");
-    }
-    if (X25519_LOW_ORDER_HEX.has(bytesToHex(pub32))) {
-      throw new Error(lbl + " is a low-order RFC 7748 X25519 point");
-    }
-    return pub32;
-  }
 
   // src/shared/abi.js
   var abi_exports = {};
@@ -5155,6 +4818,67 @@ footer.foot {
   // soc-vendor-global:@noble/curves/secp256k1.js
   var { secp256k1 } = globalThis.SocVendorOnline;
 
+  // src/shared/x25519-check.js
+  var x25519_check_exports = {};
+  __export(x25519_check_exports, {
+    CURVE25519_P: () => CURVE25519_P,
+    HPKE_MIN_LEN: () => HPKE_MIN_LEN,
+    HPKE_VERSION: () => HPKE_VERSION,
+    MAX_PRIVACY_PLAINTEXT_BYTES: () => MAX_PRIVACY_PLAINTEXT_BYTES,
+    PRIVACY_PADDING_BUCKETS: () => PRIVACY_PADDING_BUCKETS,
+    PRIVACY_WIRE_LENGTHS: () => PRIVACY_WIRE_LENGTHS,
+    X25519_LOW_ORDER_HEX: () => X25519_LOW_ORDER_HEX,
+    isValidX25519PubkeyBytes: () => isValidX25519PubkeyBytes,
+    isValidX25519PubkeyHex: () => isValidX25519PubkeyHex,
+    validateX25519Pubkey32: () => validateX25519Pubkey32
+  });
+  var CURVE25519_P = (1n << 255n) - 19n;
+  var X25519_LOW_ORDER_HEX = /* @__PURE__ */ new Set([
+    "0000000000000000000000000000000000000000000000000000000000000000",
+    "0100000000000000000000000000000000000000000000000000000000000000",
+    "e0eb7a7c3b41b8ae1656e3faf19fc46ada098deb9c32b1fd866205165f49b800",
+    "5f9c95bca3508c24b1d0b1559c83ef5b04445cc4581c8e86d8224eddd09f1157",
+    "ecffffffffffffffffffffffffffffffffffffffffffffffffffffffffffff7f"
+  ]);
+  var HPKE_VERSION = 2;
+  var HPKE_MIN_LEN = 49;
+  var MAX_PRIVACY_PLAINTEXT_BYTES = 8190;
+  var PRIVACY_PADDING_BUCKETS = Object.freeze([256, 512, 1024, 2048, 4096, 8192]);
+  var PRIVACY_WIRE_LENGTHS = Object.freeze([305, 561, 1073, 2097, 4145, 8241]);
+  function isValidX25519PubkeyBytes(u8) {
+    if (!isUint8Array(u8) || u8.length !== 32) return false;
+    const raw = toLocalUint8Array(u8);
+    const u = bytesToBigIntLE(raw);
+    if (u >= CURVE25519_P) return false;
+    return !X25519_LOW_ORDER_HEX.has(bytesToHex(raw));
+  }
+  function isValidX25519PubkeyHex(hex64) {
+    if (typeof hex64 !== "string" || !/^[0-9a-f]{64}$/.test(hex64)) return false;
+    if (X25519_LOW_ORDER_HEX.has(hex64)) return false;
+    let u = 0n;
+    for (let i = 62; i >= 0; i -= 2) {
+      u = u << 8n | BigInt(parseInt(hex64.slice(i, i + 2), 16));
+    }
+    return u < CURVE25519_P;
+  }
+  function validateX25519Pubkey32(input, label) {
+    const lbl = label || "VERIFIER_PUBKEY";
+    if (typeof input === "string" && looksLikeEthAddress(input)) {
+      throw new Error(
+        lbl + " looks like a 20-byte Ethereum address (0x...); did you swap " + lbl + " and VERIFIER_CONTRACT_ADDR?"
+      );
+    }
+    const pub32 = asFixedBytes(input, 32, lbl, true);
+    const u = bytesToBigIntLE(pub32);
+    if (u >= CURVE25519_P) {
+      throw new Error(lbl + " is a non-canonical X25519 public key encoding (u >= 2^255 - 19)");
+    }
+    if (X25519_LOW_ORDER_HEX.has(bytesToHex(pub32))) {
+      throw new Error(lbl + " is a low-order RFC 7748 X25519 point");
+    }
+    return pub32;
+  }
+
   // src/shared/abi.js
   var ANCHOR_SELECTOR = "0x4437220f";
   var ANCHOR_SELECTOR_HEX = "4437220f";
@@ -5170,6 +4894,7 @@ footer.foot {
   var FIRST_ANCHOR_SELECTOR_HEX = "6d3db7c2";
   var ANCHORED_EVENT_TOPIC0 = "0xc669825d43094bb8c9991b4a2b7f3e7e3a22466c994b49714ccb25a4cbdf06d9";
   var MESSAGE_SUBMITTED_EVENT_TOPIC0 = "0x5da5b894a063b82fbfd297c5eb75c33a1e5d02792f8df33ff2bb7ed6a2ca67cc";
+  var MAX_ANCHOR_MSG_JSON_BYTES = 8192;
   var MAX_MESSAGE_JSON_BYTES = 16384;
   var MAX_ANCHOR_CALLDATA_BYTES = 16384;
   var MAX_SUBMIT_MESSAGE_CALLDATA_BYTES = 24576;
@@ -5918,6 +5643,288 @@ footer.foot {
     };
   }
 
+  // src/shared/protocol-msg.js
+  var PROTOCOL = "SOC-COIN-v1";
+  var ANCHOR_VER = 1;
+  var DEFAULT_TIP_PCT = 10;
+  var MAX_TIP_PCT = 20;
+  var MAX_TARGETS = 32;
+  var CANONICAL_WAIVER = "I voluntarily request white-hat custody return to the designated refund address, accept the published notice, arbitration, and tip rules, and upon settlement irrevocably waive any further legal claims, actions, or recourse against the custodian and operators arising from this custody and return.";
+  var SUBMIT_MESSAGE_TX_TYPE = "SOC-COIN-v1/submit-message-tx";
+  var PRIVATE_MESSAGE_TYPE = "private_message";
+  var ANCHOR_MSG_JSON_KEYS = Object.freeze([
+    "ver",
+    "affected_addrs",
+    "refund_addr",
+    "prover_eth_addr",
+    "tip_pct",
+    "waiver"
+  ]);
+  var ANCHOR_ADDR_RE = /^[!-~]+$/;
+  function isAnchorAddrString(value) {
+    return typeof value === "string" && ANCHOR_ADDR_RE.test(value);
+  }
+  function validateTipPct(tipPct) {
+    if (typeof tipPct !== "number" || !Number.isInteger(tipPct) || tipPct < 0 || tipPct > MAX_TIP_PCT) {
+      throw new Error("Invalid tip_pct: expected integer in [0, " + MAX_TIP_PCT + "], got " + String(tipPct));
+    }
+    return tipPct;
+  }
+  function normalizeAffectedAddrs(targetsOrAddrs) {
+    if (!Array.isArray(targetsOrAddrs) || targetsOrAddrs.length < 1 || targetsOrAddrs.length > MAX_TARGETS) {
+      throw new Error("affected_addrs must be an array of 1.." + MAX_TARGETS + " addresses");
+    }
+    const addrs = [];
+    const seen = /* @__PURE__ */ new Set();
+    for (let i = 0; i < targetsOrAddrs.length; i++) {
+      const item = targetsOrAddrs[i];
+      let addr;
+      if (typeof item === "string") {
+        addr = item;
+      } else if (item && typeof item === "object" && typeof item.address === "string") {
+        addr = item.address;
+      } else {
+        throw new Error("Invalid affected address entry at index " + i);
+      }
+      if (!isAnchorAddrString(addr)) {
+        throw new Error("Affected address must be a non-empty whitespace-free printable ASCII string (0x21..0x7e)");
+      }
+      if (seen.has(addr)) {
+        throw new Error("Duplicate address in affected_addrs: " + addr);
+      }
+      seen.add(addr);
+      addrs.push(addr);
+    }
+    addrs.sort(function(a, b) {
+      return a < b ? -1 : a > b ? 1 : 0;
+    });
+    return addrs;
+  }
+  function encodeAnchorMsgJson(affectedAddrs, refundAddr, proverEthAddr, tipPct, ver, waiver) {
+    const effTipPct = tipPct === void 0 ? DEFAULT_TIP_PCT : tipPct;
+    const effVer = ver === void 0 ? ANCHOR_VER : ver;
+    const effWaiver = waiver === void 0 ? CANONICAL_WAIVER : waiver;
+    if (typeof effVer !== "number" || !Number.isInteger(effVer) || effVer !== ANCHOR_VER) {
+      throw new Error("Unsupported anchor ver: expected " + ANCHOR_VER + ", got " + String(effVer));
+    }
+    const sortedAddrs = normalizeAffectedAddrs(affectedAddrs);
+    if (!isAnchorAddrString(refundAddr)) {
+      throw new Error("refund_addr must be a non-empty whitespace-free printable ASCII string (0x21..0x7e)");
+    }
+    const proverEip55 = requireStrictEip55Address(proverEthAddr, "prover_eth_addr");
+    const tipPctInt = validateTipPct(effTipPct);
+    if (typeof effWaiver !== "string" || effWaiver !== CANONICAL_WAIVER) {
+      throw new Error("waiver must match canonical SOC-COIN-v1 legal waiver text");
+    }
+    const msgJson = JSON.stringify({
+      ver: effVer,
+      affected_addrs: sortedAddrs,
+      refund_addr: refundAddr,
+      prover_eth_addr: proverEip55,
+      tip_pct: tipPctInt,
+      waiver: effWaiver
+    });
+    const byteLen = utf8Encode(msgJson).length;
+    if (byteLen > MAX_ANCHOR_MSG_JSON_BYTES) {
+      throw new Error(
+        "Encoded msgJson exceeds maximum size of " + MAX_ANCHOR_MSG_JSON_BYTES + " bytes (got " + byteLen + ")"
+      );
+    }
+    return msgJson;
+  }
+  function parseAnchorMsgJson(msgJson) {
+    if (typeof msgJson !== "string" || msgJson.length === 0) {
+      throw new Error("msgJson must be a non-empty string");
+    }
+    if (msgJson.charCodeAt(0) === 65279) {
+      throw new Error("msgJson must not contain a leading UTF-8 BOM");
+    }
+    const byteLen = utf8Encode(msgJson).length;
+    if (byteLen > MAX_ANCHOR_MSG_JSON_BYTES) {
+      throw new Error(
+        "msgJson exceeds maximum size of " + MAX_ANCHOR_MSG_JSON_BYTES + " bytes (got " + byteLen + ")"
+      );
+    }
+    const parsedMeta = parseStrictJsonWithMeta(msgJson, MAX_ANCHOR_MSG_JSON_BYTES);
+    const obj = parsedMeta.value;
+    const floatKeys = parsedMeta.topLevelFloatKeys;
+    if (!obj || typeof obj !== "object" || Array.isArray(obj)) {
+      throw new Error("msgJson must decode to a JSON object");
+    }
+    const keys = Object.keys(obj);
+    for (let i = 0; i < ANCHOR_MSG_JSON_KEYS.length; i++) {
+      const k = ANCHOR_MSG_JSON_KEYS[i];
+      if (!Object.prototype.hasOwnProperty.call(obj, k)) {
+        throw new Error('msgJson missing required key: "' + k + '"');
+      }
+    }
+    for (let i = 0; i < keys.length; i++) {
+      if (ANCHOR_MSG_JSON_KEYS.indexOf(keys[i]) === -1) {
+        throw new Error('msgJson contains unexpected key: "' + keys[i] + '"');
+      }
+    }
+    if (floatKeys.has("ver") || typeof obj.ver !== "number" || !Number.isInteger(obj.ver) || obj.ver !== ANCHOR_VER) {
+      throw new Error("msgJson.ver must be integer " + ANCHOR_VER + " (got " + JSON.stringify(obj.ver) + ")");
+    }
+    if (!Array.isArray(obj.affected_addrs) || obj.affected_addrs.length < 1 || obj.affected_addrs.length > MAX_TARGETS) {
+      throw new Error("msgJson.affected_addrs must be an array of 1.." + MAX_TARGETS + " addresses");
+    }
+    const cleanAddrs = [];
+    for (let i = 0; i < obj.affected_addrs.length; i++) {
+      const addr = obj.affected_addrs[i];
+      if (!isAnchorAddrString(addr)) {
+        throw new Error(
+          "msgJson.affected_addrs[" + i + "] must be a non-empty whitespace-free printable ASCII string (0x21..0x7e)"
+        );
+      }
+      if (i > 0) {
+        const prev = cleanAddrs[i - 1];
+        if (prev === addr) {
+          throw new Error("Duplicate address in msgJson.affected_addrs: " + addr);
+        }
+        if (!(prev < addr)) {
+          throw new Error("msgJson.affected_addrs must be strictly sorted in ascending ASCII order");
+        }
+      }
+      cleanAddrs.push(addr);
+    }
+    if (!isAnchorAddrString(obj.refund_addr)) {
+      throw new Error("msgJson.refund_addr must be a non-empty whitespace-free printable ASCII string (0x21..0x7e)");
+    }
+    const proverEip55 = requireStrictEip55Address(obj.prover_eth_addr, "msgJson.prover_eth_addr");
+    if (floatKeys.has("tip_pct") || typeof obj.tip_pct !== "number" || !Number.isInteger(obj.tip_pct) || obj.tip_pct < 0 || obj.tip_pct > MAX_TIP_PCT) {
+      throw new Error("msgJson.tip_pct must be an integer in [0, " + MAX_TIP_PCT + "] (got " + JSON.stringify(obj.tip_pct) + ")");
+    }
+    if (typeof obj.waiver !== "string" || obj.waiver !== CANONICAL_WAIVER) {
+      throw new Error("msgJson.waiver does not match canonical SOC-COIN-v1 legal waiver text");
+    }
+    const canonical = encodeAnchorMsgJson(cleanAddrs, obj.refund_addr, proverEip55, obj.tip_pct, obj.ver, obj.waiver);
+    if (msgJson !== canonical) {
+      throw new Error("msgJson must be canonical compact JSON with fixed key order");
+    }
+    return {
+      ver: obj.ver,
+      affected_addrs: cleanAddrs,
+      refund_addr: obj.refund_addr,
+      prover_eth_addr: proverEip55,
+      tip_pct: obj.tip_pct,
+      waiver: obj.waiver
+    };
+  }
+
+  // src/shared/artifact-names.js
+  var CHAIN_SLUGS = Object.freeze({
+    "kaspa-mainnet": "kaspa",
+    "btc-mainnet": "btc"
+  });
+  var ANCHOR_TX_FILENAME_RE = /^1-anchor-(kaspa|btc)-[0-9a-f]{8}\.json$/;
+  var REVEAL_TX_FILENAME_RE = /^2-reveal-(kaspa|btc)-[0-9a-f]{8}\.json$/;
+  var PRIVATE_MSG_TX_FILENAME_RE = /^3-private-msg-(kaspa|btc)-[0-9a-f]{8}\.json$/;
+  var SUBMIT_MSG_TX_FILENAME_RE = /^(2-reveal|3-private-msg)-(kaspa|btc)-[0-9a-f]{8}\.json$/;
+  var COMMIT64_RE = /^[0-9a-f]{64}$/;
+  function chainSlug(chain) {
+    if (typeof chain === "string" && Object.prototype.hasOwnProperty.call(CHAIN_SLUGS, chain)) {
+      return CHAIN_SLUGS[chain];
+    }
+    throw new Error(
+      "Unsupported chain for artifact filename: " + JSON.stringify(chain) + " (expected kaspa-mainnet or btc-mainnet)"
+    );
+  }
+  function commitPrefix8(commitHex) {
+    if (typeof commitHex !== "string" || !COMMIT64_RE.test(commitHex)) {
+      throw new Error("commit / ref_commit must be 64 lowercase hex chars for artifact filename");
+    }
+    return commitHex.slice(0, 8);
+  }
+  function anchorTxFilename(chain, commitHex) {
+    return "1-anchor-" + chainSlug(chain) + "-" + commitPrefix8(commitHex) + ".json";
+  }
+  function revealTxFilename(chain, refCommitHex) {
+    return "2-reveal-" + chainSlug(chain) + "-" + commitPrefix8(refCommitHex) + ".json";
+  }
+  function privateMsgTxFilename(chain, refCommitHex) {
+    return "3-private-msg-" + chainSlug(chain) + "-" + commitPrefix8(refCommitHex) + ".json";
+  }
+  function extractStrictBasename(fileName) {
+    if (typeof fileName !== "string") {
+      return "";
+    }
+    const idxSlash = fileName.lastIndexOf("/");
+    const idxBack = fileName.lastIndexOf("\\");
+    const cut = Math.max(idxSlash, idxBack);
+    return cut >= 0 ? fileName.slice(cut + 1) : fileName;
+  }
+  function validateArtifactFilename(fileName, mode) {
+    if (fileName === void 0 || fileName === null || fileName === "") {
+      return null;
+    }
+    const isReveal = mode === "reveal";
+    if (typeof fileName !== "string") {
+      return {
+        kind: "invalid_filename",
+        message: isReveal ? "INVALID FILENAME: Card 5 strictly requires the exact unmodified Step 2 (2-reveal-<chain>-<commit8>.json) or Step 3 (3-private-msg-<chain>-<commit8>.json) filename exported by offline-claim.html." : "INVALID FILENAME: Card 1 strictly requires the exact unmodified Step 1 (1-anchor-<chain>-<commit8>.json) filename exported by offline-claim.html."
+      };
+    }
+    const base = extractStrictBasename(fileName);
+    const hasOuterWhitespace = fileName !== fileName.trim() || base !== base.trim();
+    const trimmedLower = base.trim().toLowerCase();
+    if (trimmedLower.indexOf("audit-bundle") !== -1 || trimmedLower.indexOf("audit_bundle") !== -1) {
+      return {
+        kind: "audit_bundle",
+        message: isReveal ? 'SECURITY BLOCK — WRONG FILE ("' + base + '"): NEVER upload audit-bundle.json on this online page! It contains plaintext coin_xprv. What to do next: load ONLY your 2-reveal-<chain>-<commit8>.json or 3-private-msg-<chain>-<commit8>.json file in Card 5.' : 'SECURITY BLOCK — WRONG FILE ("' + base + '"): NEVER upload audit-bundle.json on this online page! It contains plaintext coin_xprv. What to do next: load ONLY your 1-anchor-<chain>-<commit8>.json file in Card 1.'
+      };
+    }
+    if (/^backup-/.test(trimmedLower) || trimmedLower.endsWith(".enc") || trimmedLower.endsWith(".b64") || trimmedLower.indexOf("reveal.enc") !== -1 || trimmedLower.indexOf("privacy.enc") !== -1) {
+      return {
+        kind: "reveal_enc",
+        message: isReveal ? 'WRONG FILE ("' + base + '"): Never upload raw backup ciphertext files (.enc / .b64 / backup-*) here! What to do next: load your Step 2 file (2-reveal-<chain>-<commit8>.json) or Step 3 file (3-private-msg-<chain>-<commit8>.json) in Card 5.' : 'WRONG FILE ("' + base + '"): Never upload raw backup ciphertext files (.enc / .b64 / backup-*) here! What to do next: load your Step 1 file (1-anchor-<chain>-<commit8>.json) in Card 1.'
+      };
+    }
+    if (!isReveal) {
+      if (/^(2-reveal|3-private-msg)-/.test(trimmedLower) || trimmedLower === "eth-reveal-tx.json" || trimmedLower === "eth-privacy-tx.json") {
+        return {
+          kind: "reveal_tx_json",
+          message: 'WRONG CARD ("' + base + '"): That is a Step 2/3 file, not a Step 1 anchor file! What to do next: load your Step 1 file (1-anchor-<chain>-<commit8>.json) in Card 1 first, broadcast it, wait ~13 minutes until ETH Finalized + 64 blocks, and ONLY THEN load your Step 2/3 file in Card 5 below.'
+        };
+      }
+      if (hasOuterWhitespace || !ANCHOR_TX_FILENAME_RE.test(base)) {
+        return {
+          kind: "invalid_filename",
+          message: 'INVALID FILENAME ("' + base + '"): Card 1 strictly requires the exact, unmodified Step 1 filename exported by offline-claim.html: 1-anchor-<chain>-<commit8>.json (for example: 1-anchor-kaspa-a1b2c3d4.json or 1-anchor-btc-a1b2c3d4.json). What to do next: do NOT rename exported files or upload browser duplicate copies with suffixes like "(1)" — select the original 1-anchor-*.json file exported by offline-claim.html.'
+        };
+      }
+      return null;
+    }
+    if (/^1-anchor-/.test(trimmedLower) || trimmedLower === "eth-tx.json") {
+      return {
+        kind: "eth_tx_json",
+        message: 'WRONG CARD ("' + base + '"): That is a Step 1 anchor file, not a Step 2/3 file! What to do next: scroll up to Card 1 and load your 1-anchor-<chain>-<commit8>.json file there first.'
+      };
+    }
+    if (hasOuterWhitespace || !SUBMIT_MSG_TX_FILENAME_RE.test(base)) {
+      return {
+        kind: "invalid_filename",
+        message: 'INVALID FILENAME ("' + base + '"): Card 5 strictly requires the exact, unmodified Step 2 or Step 3 filename exported by offline-claim.html: 2-reveal-<chain>-<commit8>.json or 3-private-msg-<chain>-<commit8>.json (for example: 2-reveal-kaspa-a1b2c3d4.json). What to do next: do NOT rename exported files or upload browser duplicate copies with suffixes like "(1)" — select the original file exported by offline-claim.html.'
+      };
+    }
+    return null;
+  }
+  function checkArtifactFilenameParity(fileName, expectedFileName) {
+    if (fileName === void 0 || fileName === null || fileName === "") {
+      return null;
+    }
+    const base = extractStrictBasename(fileName);
+    if (fileName !== fileName.trim() || base !== expectedFileName) {
+      return {
+        kind: "filename_content_mismatch",
+        expectedFilename: expectedFileName,
+        actualFilename: base,
+        message: 'FILENAME DOES NOT MATCH FILE CONTENTS: Expected "' + expectedFileName + '" based on the JSON contents (step number, chain, and commit prefix), but got "' + base + '". What to do next: do NOT rename exported files! Re-select the original unmodified file exported by offline-claim.html.'
+      };
+    }
+    return null;
+  }
+
   // src/online/constants.js
   var SUPPORTED_CHAINS = Object.freeze(["kaspa-mainnet", "btc-mainnet"]);
   var MIN_REVEAL_DELAY_BLOCKS = 64n;
@@ -6437,8 +6444,13 @@ footer.foot {
       commitKey: "commit"
     });
     const parsedMsg = parseAnchorMsgJson(obj.msg_json);
-    if (parsedMsg.affected_addrs.indexOf(parsedMsg.payout_addr) !== -1) {
-      throw new Error("msg_json.payout_addr must not appear in msg_json.affected_addrs");
+    if (parsedMsg.prover_eth_addr !== fromAddr) {
+      throw new Error(
+        "msg_json.prover_eth_addr (" + parsedMsg.prover_eth_addr + ") does not match tx from (" + fromAddr + ")"
+      );
+    }
+    if (parsedMsg.affected_addrs.indexOf(parsedMsg.refund_addr) !== -1) {
+      throw new Error("msg_json.refund_addr must not appear in msg_json.affected_addrs");
     }
     const hasMixedCase = function(s) {
       return /[a-z]/.test(s) && /[A-Z]/.test(s);
@@ -6462,18 +6474,18 @@ footer.foot {
           );
         }
       }
-      const pa = parsedMsg.payout_addr;
+      const pa = parsedMsg.refund_addr;
       if (hasMixedCase(pa)) {
-        throw new Error("Mixed-case Kaspa CashAddr address rejected in payout_addr");
+        throw new Error("Mixed-case Kaspa CashAddr address rejected in refund_addr");
       }
       if (!pa.startsWith("kaspa:q") && !pa.startsWith("kaspa:p")) {
         throw new Error(
-          'Chain prefix mismatch for kaspa-mainnet: payout_addr must start with "kaspa:q" or "kaspa:p"'
+          'Chain prefix mismatch for kaspa-mainnet: refund_addr must start with "kaspa:q" or "kaspa:p"'
         );
       }
       if (!kaspaPayoutRe.test(pa)) {
         throw new Error(
-          "Invalid Kaspa CashAddr structure for payout_addr (expected 67-char kaspa:q.../kaspa:p... or 69-char kaspa:q... lowercase Bech32 charset)"
+          "Invalid Kaspa CashAddr structure for refund_addr (expected 67-char kaspa:q.../kaspa:p... or 69-char kaspa:q... lowercase Bech32 charset)"
         );
       }
     } else if (obj.chain === "btc-mainnet") {
@@ -6496,30 +6508,30 @@ footer.foot {
           );
         }
       }
-      const pa = parsedMsg.payout_addr;
+      const pa = parsedMsg.refund_addr;
       if (/^bc1/i.test(pa)) {
         if (hasMixedCase(pa)) {
-          throw new Error("Mixed-case BTC Bech32/Bech32m address rejected in payout_addr");
+          throw new Error("Mixed-case BTC Bech32/Bech32m address rejected in refund_addr");
         }
         if (!/^bc1[pq]/.test(pa)) {
           throw new Error(
-            "Chain prefix mismatch for btc-mainnet: payout_addr must start with a valid mainnet BTC prefix (bc1p, bc1q, 1, or 3)"
+            "Chain prefix mismatch for btc-mainnet: refund_addr must start with a valid mainnet BTC prefix (bc1p, bc1q, 1, or 3)"
           );
         }
         if (!btcSegwitPayoutRe.test(pa)) {
           throw new Error(
-            "Invalid BTC Bech32/Bech32m structure for payout_addr (expected 62-char bc1p..., 42-char bc1q..., or 62-char bc1q...)"
+            "Invalid BTC Bech32/Bech32m structure for refund_addr (expected 62-char bc1p..., 42-char bc1q..., or 62-char bc1q...)"
           );
         }
       } else if (/^[13]/.test(pa)) {
         if (!btcBase58PayoutRe.test(pa)) {
           throw new Error(
-            "Invalid BTC Base58Check structure for payout_addr (expected 25..35-char Base58 starting with 1 or 3)"
+            "Invalid BTC Base58Check structure for refund_addr (expected 25..35-char Base58 starting with 1 or 3)"
           );
         }
       } else {
         throw new Error(
-          "Chain prefix mismatch for btc-mainnet: payout_addr must start with a valid mainnet BTC prefix (bc1p, bc1q, 1, or 3)"
+          "Chain prefix mismatch for btc-mainnet: refund_addr must start with a valid mainnet BTC prefix (bc1p, bc1q, 1, or 3)"
         );
       }
     }
@@ -6572,7 +6584,8 @@ footer.foot {
       parsed_msg: parsedMsg,
       ver: parsedMsg.ver,
       affected_addrs: parsedMsg.affected_addrs,
-      payout_addr: parsedMsg.payout_addr,
+      refund_addr: parsedMsg.refund_addr,
+      prover_eth_addr: parsedMsg.prover_eth_addr,
       tip_pct: parsedMsg.tip_pct,
       waiver: parsedMsg.waiver,
       sig65: decoded.sigHex
@@ -7893,7 +7906,7 @@ footer.foot {
     }
     if (/^0xef0100[0-9a-f]{40}$/.test(codeHex)) {
       const delegatedTo = toEip55Address("0x" + codeHex.slice(8));
-      const msg2 = isReveal ? "Sender PROVER_ETH_ADDR (" + normAddr + ") has an active EIP-7702 delegation (" + EIP7702_DELEGATION_PREFIX + " -> " + delegatedTo + "). SocCoinInbox requires a direct EOA (OnlyDirectEOA), so Step 3 submitMessage will revert while delegated. Do NOT switch to a different address or re-anchor (re-anchoring from another address triggers conflict / manual_review). Revoke/clear the EIP-7702 delegation on " + normAddr + " first, then retry Step 3." : "Sender PROVER_ETH_ADDR (" + normAddr + ") has an active EIP-7702 delegation (" + EIP7702_DELEGATION_PREFIX + " -> " + delegatedTo + "). SocCoinInbox requires a direct EOA (OnlyDirectEOA), so anchor/submitMessage will revert while delegated. Revoke/clear the EIP-7702 delegation on " + normAddr + " first (or re-export with a clean direct EOA if Step 2 is not yet on-chain; do NOT switch addresses or re-anchor after Step 2 is on-chain, as a second anchor triggers conflict / manual_review).";
+      const msg2 = isReveal ? "Ethereum Sender Address (" + normAddr + ") has an active EIP-7702 delegation (" + EIP7702_DELEGATION_PREFIX + " -> " + delegatedTo + "). SocCoinInbox requires a direct EOA (OnlyDirectEOA), so submitMessage will revert while delegated. Do NOT switch to a different address or re-anchor (submitting a second different anchor cannot modify the original on-chain terms and may delay, suspend, or block processing). Revoke/clear the EIP-7702 delegation on " + normAddr + " first, then retry." : "Ethereum Sender Address (" + normAddr + ") has an active EIP-7702 delegation (" + EIP7702_DELEGATION_PREFIX + " -> " + delegatedTo + "). SocCoinInbox requires a direct EOA (OnlyDirectEOA), so anchor/submitMessage will revert while delegated. Revoke/clear the EIP-7702 delegation on " + normAddr + " first (or re-export with a clean direct EOA if your anchor is not yet on-chain; do NOT switch addresses or re-anchor once on-chain, as submitting a second different anchor cannot modify the original on-chain terms and may delay, suspend, or block processing).";
       throw makeTaggedError(msg2, {
         verifyErrorKind: "eip7702_delegated_eoa",
         address: normAddr,
@@ -7902,7 +7915,7 @@ footer.foot {
       });
     }
     const codeBytes = (codeHex.length - 2) / 2;
-    const msg = isReveal ? "Sender PROVER_ETH_ADDR (" + normAddr + ") has non-empty contract bytecode on-chain (" + codeBytes + " bytes), not a direct EOA. SocCoinInbox requires a direct EOA (OnlyDirectEOA), so Step 3 submitMessage will revert. Do NOT switch to a different address or re-anchor (which would trigger conflict / manual_review); ensure " + normAddr + " is a direct EOA with empty bytecode before retrying Step 3." : "Sender PROVER_ETH_ADDR (" + normAddr + ") is a smart-contract account (" + codeBytes + " bytes of on-chain bytecode), not a direct EOA. SocCoinInbox requires a direct EOA (OnlyDirectEOA) and will revert. Use a direct non-delegated EOA as PROVER_ETH_ADDR (do NOT switch addresses or re-anchor if Step 2 is already on-chain, as a second anchor triggers conflict / manual_review).";
+    const msg = isReveal ? "Ethereum Sender Address (" + normAddr + ") has non-empty contract bytecode on-chain (" + codeBytes + " bytes), not a direct EOA. SocCoinInbox requires a direct EOA (OnlyDirectEOA), so submitMessage will revert. Do NOT switch to a different address or re-anchor (submitting a second different anchor cannot modify the original on-chain terms and may delay, suspend, or block processing); ensure " + normAddr + " is a direct EOA with empty bytecode before retrying." : "Ethereum Sender Address (" + normAddr + ") is a smart-contract account (" + codeBytes + " bytes of on-chain bytecode), not a direct EOA. SocCoinInbox requires a direct EOA (OnlyDirectEOA) and will revert. Use a direct non-delegated EOA as your Ethereum Sender Address (do NOT switch addresses or re-anchor if your anchor is already on-chain, as submitting a second different anchor cannot modify the original on-chain terms and may delay, suspend, or block processing).";
     throw makeTaggedError(msg, {
       verifyErrorKind: "contract_account_code",
       address: normAddr,
@@ -8236,7 +8249,7 @@ footer.foot {
       } catch (_) {
       }
       throw makeTaggedError(
-        "NO STEP 1 ANCHOR FOUND ON-CHAIN: No finalized anchor transaction exists on-chain for (pTag, PROVER_ETH_ADDR=" + revealTx.from + ", refCommit=" + revealTx.ref_commit + ") at finalized block #" + finalizedBlockNumber.toString() + ". What to do next: uncheck the resume checkbox in Card 5, scroll up to Card 1, import " + step1FileHint + ", broadcast the 0 ETH anchor transaction, and wait ~13 minutes for ETH Finalized + 64 blocks before returning to Card 5.",
+        "NO STEP 1 ANCHOR FOUND ON-CHAIN: No finalized anchor transaction exists on-chain for (pTag, sender=" + revealTx.from + ", refCommit=" + revealTx.ref_commit + ") at finalized block #" + finalizedBlockNumber.toString() + ". What to do next: uncheck the resume checkbox in Card 5, scroll up to Card 1, import " + step1FileHint + ", broadcast the 0 ETH anchor transaction, and wait ~13 minutes for Ethereum Finalized + 64 blocks before returning to Card 5.",
         {
           verifyErrorKind: "anchor_not_found",
           finalizedBlockNumber
@@ -8245,7 +8258,7 @@ footer.foot {
     }
     if (anchorBlock > finalizedBlockNumber) {
       throw makeTaggedError(
-        "Anchor transaction at block #" + anchorBlock.toString() + " has not reached Ethereum Finalized yet (latest finalized block #" + finalizedBlockNumber.toString() + "). Wait until ETH Finalized before revealing!",
+        "Anchor transaction at block #" + anchorBlock.toString() + " has not reached Ethereum Finalized yet (latest finalized block #" + finalizedBlockNumber.toString() + "). Wait until Ethereum Finalized before revealing!",
         {
           verifyErrorKind: "anchor_not_finalized",
           anchorBlockNumber: anchorBlock,
@@ -8375,11 +8388,11 @@ footer.foot {
       chainMismatchMsg: "Wallet is on {cur}, but 1-anchor-*.json requires {req}",
       accountMatchOk: "Connected account matches from: {addr}",
       accountMismatchMsg: "Connected account ({cur}) does not match 1-anchor-*.json from ({req}). Broadcast blocked — switch account in your wallet.",
-      eoaCheckingMsg: 'Calling eth_getCode(PROVER_ETH_ADDR, "latest") to verify direct EOA (no smart contract / EIP-7702 delegation)...',
+      eoaCheckingMsg: 'Calling eth_getCode(sender, "latest") to verify direct EOA (no smart contract / EIP-7702 delegation)...',
       eoaDirectOk: "Direct EOA verified (eth_getCode returned 0x — no contract code or EIP-7702 delegation): {addr}",
-      eoaEip7702Guidance: "EIP-7702 DELEGATION DETECTED — BROADCAST HARD-BLOCKED: SocCoinInbox enforces OnlyDirectEOA and will revert while PROVER_ETH_ADDR is delegated. Revoke/clear the EIP-7702 delegation on PROVER_ETH_ADDR first before retrying. If Step 1 is already on-chain, do NOT switch to a different address or re-anchor (a second anchor triggers conflict / manual_review).",
-      eoaContractGuidance: "SMART-CONTRACT ACCOUNT DETECTED — BROADCAST HARD-BLOCKED: SocCoinInbox enforces OnlyDirectEOA and rejects accounts with non-empty bytecode. Use a clean direct EOA as PROVER_ETH_ADDR (if Step 1 is already on-chain, do NOT re-anchor from another address, as a second anchor triggers conflict / manual_review).",
-      eoaCheckFailedGuidance: "DIRECT EOA CHECK FAILED — BROADCAST HARD-BLOCKED: Could not verify eth_getCode for PROVER_ETH_ADDR. Check your wallet RPC connection and click Re-verify.",
+      eoaEip7702Guidance: "EIP-7702 DELEGATION DETECTED — BROADCAST HARD-BLOCKED: SocCoinInbox enforces OnlyDirectEOA and will revert while your Ethereum Sender Address is delegated. Revoke/clear the EIP-7702 delegation on your Ethereum Sender Address first before retrying. If Step 1 is already on-chain, do NOT switch to a different address or re-anchor — submitting a second different anchor cannot modify the original on-chain terms and may delay, suspend, or block processing.",
+      eoaContractGuidance: "SMART-CONTRACT ACCOUNT DETECTED — BROADCAST HARD-BLOCKED: SocCoinInbox enforces OnlyDirectEOA and rejects accounts with non-empty bytecode. Use a clean direct EOA as your Ethereum Sender Address. If Step 1 is already on-chain, do NOT switch addresses or re-anchor — submitting a second different anchor cannot modify the original on-chain terms and may delay, suspend, or block processing.",
+      eoaCheckFailedGuidance: "DIRECT EOA CHECK FAILED — BROADCAST HARD-BLOCKED: Could not verify eth_getCode for your Ethereum Sender Address. Check your wallet RPC connection and click Re-verify.",
       contractCheckingMsg: "Calling eth_call verifierPubkey() via wallet at finalized block to verify contract on-chain...",
       contractMatchOk: "On-chain verifierPubkey() verified ({tag}): {pub}",
       contractDualMatchOk: "On-chain dual pubkeys verified ({tag}): verifierPubkey()={pub} & privacyPubkey()={privPub}",
@@ -8433,20 +8446,20 @@ footer.foot {
       revTrkHeadlineFinalizedPrivacy: "On-chain encrypted Privacy Message reached Ethereum Finalized and canonical block hash verified!",
       revFinalizedHeading: "✓ Reveal Finalized — Delivery Complete",
       revFinalizedHeadingPrivacy: "✓ Privacy Message Finalized — Delivery Complete",
-      revFinalizedHint: "Finalized on Ethereum. The Verifier can now retrieve your encrypted <code>MessageSubmitted</code> reveal for offline verification. If needed, you may also send an optional standalone <code>3-private-msg-*.json</code> follow-up in Card 5. Keep your anchor record (<code>eth_txid</code> / <code>eth_block_hash</code>) safely for future reference or public audit proof.",
-      revFinalizedHintPrivacy: "Finalized on Ethereum. The Verifier can now retrieve your standalone encrypted <code>private_message</code> for offline decryption under its separate <code>PRIVACY_PUBKEY</code> (it does NOT contain <code>coin_xprv</code> or replace your Step 2 <code>2-reveal-*.json</code> reveal). Keep your anchor record (<code>eth_txid</code> / <code>eth_block_hash</code>) safely for future reference or public audit proof.",
+      revFinalizedHint: "Finalized on Ethereum. If needed, you may also send an optional standalone <code>3-private-msg-*.json</code> follow-up in Card 5. Save your anchor record (<code>eth_txid</code> / <code>eth_block_hash</code>) safely for your personal records.",
+      revFinalizedHintPrivacy: "Finalized on Ethereum. This standalone encrypted <code>private_message</code> uses <code>PRIVACY_PUBKEY</code> and does NOT contain <code>coin_xprv</code> or replace your Step 2 <code>2-reveal-*.json</code> reveal. Save your anchor record (<code>eth_txid</code> / <code>eth_block_hash</code>) safely for your personal records.",
       revTrkHeadlineReorg: "WARNING: Chain reorg detected (canonical block hash != receipt.blockHash)!",
-      revGateWaitLoad: "Load 2-reveal-*.json or 3-private-msg-*.json and connect your PROVER_ETH_ADDR wallet first",
-      revGateWaitWallet: "Connect your browser wallet (PROVER_ETH_ADDR) on the matching network first",
+      revGateWaitLoad: "Load 2-reveal-*.json or 3-private-msg-*.json and connect your Ethereum Sender Address wallet first",
+      revGateWaitWallet: "Connect your browser wallet (Ethereum Sender Address) on the matching network first",
       revGateChainMismatch: "Wallet network ({cur}) does not match {file} ({req})",
-      revGateAccountMismatch: "Connected account ({cur}) does not match {file}.from ({req}) — Step 2/3 messages must be sent from the exact same PROVER_ETH_ADDR as the Step 1 anchor transaction",
+      revGateAccountMismatch: "Connected account ({cur}) does not match {file}.from ({req}) — Step 2/3 messages must be sent from the exact same Ethereum Sender Address as the Step 1 anchor transaction",
       revGateAutoUnlocked: "✓ Auto-unlocked: Step 1 anchor finalized on this page with 64-block delay satisfied, matching (chain, eth_chain_id, to, from, p_tag, commit==ref_commit) and verified contract pubkey. Before revealing, confirm eth_txid finality on an independent block explorer or second device.",
       revGateStep2DelayNotMet: "Step 1 anchor is finalized at block #{blk}, but the contract 64-block delay is not yet met (current block #{cur}, earliest reveal block #{earliest}, {rem} blocks remaining). Wait briefly and click 'Verify Finalized Anchor On-Chain' to re-check.",
       revGateChecking: "Verifying on-chain verifierPubkey(), direct EOA (eth_getCode), O(1) anchoredBlock(...) finality, and 64-block delay...",
       revGateOnChainVerified: "✓ On-chain verified: verifierPubkey() matched, direct EOA confirmed (eth_getCode=0x), anchoredBlock is finalized at block #{blk}, and 64-block delay is satisfied. Before revealing, confirm eth_txid finality on an independent block explorer or second device.",
-      revGateEip7702Guidance: "EIP-7702 DELEGATION DETECTED — STEP 2/3 HARD-BLOCKED: SocCoinInbox requires a direct EOA (OnlyDirectEOA), so submitMessage will revert while PROVER_ETH_ADDR is delegated. Do NOT switch to another address or re-anchor (re-anchoring creates a second anchor and triggers conflict / manual_review). Revoke/clear the EIP-7702 delegation on PROVER_ETH_ADDR first, then re-verify and retry.",
-      revGateContractCodeGuidance: "NON-EOA BYTECODE DETECTED — STEP 2/3 HARD-BLOCKED: SocCoinInbox requires a direct EOA (OnlyDirectEOA), so submitMessage will revert while PROVER_ETH_ADDR has on-chain code. Do NOT switch addresses or re-anchor (which triggers conflict / manual_review).",
-      revGateAnchorNotFoundGuidance: "STEP 1 ANCHOR NOT FOUND ON-CHAIN — BROADCAST BLOCKED: No finalized Step 1 anchor exists on-chain for this file yet. What to do next: uncheck the resume checkbox in Card 5, scroll up to Card 1, import {anchorFile}, send the 0 ETH anchor transaction, and wait ~13 minutes until ETH Finalized + 64 blocks before returning to Card 5.",
+      revGateEip7702Guidance: "EIP-7702 DELEGATION DETECTED — STEP 2/3 HARD-BLOCKED: SocCoinInbox requires a direct EOA (OnlyDirectEOA), so submitMessage will revert while your Ethereum Sender Address is delegated. Do NOT switch to another address or re-anchor (submitting a second different anchor cannot modify the original on-chain terms and may delay, suspend, or block processing). Revoke/clear the EIP-7702 delegation on your Ethereum Sender Address first, then re-verify and retry.",
+      revGateContractCodeGuidance: "NON-EOA BYTECODE DETECTED — STEP 2/3 HARD-BLOCKED: SocCoinInbox requires a direct EOA (OnlyDirectEOA), so submitMessage will revert while your Ethereum Sender Address has on-chain code. Do NOT switch addresses or re-anchor (submitting a second different anchor cannot modify the original on-chain terms and may delay, suspend, or block processing).",
+      revGateAnchorNotFoundGuidance: "STEP 1 ANCHOR NOT FOUND ON-CHAIN — BROADCAST BLOCKED: No finalized Step 1 anchor exists on-chain for this file yet. What to do next: uncheck the resume checkbox in Card 5, scroll up to Card 1, import {anchorFile}, send the 0 ETH anchor transaction, and wait ~13 minutes until Ethereum Finalized + 64 blocks before returning to Card 5.",
       revGateNeedVerify: "Step 1 Finalized + 64-block delay not yet verified: finish Step 1 above or click 'Verify Finalized Anchor On-Chain'",
       revAlreadySentHint: "Reveal tx already broadcast for {file}: {tx} (locked to prevent double-submit)",
       revAlreadySentHintPrivacy: "Privacy Message tx already broadcast for {file}: {tx} (locked to prevent double-submit)",
@@ -8461,7 +8474,7 @@ footer.foot {
       trackNeedWalletErr: "Connect your wallet and switch to 1-anchor-*.json network ({id}) first.",
       revTrackNeedWalletErr: "Connect your wallet and switch to {file} network ({id}) first.",
       switchChain4902: "Network {id} is not added in your wallet yet. Please add it in your wallet and retry.",
-      step2BlockedNoStep1: 'BLOCKED — Complete Step 1 first! You cannot import a Step 2 (2-reveal-*.json) or Step 3 (3-private-msg-*.json) file before Step 1 is done. What to do next: scroll up to Card 1, import your 1-anchor-*.json file, send it, and wait ~13 minutes until Card 4 reaches ETH Finalized + 64 blocks. (Already completed Step 1 earlier in another tab/session? Check the "I already completed Step 1 earlier" box above first.)',
+      step2BlockedNoStep1: 'BLOCKED — Complete Step 1 first! You cannot import a Step 2 (2-reveal-*.json) or Step 3 (3-private-msg-*.json) file before Step 1 is done. What to do next: scroll up to Card 1, import your 1-anchor-*.json file, send it, and wait ~13 minutes until Card 4 reaches Ethereum Finalized + 64 blocks. (Already completed Step 1 earlier in another tab/session? Check the "I already completed Step 1 earlier" box above first.)',
       step2BlockedNotBroadcast: "BLOCKED — Finish Step 1 in Cards 2–4 first! You loaded {anchorFile} in Card 1, but you have not broadcast it yet. What to do next: complete Card 2 and click 'Send 0 ETH Anchor Transaction' in Card 3 (or paste an existing Step 1 tx hash in Card 4 to resume tracking, or click Clear in Card 1 if you want to resume a different earlier claim).",
       step2BlockedNotFinalized: "BLOCKED — Step 1 is not Finalized yet! Your Step 1 anchor ({anchorFile}) is still waiting for Ethereum Finalized in Card 4 (~13 minutes). What to do next: wait until Card 4 turns green ('✓ Finalized') and reaches 64 blocks before importing Step 2/3 here (or click Clear in Card 1 if you want to resume a different earlier claim).",
       step2BlockedDelayNotMet: "BLOCKED — Wait for the 64-block delay! Your Step 1 anchor ({anchorFile}) is finalized at block #{blk}, but {rem} block(s) still remain before earliest reveal block #{earliest}. What to do next: wait briefly for Card 4 to finish the 64-block delay before importing Step 2/3 here.",
@@ -8677,6 +8690,8 @@ footer.foot {
       revealPollToken: 0,
       lastRevealPollResult: null,
       lastRevealPollTime: null,
+      // Finalized Card 5 txs: tx hash -> { key: "<reveal|private_message>|<claim key>", data, chainId }
+      finalizedStep2Txs: /* @__PURE__ */ new Map(),
       // Non-gating firstAnchor(pTag) advisory state
       firstAnchor: null
     };
@@ -8809,7 +8824,7 @@ footer.foot {
       $("sumPTagVal").textContent = tx.p_tag;
       $("sumCommitVal").textContent = tx.commit;
       $("sumAffectedAddrsVal").textContent = Array.isArray(tx.affected_addrs) ? tx.affected_addrs.join(", ") : String(tx.affected_addrs);
-      $("sumPayoutAddrVal").textContent = tx.payout_addr;
+      $("sumRefundAddrVal").textContent = tx.refund_addr;
       $("sumTipPctVal").textContent = String(tx.tip_pct) + "%";
       $("sumWaiverVal").textContent = tx.waiver;
       $("sumVerifierPubkeyVal").textContent = tx.verifier_pubkey;
@@ -9351,7 +9366,7 @@ footer.foot {
         if (cfg.onReorg) cfg.onReorg();
         cfg.renderTracker();
       } else if (err && err.permanentReceiptError === true) {
-        state[cfg.lastResultKey] = { state: "failed", errorMessage: msg };
+        state[cfg.lastResultKey] = { state: "failed", errorMessage: msg, keepBroadcastLock: err.keepBroadcastLock === true };
         state[cfg.lastTimeKey] = formatTimeNow();
         state[cfg.activeKey] = false;
         clearStateTimer(cfg.timerKey);
@@ -9483,12 +9498,12 @@ footer.foot {
           try {
             const finTag = "0x" + res.finalizedBlockNumber.toString(16);
             const queried = await queryAnchoredBlockOnChain(provider, state.parsedTx, finTag);
-            if (token !== state.pollToken) return;
             if (queried !== null && queried > 0n && queried <= res.finalizedBlockNumber) {
               authoritativeAnchorBlock = queried;
             }
           } catch (_) {
           }
+          if (token !== state.pollToken) return;
           res.authoritativeAnchorBlockNumber = authoritativeAnchorBlock;
           state.lastPollResult = res;
           state.anchorRecordText = res.anchorRecordText;
@@ -9585,6 +9600,7 @@ footer.foot {
       renderFirstAnchorUI();
       resetTracker();
       resetRevealGateState();
+      dropStaleUnsentStep2();
       renderEthTxSummary();
       runPreflightChecks();
       renderRevealGateAndBroadcastUI();
@@ -9666,6 +9682,7 @@ footer.foot {
       $("sendSuccessBox").classList.add("hidden");
       resetTracker();
       resetRevealGateState();
+      dropStaleUnsentStep2();
       renderEthTxSummary();
       renderResumeTxStatus();
       runPreflightChecks();
@@ -9997,10 +10014,38 @@ footer.foot {
         expectedRevealFile
       };
     }
+    function getClaimKey(tx, commit) {
+      return [String(tx.eth_chain_id), tx.to_lower, tx.from_lower, tx.p_tag, commit].join("|");
+    }
+    function getCurrentClaimKey() {
+      if (state.parsedTx) return getClaimKey(state.parsedTx, state.parsedTx.commit);
+      if (state.parsedRevealTx) return getClaimKey(state.parsedRevealTx, state.parsedRevealTx.ref_commit);
+      return null;
+    }
+    function getStep2FinalizedKey(rtx) {
+      const kind = rtx.msg_type === PRIVATE_MESSAGE_TYPE ? "private_message" : "reveal";
+      return kind + "|" + getClaimKey(rtx, rtx.ref_commit);
+    }
+    function hasFinalizedStep2(kind, claimKey) {
+      const want = kind + "|" + claimKey;
+      for (const entry of state.finalizedStep2Txs.values()) {
+        if (entry.key === want) return true;
+      }
+      return false;
+    }
+    function forgetFinalizedStep2(txHash, rtx, isReorg) {
+      const entry = state.finalizedStep2Txs.get(txHash);
+      if (!entry || !rtx) return;
+      if (entry.data === rtx.data || isReorg && entry.chainId === String(rtx.eth_chain_id)) {
+        state.finalizedStep2Txs.delete(txHash);
+      }
+    }
     function renderWorkflowAndCard5LockUI() {
       const prog = getCard1Step1Progress();
       const resumeChecked = isResumeStep2Checked();
-      const revealFinalized = Boolean(state.lastRevealPollResult && state.lastRevealPollResult.state === "finalized");
+      const claimKey = getCurrentClaimKey();
+      const revealDone = Boolean(claimKey && hasFinalizedStep2("reveal", claimKey));
+      const privateMsgDone = Boolean(claimKey && hasFinalizedStep2("private_message", claimKey));
       const step1Complete = Boolean(prog.hasStep1 && prog.finalized && prog.delayMet);
       const card5Unlocked = step1Complete || !prog.hasStep1 && resumeChecked;
       const wf1 = $("wfStep1");
@@ -10013,22 +10058,13 @@ footer.foot {
         wf1.className = "wf-step";
         wf2.className = "wf-step";
         wf3.className = "wf-step";
-        if (revealFinalized) {
+        if (revealDone) {
           wf1.classList.add("done");
           wf1Badge.className = "badge badge-ok";
           wf1Badge.textContent = "✓ Done";
           wf2.classList.add("done");
           wf2Badge.className = "badge badge-ok";
           wf2Badge.textContent = "✓ Done";
-          if (isPrivateMessageTxLoaded()) {
-            wf3.classList.add("done");
-            wf3Badge.className = "badge badge-ok";
-            wf3Badge.textContent = "✓ Done";
-          } else {
-            wf3.classList.add("active");
-            wf3Badge.className = "badge badge-info";
-            wf3Badge.textContent = "Optional";
-          }
         } else if (card5Unlocked) {
           wf1.classList.add("done");
           wf1Badge.className = "badge badge-ok";
@@ -10036,14 +10072,22 @@ footer.foot {
           wf2.classList.add("active");
           wf2Badge.className = "badge badge-info";
           wf2Badge.textContent = "Current";
-          wf3Badge.className = "badge badge-muted";
-          wf3Badge.textContent = "Optional";
         } else {
           wf1.classList.add("active");
           wf1Badge.className = "badge badge-info";
           wf1Badge.textContent = prog.finalized ? "Wait 64 Blocks" : prog.broadcast ? "Waiting Finalized" : "Current";
           wf2Badge.className = "badge badge-muted";
           wf2Badge.textContent = "Locked";
+        }
+        if (privateMsgDone) {
+          wf3.classList.add("done");
+          wf3Badge.className = "badge badge-ok";
+          wf3Badge.textContent = "✓ Done";
+        } else if (revealDone) {
+          wf3.classList.add("active");
+          wf3Badge.className = "badge badge-info";
+          wf3Badge.textContent = "Optional";
+        } else {
           wf3Badge.className = "badge badge-muted";
           wf3Badge.textContent = "Optional";
         }
@@ -10075,7 +10119,7 @@ footer.foot {
           lockBanner.textContent = "Locked — Finish Step 1 First: " + prog.anchorFile + " is loaded in Card 1, but has not been broadcast yet. Complete Cards 2–4 first (or click Clear in Card 1 to resume a different earlier claim).";
         } else {
           lockBanner.className = "card5-lock-banner locked";
-          lockBanner.textContent = "Locked — Complete Step 1 First: Import and broadcast 1-anchor-*.json in Cards 1–4 and wait ~13 minutes until ETH Finalized + 64 blocks before loading 2-reveal-*.json here. (Already completed Step 1 in an earlier session? Check the resume box below.)";
+          lockBanner.textContent = "Locked — Complete Step 1 First: Import and broadcast 1-anchor-*.json in Cards 1–4 and wait ~13 minutes until Ethereum Finalized + 64 blocks before loading 2-reveal-*.json here. (Already completed Step 1 in an earlier session? Check the resume box below.)";
         }
       }
     }
@@ -10109,7 +10153,7 @@ footer.foot {
       if (tx.chain !== rtx.chain) mismatches.push("chain");
       if (tx.eth_chain_id !== rtx.eth_chain_id) mismatches.push("eth_chain_id");
       if (tx.to_lower !== rtx.to_lower) mismatches.push("to (VERIFIER_CONTRACT_ADDR)");
-      if (tx.from_lower !== rtx.from_lower) mismatches.push("from (PROVER_ETH_ADDR)");
+      if (tx.from_lower !== rtx.from_lower) mismatches.push("from (Ethereum Sender Address)");
       if (tx.p_tag !== rtx.p_tag) mismatches.push("p_tag");
       if (tx.commit !== rtx.ref_commit) mismatches.push("commit / ref_commit");
       if (tx.verifier_pubkey !== rtx.verifier_pubkey) mismatches.push("verifier_pubkey");
@@ -10125,6 +10169,24 @@ footer.foot {
           fields: mismatches.join(", ")
         }));
       }
+    }
+    function getStep2ImportBlocker(rtx) {
+      try {
+        checkStep2ImportPrecondition();
+        checkStep2PairingWithCard1(rtx);
+        return null;
+      } catch (err) {
+        return err;
+      }
+    }
+    function dropStaleUnsentStep2() {
+      const rtx = state.parsedRevealTx;
+      if (!rtx || state.revealTxInFlight || state.sentRevealTxHash || state.trackingRevealTxHash) return;
+      const err = getStep2ImportBlocker(rtx);
+      if (!err) return;
+      $("revealTxPaste").value = "";
+      setRevealTx(null);
+      showError($("revealTxErrorBox"), formatErr(err));
     }
     function resetRevealGateState() {
       state.revealGateToken += 1;
@@ -10171,17 +10233,24 @@ footer.foot {
       const info = getStep2MatchStatusForReveal(rtx);
       return Boolean(info.matched && info.delayMet);
     }
+    function getRevealLockTxHash() {
+      if (state.sentRevealTxHash) return state.sentRevealTxHash;
+      const res = state.lastRevealPollResult;
+      const failed = Boolean(res && res.state === "failed" && !res.keepBroadcastLock);
+      return state.trackingRevealTxHash && !failed ? state.trackingRevealTxHash : null;
+    }
     function isRevealBroadcastAllowed() {
       if (isFramed) return false;
       const rtx = state.parsedRevealTx;
       if (!rtx || !state.account || state.chainId === null) return false;
       if (EMBEDDED_PROFILE && EMBEDDED_PROFILE.retired === true) return false;
       if (getStaticProfileError(rtx, true)) return false;
+      if (getStep2ImportBlocker(rtx)) return false;
       if (state.chainId !== rtx.eth_chain_id) return false;
       if (state.account.toLowerCase() !== rtx.from_lower) return false;
       if (state.revealGateStatus === "error" || state.revealGateStatus === "checking") return false;
       const gateOk = isStep2FinalizedMatchForReveal(rtx) || state.revealGateStatus === "ok";
-      return Boolean(gateOk && !state.revealTxInFlight && !state.sentRevealTxHash);
+      return Boolean(gateOk && !state.revealTxInFlight && !getRevealLockTxHash());
     }
     function renderRevealSummary() {
       const box = $("revealTxSummary");
@@ -10261,6 +10330,7 @@ footer.foot {
         guidance.textContent = "";
       }
       const staticRevProfErr = getStaticProfileError(rtx, true);
+      const importBlocker = rtx && !state.sentRevealTxHash ? getStep2ImportBlocker(rtx) : null;
       if (!rtx) {
         setWaitingRow(detail, badge, t("revGateWaitLoad"));
         verifyBtn.disabled = true;
@@ -10273,6 +10343,12 @@ footer.foot {
         }
         badge.className = "badge badge-err";
         badge.textContent = t("badgeError");
+        verifyBtn.disabled = true;
+      } else if (importBlocker) {
+        row.classList.add("warn");
+        detail.textContent = formatErr(importBlocker);
+        badge.className = "badge badge-warn";
+        badge.textContent = t("badgeBlocked");
         verifyBtn.disabled = true;
       } else if (!state.account || state.chainId === null) {
         setWaitingRow(detail, badge, t("revGateWaitWallet"));
@@ -10371,10 +10447,10 @@ footer.foot {
       sendBtn.disabled = !allowed;
       if (state.revealTxInFlight) {
         statusText.textContent = t("sendingStatus");
-      } else if (state.sentRevealTxHash) {
+      } else if (getRevealLockTxHash()) {
         statusText.textContent = t(isPrivacyOnly ? "revAlreadySentHintPrivacy" : "revAlreadySentHint", {
           file: getStep2FileLabel(rtx),
-          tx: state.sentRevealTxHash
+          tx: getRevealLockTxHash()
         });
       } else {
         statusText.textContent = "";
@@ -10409,6 +10485,10 @@ footer.foot {
       if ($("revealTrackerProgressBox")) $("revealTrackerProgressBox").classList.add("hidden");
       if ($("revealFinalizedBox")) $("revealFinalizedBox").classList.add("hidden");
       renderRevealTrackerUI();
+    }
+    function renderRevealTrackerAndGateUI() {
+      renderRevealTrackerUI();
+      renderRevealGateAndBroadcastUI();
     }
     function renderRevealTrackerUI() {
       renderTxTrackerCommon({
@@ -10470,6 +10550,15 @@ footer.foot {
           state.sentRevealTxHash = state.trackingRevealTxHash;
           renderRevealGateAndBroadcastUI();
         }
+        if (res.state === "finalized") {
+          state.finalizedStep2Txs.set(state.trackingRevealTxHash, {
+            key: getStep2FinalizedKey(state.parsedRevealTx),
+            data: state.parsedRevealTx.data,
+            chainId: String(state.parsedRevealTx.eth_chain_id)
+          });
+        } else {
+          forgetFinalizedStep2(state.trackingRevealTxHash, state.parsedRevealTx, res.state === "reorg");
+        }
         if (res.state === "finalized" || res.state === "reorg") {
           state.revealPollActive = false;
           clearStateTimer("revealPollTimer");
@@ -10483,6 +10572,9 @@ footer.foot {
         schedulePollTick("revealPollTimer", "revealPollActive", runSingleRevealPollTick, token);
       } catch (err) {
         if (token !== state.revealPollToken) return;
+        if (err && (err.reorg === true || err.permanentReceiptError === true)) {
+          forgetFinalizedStep2(state.trackingRevealTxHash, state.parsedRevealTx, err.reorg === true);
+        }
         handlePollTickError(err, {
           errorBoxId: "revealTrackerErrorBox",
           lastResultKey: "lastRevealPollResult",
@@ -10492,7 +10584,7 @@ footer.foot {
           sentHashKey: "sentRevealTxHash",
           trackingHashKey: "trackingRevealTxHash",
           onSentCleared: renderRevealGateAndBroadcastUI,
-          renderTracker: renderRevealTrackerUI,
+          renderTracker: renderRevealTrackerAndGateUI,
           tickFn: runSingleRevealPollTick,
           token
         });
@@ -10515,7 +10607,7 @@ footer.foot {
         resumeInputId: "resumeRevealTxHashInput",
         autoResumeHashKey: "lastAutoResumeRevealTxHash",
         tokenKey: "revealPollToken",
-        renderTracker: renderRevealTrackerUI,
+        renderTracker: renderRevealTrackerAndGateUI,
         tickFn: runSingleRevealPollTick
       });
     }
@@ -10544,6 +10636,7 @@ footer.foot {
       if (!rtx || !provider || !state.account || state.chainId !== rtx.eth_chain_id) return;
       if (state.account.toLowerCase() !== rtx.from_lower) return;
       if (getStaticProfileError(rtx, true)) return;
+      if (getStep2ImportBlocker(rtx)) return;
       const token = ++state.revealGateToken;
       state.revealGateStatus = "checking";
       state.revealGateInfo = null;
@@ -10649,7 +10742,8 @@ footer.foot {
           $("revealTxPaste").value = "";
           setRevealTx(null);
         }
-        renderWorkflowAndCard5LockUI();
+        renderRevealGateAndBroadcastUI();
+        maybeAutoVerifyResumeReveal();
       });
     }
     if ($("loadRevealTxPasteBtn")) {
@@ -10790,12 +10884,12 @@ footer.foot {
       } else if (fa.status === "would_conflict") {
         setBanner(
           "banner-danger",
-          "⚠ FIRST-ANCHOR CONFLICT WARNING (Non-Gating): this p_tag already has a DIFFERENT first anchor on-chain (prover " + rec.prover + ", block #" + rec.blockNumber.toString() + at + "). Sending this transaction will record an anchor conflict block on-chain and flag the claim for custodian manual_review (the contract itself never freezes or blocks anchoring). If you accidentally changed address/parameters, STOP now. If you are the real owner re-anchoring after a front-run, you may continue. This advisory NEVER blocks sending."
+          "⚠ FIRST-ANCHOR CONFLICT WARNING (Non-Gating): this p_tag already has a DIFFERENT first anchor on-chain (prover " + rec.prover + ", block #" + rec.blockNumber.toString() + at + "). Submitting a second different anchor cannot modify the original on-chain terms and may delay, suspend, or block processing (subject to the Verifier's published notice and rules). If you accidentally changed any address or parameter, STOP now and keep using your original Step 1 file. This advisory NEVER blocks sending."
         );
       } else if (fa.status === "already_conflicted") {
         setBanner(
           "banner-danger",
-          "⚠ ON-CHAIN ANCHOR CONFLICT ALREADY RECORDED (Non-Gating): first anchor prover " + rec.prover + " at block #" + rec.blockNumber.toString() + "; first conflict at block #" + rec.firstConflictBlock.toString() + at + ". Expect custodian manual_review if unsettled (post-settlement anchors after AuditBundle disclosure do not overturn a settled claim). A real owner may still re-anchor; this advisory NEVER blocks sending."
+          "⚠ ON-CHAIN ANCHOR CONFLICT ALREADY RECORDED (Non-Gating): first anchor prover " + rec.prover + " at block #" + rec.blockNumber.toString() + "; first conflict at block #" + rec.firstConflictBlock.toString() + at + ". Submitting another different anchor cannot modify the original on-chain terms and may further delay, suspend, or block processing (subject to the Verifier's published notice and rules). Do not submit a different anchor; keep using your original Step 1 file if replaying. This advisory NEVER blocks sending."
         );
       } else {
         banner.className = "banner banner-warn hidden";
