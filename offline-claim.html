@@ -385,49 +385,6 @@ textarea { resize: vertical; min-height: 68px; }
   border-top: 1px solid var(--border);
   padding-top: 18px;
 }
-.summary-strip {
-  background: var(--ok-bg);
-  border: 1px solid var(--ok-border);
-  border-radius: var(--radius);
-  padding: 12px 14px;
-  margin-bottom: 16px;
-  font-size: 13px;
-}
-.summary-strip h3 {
-  margin: 0 0 8px;
-  font-size: 14px;
-  color: var(--ok);
-}
-.kv-grid {
-  display: grid;
-  grid-template-columns: 150px 1fr;
-  gap: 6px 10px;
-  font-size: 12px;
-}
-.kv-grid .k { color: var(--text-muted); font-weight: 600; }
-.kv-grid .v { font-family: var(--mono); word-break: break-all; }
-@media (max-width: 600px) {
-  .kv-grid { grid-template-columns: 1fr; }
-}
-
-.target-table {
-  width: 100%;
-  border-collapse: collapse;
-  margin-top: 10px;
-  font-size: 12px;
-  background: #fff;
-  border-radius: 6px;
-  overflow: hidden;
-  border: 1px solid var(--ok-border);
-}
-.target-table th, .target-table td {
-  padding: 6px 8px;
-  text-align: left;
-  border-bottom: 1px solid #e2e8f0;
-  font-family: var(--mono);
-  word-break: break-all;
-}
-.target-table th { background: #f8fafc; font-family: var(--sans); font-weight: 600; color: var(--text-muted); }
 
 .card {
   border: 1px solid var(--border);
@@ -453,54 +410,125 @@ textarea { resize: vertical; min-height: 68px; }
 }
 .card-body { padding: 14px 15px; }
 
-.handoff-card {
-  border-color: #bfdbfe;
-  background: #f8fbff;
+.export-card {
+  border-color: var(--ok-border);
+  background: var(--surface);
+  box-shadow: 0 2px 6px rgba(15, 23, 42, 0.05);
 }
-.handoff-card .card-header {
-  background: var(--accent-soft);
-  border-bottom-color: #bfdbfe;
-  color: #1e3a8a;
+.export-card-header {
+  padding: 14px 16px;
+  background: var(--ok-bg);
+  border-bottom: 1px solid var(--ok-border);
 }
-.file-route-table {
-  width: 100%;
-  border-collapse: collapse;
-  margin: 8px 0 12px;
-  font-size: 12px;
-  background: #fff;
-  border: 1px solid var(--border);
-  border-radius: 6px;
-  overflow: hidden;
-}
-.file-route-table th, .file-route-table td {
-  padding: 7px 9px;
-  text-align: left;
-  border-bottom: 1px solid #e2e8f0;
-  vertical-align: top;
-}
-.file-route-table th {
-  background: var(--surface-alt);
+.export-card-header h3 {
+  margin: 0;
+  font-size: 16px;
   font-weight: 700;
+  color: #14532d;
+}
+.export-card-sub {
+  margin-top: 3px;
+  font-size: 13px;
+  color: #166534;
+}
+.export-list {
+  display: flex;
+  flex-direction: column;
+  gap: 12px;
+}
+.export-row {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  gap: 14px;
+  padding: 14px 16px;
+  border: 1px solid var(--border);
+  border-radius: 8px;
+  background: var(--surface-alt);
+}
+.export-row-left {
+  display: flex;
+  align-items: flex-start;
+  gap: 12px;
+  min-width: 0;
+  flex: 1;
+}
+.export-step-num {
+  width: 28px;
+  height: 28px;
+  border-radius: 999px;
+  background: var(--accent);
+  color: #fff;
+  font-size: 14px;
+  font-weight: 700;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  flex: none;
+  margin-top: 1px;
+}
+.export-step-num.step-2 {
+  background: var(--ok);
+}
+.export-meta {
+  min-width: 0;
+  flex: 1;
+}
+.export-title {
+  font-size: 14px;
+  font-weight: 700;
+  color: var(--text);
+}
+.export-filename {
+  margin-top: 3px;
+  font-family: var(--mono);
+  font-size: 13px;
+  font-weight: 600;
+  color: var(--accent);
+  word-break: break-all;
+}
+.export-desc {
+  margin-top: 4px;
+  font-size: 12px;
   color: var(--text-muted);
 }
-.file-route-table tr:last-child td { border-bottom: none; }
-.dest-pill {
-  display: inline-block;
-  padding: 2px 7px;
-  border-radius: 999px;
-  font-size: 11px;
-  font-weight: 700;
-  white-space: nowrap;
+.export-action {
+  flex: none;
 }
-.dest-online { background: var(--accent-soft); color: #1e40af; border: 1px solid #bfdbfe; }
-.dest-verifier { background: var(--ok-bg); color: var(--ok); border: 1px solid var(--ok-border); }
-.handoff-steps {
-  margin: 8px 0 0;
+@media (max-width: 680px) {
+  .export-row {
+    flex-direction: column;
+    align-items: stretch;
+  }
+  .export-action .btn {
+    width: 100%;
+    justify-content: center;
+  }
+}
+.next-steps-box {
+  margin-top: 16px;
+  padding-top: 14px;
+  border-top: 1px solid var(--border);
+}
+.next-steps-title {
+  margin: 0 0 8px;
+  font-size: 14px;
+  font-weight: 700;
+  color: var(--text);
+}
+.next-steps-list {
+  margin: 0;
   padding-left: 20px;
   font-size: 13px;
+  line-height: 1.6;
+  color: var(--text);
 }
-.handoff-steps li { margin-bottom: 6px; }
-.handoff-steps li:last-child { margin-bottom: 0; }
+.next-steps-list li {
+  margin-bottom: 6px;
+}
+.next-steps-list li:last-child {
+  margin-bottom: 0;
+}
 
 .code-box {
   background: #0f172a;
@@ -520,11 +548,6 @@ textarea { resize: vertical; min-height: 68px; }
   color: var(--text);
   border: 1px solid var(--border);
 }
-.seg-selector { color: #93c5fd; font-weight: 700; }
-.seg-tag { color: #fcd34d; }
-.seg-commit { color: #86efac; }
-.seg-abi { color: #94a3b8; }
-.seg-sig { color: #f9a8d4; }
 
 .btn-group {
   display: flex;
@@ -542,26 +565,6 @@ textarea { resize: vertical; min-height: 68px; }
 }
 .sub-label:first-child { margin-top: 0; }
 
-.locked-pill {
-  display: inline-block;
-  padding: 1px 7px;
-  border-radius: 999px;
-  font-size: 11px;
-  font-weight: 700;
-  font-family: var(--mono);
-  background: var(--ok-bg);
-  color: var(--ok);
-  border: 1px solid var(--ok-border);
-}
-.locked-summary {
-  font-weight: 700;
-  font-size: 14px;
-  color: var(--text);
-  display: flex;
-  align-items: center;
-  gap: 8px;
-  flex-wrap: wrap;
-}
 
 footer.foot {
   margin-top: 24px;
@@ -600,8 +603,8 @@ footer.foot {
         <label class="field-label" for="prepChain">Chain</label>
       </div>
       <select id="prepChain">
-        <option value="kaspa-mainnet">Kaspa Mainnet (kaspa-mainnet · m/44'/111111')</option>
-        <option value="btc-mainnet">Bitcoin Taproot Mainnet (btc-mainnet · m/86'/0')</option>
+        <option value="kaspa-mainnet">Kaspa</option>
+        <option value="btc-mainnet">Bitcoin (Taproot · bc1p...)</option>
       </select>
     </div>
 
@@ -610,21 +613,21 @@ footer.foot {
         <label class="field-label" for="refundAddrInput">Your New Refund Address</label>
       </div>
       <input type="text" id="refundAddrInput" autocomplete="off" spellcheck="false" placeholder="kaspa:q... or kaspa:p... (your new refund address)">
-      <div class="hint"><strong>Purpose:</strong> Refund address for any returned funds on the selected chain (independent new wallet, never from the old mnemonic).</div>
+      <div class="hint"><strong>Purpose:</strong> Refund address for any returned funds on the selected chain (<strong>independent new wallet, never from the old mnemonic</strong>).</div>
       <div id="refundAddrPreview"></div>
     </div>
 
     <div class="field">
       <div class="field-head">
-        <label class="field-label" for="proverEthAddrInput">Your Ethereum Sender Address</label>
+        <label class="field-label" for="proverEthAddrInput">Your New Ethereum Sender Address</label>
       </div>
-      <input type="text" id="proverEthAddrInput" required autocomplete="off" spellcheck="false" placeholder="0x... (your Ethereum address for sending the claim transactions)">
-      <div class="hint"><strong>Purpose:</strong> Ethereum address used to send both Step 1 and Step 2 transactions (0 ETH, gas only; standard self-custodied EOA, not a contract/EIP-7702/exchange address).</div>
+      <input type="text" id="proverEthAddrInput" required autocomplete="off" spellcheck="false" placeholder="0x... (your new Ethereum address for sending the claim transactions)">
+      <div class="hint"><strong>Purpose:</strong> Ethereum address used to send Step 1 and Step 2 transactions (<strong>independent new wallet, never from the old mnemonic</strong>; 0 ETH, gas fee only — use a normal personal wallet such as MetaMask or a hardware wallet, not an exchange or smart-contract wallet).</div>
       <div id="proverEthStatus"></div>
     </div>
 
     <div class="banner banner-warn" style="margin-top:-6px;margin-bottom:16px;">
-      <strong>For both addresses above:</strong> Keep their mnemonics and private keys <strong>strictly safe</strong>, and verify every character of both addresses — they are locked on-chain once anchored and cannot be changed.
+      <strong>For both addresses above:</strong> Both must come from an <strong>independent new wallet (never from your old mnemonic)</strong>. Keep their mnemonics and private keys <strong>strictly safe</strong>, and verify every character of both addresses — they are locked on-chain once anchored and cannot be changed.
     </div>
 
     <div class="field">
@@ -632,8 +635,8 @@ footer.foot {
         <span class="field-label" id="secretModeLabel">Key Input Mode</span>
       </div>
       <div class="mode-switch" role="tablist" aria-labelledby="secretModeLabel">
-        <button type="button" id="modeCoinXprvBtn" class="mode-btn active" data-secret-mode="coinXprv" role="tab" aria-selected="true" aria-controls="coinXprvModeSection">coin_xprv (Default · Recommended)</button>
-        <button type="button" id="modeMnemonicBtn" class="mode-btn" data-secret-mode="mnemonic" role="tab" aria-selected="false" aria-controls="mnemonicModeSection">BIP-39 Mnemonic (Optional)</button>
+        <button type="button" id="modeCoinXprvBtn" class="mode-btn active" data-secret-mode="coinXprv" role="tab" aria-selected="true" aria-controls="coinXprvModeSection">Single-Chain Key (coin_xprv · Recommended)</button>
+        <button type="button" id="modeMnemonicBtn" class="mode-btn" data-secret-mode="mnemonic" role="tab" aria-selected="false" aria-controls="mnemonicModeSection">Recovery Phrase (12–24 Words)</button>
       </div>
 
       <div id="coinXprvModeSection" role="tabpanel" aria-labelledby="modeCoinXprvBtn">
@@ -642,7 +645,7 @@ footer.foot {
           <button type="button" id="toggleCoinXprvVisBtn" class="btn btn-sm">Show</button>
         </div>
         <input type="password" id="coinXprvInput" autocomplete="off" data-1p-ignore="true" data-bwignore="true" data-lpignore="true" data-form-type="other" autocorrect="off" autocapitalize="off" spellcheck="false" placeholder="xprv... (single-chain key for Kaspa m/44'/111111')">
-        <div class="hint"><strong>Used to prove ownership of your compromised addresses.</strong> Paste only the single-chain extended private key for this chain (<code>m/44'/111111'</code> for Kaspa; <code>m/86'/0'</code> for BTC Taproot — not the master root key). <strong>Keep it strictly private.</strong></div>
+        <div class="hint"><strong>Used to prove ownership of your affected addresses.</strong> Paste only the single-chain extended private key for this chain (<code>m/44'/111111'</code> for Kaspa; <code>m/86'/0'</code> for BTC Taproot — not the master root key). <strong>Keep it strictly private.</strong></div>
         <div id="coinXprvStatus"></div>
         <div id="testCoinXprvNotice" class="badge badge-warn hidden">Notice: Public test coin_xprv detected (demo only). Never use for real claims!</div>
       </div>
@@ -676,15 +679,16 @@ footer.foot {
 
     <div class="field">
       <div class="field-head">
-        <label class="field-label" for="targetsInput">Compromised Address(es) to Claim (1–32, one per line)</label>
+        <label class="field-label" for="targetsInput">Affected Address(es) to Claim (1–32, one per line)</label>
       </div>
-      <textarea id="targetsInput" rows="3" autocomplete="off" autocorrect="off" autocapitalize="off" spellcheck="false" placeholder="kaspa:qq...&#10;kaspa:qq...:0'/0/0&#10;kaspa:qq..., 0'/0/0"></textarea>
-      <div class="hint"><strong>Affected addresses you are claiming</strong> (<code>kaspa:q...</code> or <code>bc1p...</code>), one per line — cannot be added later. Standard paths are auto-detected; append <code>:0'/0/0</code> only for custom paths.</div>
+      <textarea id="targetsInput" rows="3" autocomplete="off" autocorrect="off" autocapitalize="off" spellcheck="false" placeholder="kaspa:q... (one address per line)"></textarea>
+      <div class="hint"><strong>Affected addresses you are claiming</strong> (<code>kaspa:q...</code> or <code>bc1p...</code>), one per line — cannot be added later. Standard wallets are detected automatically.</div>
+      <div id="targetsStatus"></div>
     </div>
 
     <div class="field">
       <div class="field-head">
-        <label class="field-label" for="tipPctInput">Voluntary Tips (0–20%)</label>
+        <label class="field-label" for="tipPctInput">Voluntary White-Hat Tip (0–20%)</label>
       </div>
       <div class="tip-slider-box">
         <div class="tip-slider-row">
@@ -697,22 +701,22 @@ footer.foot {
           <span>20%</span>
         </div>
       </div>
-      <div class="hint">Optional tip preference (0–20%, default 10%) recorded on-chain; handling is subject to published rules.</div>
+      <div class="hint">Optional tip for the white-hat custodian and recovery team (0–20%, default 10% — you can set 0%). If returned, it is deducted from the returned amount (no upfront payment). Recorded on-chain; handling is subject to published rules.</div>
     </div>
 
     <div class="field">
       <div class="field-head">
-        <label class="field-label" for="privacyMessageInput">Encrypted Privacy Message (Optional · max 8,190 bytes)</label>
+        <label class="field-label" for="privacyMessageInput">Optional Private Note for the Verifier (Encrypted)</label>
         <span id="privacyMsgByteCounter" class="hint" style="margin:0;font-family:var(--mono);">0 / 8190 bytes</span>
       </div>
       <textarea id="privacyMessageInput" rows="3" autocomplete="off" autocorrect="off" autocapitalize="off" spellcheck="false" placeholder="Optional private contact info or note for the Verifier (leave blank to omit)"></textarea>
-      <div class="hint"><strong>Optional private note or contact info for the Verifier</strong> (leave blank if not needed). Encrypted and attached to your Step 2 file — ciphertext is written permanently to Ethereum and cannot be deleted, so include only necessary info and <strong>never paste mnemonics, private keys, or unnecessary personal data</strong>.</div>
+      <div class="hint"><strong>Optional private note or contact info for the Verifier</strong> (leave blank if not needed). Encrypted and included in File 2 — the encrypted record is permanent on Ethereum and cannot be deleted, so <strong>never paste recovery phrases, private keys, or unnecessary personal details</strong>.</div>
       <div id="privacyMsgStatus"></div>
     </div>
 
     <div class="field">
       <div class="field-head">
-        <label class="field-label" for="waiverText">Legal Waiver (Anchored On-Chain in Plaintext)</label>
+        <label class="field-label" for="waiverText">Legal Waiver (Recorded Publicly On-Chain)</label>
       </div>
       <div id="waiverText" class="code-box light" style="font-family:var(--sans);font-size:13px;line-height:1.6;padding:12px 14px;white-space:pre-wrap;word-break:break-word;margin:0;" aria-readonly="true">I voluntarily request white-hat custody return to the designated refund address, accept the published notice, arbitration, and tip rules, and upon settlement irrevocably waive any further legal claims, actions, or recourse against the custodian and operators arising from this custody and return.</div>
       <div class="hint">Recorded verbatim on-chain in plaintext along with your claimed addresses, refund address, and tip preference. Your key and derivation paths are never written in plaintext.</div>
@@ -725,7 +729,7 @@ footer.foot {
 
     <label class="check-box">
       <input type="checkbox" id="clearedConfirm">
-      <span>I confirm that: (1) ALL funds across every coin, account, and passphrase under my old recovery phrase have been emptied and the old wallet is retired; (2) I understand every private key and address history for the selected chain under my old recovery phrase may become public and my old wallet must never be used again; (3) I will keep my recovery phrase and private keys strictly private and will submit Step 1 once and Step 2 once; and (4) my Refund Address and Ethereum Sender Address come from secure wallets and I accept the permanent on-chain record and AS IS disclaimer above.</span>
+      <span>I confirm that: (1) ALL funds across every coin, account, and passphrase under my old recovery phrase have been emptied and the old wallet is retired; (2) I understand every private key and address history for the selected chain under my old recovery phrase may become public and my old wallet must never be used again; (3) I will keep my recovery phrase and private keys strictly private and will submit Step 1 once and Step 2 once; and (4) my New Refund Address and New Ethereum Sender Address both come from independent new wallets (never from the old mnemonic) and I accept the permanent on-chain record and AS IS disclaimer above.</span>
     </label>
 
     <div class="action-bar">
@@ -738,157 +742,57 @@ footer.foot {
     <div id="prepErrorBox" class="alert-error hidden"></div>
 
     <div id="prepResults" class="results-section hidden">
-      <div id="payoutCoverageWarnBanner" class="banner banner-warn hidden"></div>
-      <div class="summary-strip">
-        <h3 id="resSummaryTitle">Local Verification Passed: All targets matched &amp; refund address passed bounded old-wallet isolation check</h3>
-        <div class="kv-grid">
-          <div class="k">eth_chain_id</div><div class="v" id="resEthChainId"></div>
-          <div class="k">VERIFIER_CONTRACT_ADDR</div><div class="v" id="resVerifierContractAddr"></div>
-          <div class="k hidden" id="resPrivacyPubkeyKey">PRIVACY_PUBKEY (32B)</div><div class="v hidden" id="resPrivacyPubkey"></div>
-          <div class="k hidden" id="resPrivacyMsgStatusKey">Encrypted Privacy Message (privacy_b64)</div><div class="v hidden" id="resPrivacyMsgStatus"></div>
-          <div class="k">coin_root_id</div><div class="v" id="resCoinRootId"></div>
-          <div class="k">P_tag (20B EIP-55)</div><div class="v" id="resPTag"></div>
-          <div class="k">commit (32B)</div><div class="v" id="resCommit"></div>
-          <div class="k">sig (65B ECDSA)</div><div class="v" id="resAnchorSig"></div>
-          <div class="k">Ethereum Sender Address (from)</div><div class="v" id="resProverEthAddr"></div>
-          <div class="k">affected_addrs</div><div class="v" id="resAffectedAddrs"></div>
-          <div class="k">Refund Address (refund_addr)</div><div class="v" id="resRefundAddr"></div>
-          <div class="k">tip_pct</div><div class="v" id="resTipPct"></div>
-          <div class="k">waiver</div><div class="v" id="resWaiver" style="font-family:var(--sans);white-space:pre-wrap;word-break:break-word;"></div>
-        </div>
-        <table class="target-table">
-          <thead>
-            <tr>
-              <th>Target Address K</th>
-              <th>Relative Path (rel_path)</th>
-              <th>Check</th>
-            </tr>
-          </thead>
-          <tbody id="resTargetsTbody"></tbody>
-        </table>
-        <div id="outOfWindowRelPathWarn" class="banner banner-warn hidden" style="margin-top:10px;"></div>
-      </div>
-
-      <!-- HANDOFF GUIDE: OFFLINE -> ONLINE DAPP (STEP 2 + STEP 3) -->
-      <div class="card handoff-card">
-        <div class="card-header">
-          <h3>Next Steps: Offline Export → Online Anchor → Online Reveal</h3>
+      <div class="card export-card">
+        <div class="export-card-header">
+          <h3>✓ Your 2 Claim Files Are Ready</h3>
+          <div class="export-card-sub">Export both files below to a USB drive without renaming them, then follow the steps underneath.</div>
         </div>
         <div class="card-body">
-          <div class="sub-label">Exported Files (Do NOT rename — <code>online-anchor.html</code> strictly verifies exact filenames)</div>
-          <table class="file-route-table">
-            <thead>
-              <tr>
-                <th>File</th>
-                <th>Step</th>
-                <th>Usage</th>
-              </tr>
-            </thead>
-            <tbody>
-              <tr>
-                <td class="mono"><strong id="handoffAnchorFilename">1-anchor-&lt;chain&gt;-&lt;commit8&gt;.json</strong></td>
-                <td><span class="dest-pill dest-online">online-anchor.html · Card 1 (Step 1 Anchor)</span></td>
-                <td>Load <strong>FIRST</strong> on your online device to broadcast the 0 ETH <code>anchor</code> tx (contains zero secrets).</td>
-              </tr>
-              <tr>
-                <td class="mono"><strong id="handoffRevealFilename">2-reveal-&lt;chain&gt;-&lt;commit8&gt;.json</strong></td>
-                <td><span class="dest-pill dest-verifier">online-anchor.html · Card 5 (Step 2 Reveal)</span></td>
-                <td>Load <strong>ONLY AFTER</strong> Step 1 reaches <strong>Ethereum Finalized + 64-block delay</strong> (~13 min), using the exact same Ethereum Sender Address.</td>
-              </tr>
-            </tbody>
-          </table>
-
-          <div class="banner banner-warn" style="margin:8px 0 10px;">
-            <strong>Do NOT rename exported files:</strong> Keep the exact filenames exported below (no custom names or duplicate <code>(1)</code> suffixes), otherwise the online broadcast tool will reject them to prevent sending the wrong file or wrong step.
-          </div>
-
-          <div class="sub-label">Handoff Checklist</div>
-          <ol class="handoff-steps">
-            <li><strong>Download &amp; power off:</strong> Save both <code>1-anchor-*.json</code> and <code>2-reveal-*.json</code> to USB without renaming them, then immediately close this page and <strong>power off</strong> the air-gapped device to clear memory.</li>
-            <li><strong>Step 1 — Broadcast Anchor (<code>1-anchor-*.json</code>):</strong> Open <code>online-anchor.html</code> online, load <code>1-anchor-*.json</code> in Card 1 (never private keys/mnemonics), connect your Ethereum Sender Address, and send the 0 ETH anchor tx.</li>
-            <li><strong>Wait for finality:</strong> Wait for Ethereum <strong>Finalized</strong> AND the contract's <strong>64-block delay</strong> (~13 min).</li>
-            <li><strong>Step 2 — Broadcast Reveal (<code>2-reveal-*.json</code>):</strong> From the <strong>exact same Ethereum Sender Address</strong>, load <code>2-reveal-*.json</code> into Card 5 of <code>online-anchor.html</code> and send the 0 ETH <code>submitMessage</code> tx. Save <code>eth_txid</code> / <code>eth_block_hash</code> for your personal records.</li>
-          </ol>
-        </div>
-      </div>
-
-      <!-- CARD 1: STEP 1 ANCHOR TX -->
-      <div class="card">
-        <div class="card-header">
-          <h3 id="resAnchorCardTitle">1. On-Chain Anchor Tx (1-anchor-*.json)</h3>
-          <div class="btn-group" style="margin:0;">
-            <button type="button" class="btn btn-sm" id="dlEthTxBtn">Download 1-anchor-*.json</button>
-          </div>
-        </div>
-        <div class="card-body">
-          <div class="sub-label">Ethereum Chain ID (eth_chain_id)</div>
-          <div class="code-box light" style="margin:0;" id="resEthChainIdCard"></div>
-
-          <div class="sub-label">From (Ethereum Sender Address — must match exactly)</div>
-          <div class="input-row">
-            <div class="code-box light" style="flex:1;margin:0;" id="resEthFrom"></div>
-            <button type="button" class="btn btn-sm" data-copy-target="resEthFrom">Copy</button>
-          </div>
-
-          <div class="sub-label">To (VERIFIER_CONTRACT_ADDR · SocCoinInbox)</div>
-          <div class="input-row">
-            <div class="code-box light" style="flex:1;margin:0;" id="resEthTo"></div>
-            <button type="button" class="btn btn-sm" data-copy-target="resEthTo">Copy</button>
-          </div>
-
-          <div class="sub-label">Value</div>
-          <div class="code-box light" style="margin:0;">0 ETH (0x0)</div>
-
-          <div class="sub-label" id="resEthDataLabel">Contract Calldata (anchor(address,bytes32,string,bytes) = 0x4437220f)</div>
-          <div class="code-box" id="resCalldataHtml"></div>
-          <div class="hidden" id="resCalldataRaw"></div>
-          <div class="btn-group">
-            <button type="button" class="btn btn-sm" id="copyCalldataBtn" data-copy-target="resCalldataRaw">Copy Calldata (0x...)</button>
-          </div>
-          <div class="hint" id="resCard1Hint"></div>
-        </div>
-      </div>
-
-      <!-- CARD 2: STEP 2 ON-CHAIN REVEAL (SocCoinInbox.submitMessage / 2-reveal-*.json) -->
-      <div class="card">
-        <div class="card-header">
-          <h3 id="resRevealCardTitle">2. On-Chain Encrypted Reveal Tx (2-reveal-*.json · After Finalized)</h3>
-          <div class="btn-group" style="margin:0;">
-            <button type="button" class="btn btn-sm" id="dlRevealTxBtn">Download 2-reveal-*.json</button>
-            <button type="button" class="btn btn-sm" data-copy-target="resRevealTxJson">Copy 2-reveal-*.json</button>
-          </div>
-        </div>
-        <div class="card-body">
-          <div class="banner banner-warn"><strong>Wait before Step 2:</strong> Do not send <code>2-reveal-*.json</code> until Step 1 has reached <strong>Ethereum Finalized + 64 blocks</strong> (~13 min), and send it from the <strong>exact same Ethereum Sender Address</strong>. Re-sending the exact same file is safe if a transaction gets stuck, but sending a second different Step 2 file cannot change your terms and may delay, suspend, or block processing. Do not rename the file.</div>
-          <div id="resRevealPrivacyBadge" style="margin-bottom:8px;"></div>
-          <div class="sub-label" id="resRevealTxJsonLabel">2-reveal-*.json (12 fields · 0 ETH · submitMessage(address,bytes32,string,bytes) = 0x0deda8fe · zero plaintext secrets)</div>
-          <div class="code-box light" id="resRevealTxJson"></div>
-
-          <details style="margin-top:12px;">
-            <summary style="cursor:pointer;font-size:13px;color:var(--text-muted);">Optional Raw Ciphertext Backups (Archival Only — Never Upload to online-anchor.html)</summary>
-            <div class="sub-label">backup-reveal-ciphertext-*.enc / .b64 (RFC 9180 HPKE · Base64)</div>
-            <div class="code-box" id="resRevealB64"></div>
-            <div class="btn-group">
-              <button type="button" class="btn btn-sm" data-copy-target="resRevealB64">Copy Base64</button>
-              <button type="button" class="btn btn-sm" id="dlRevealBinBtn">Download backup-reveal-ciphertext-*.enc (Binary)</button>
-              <button type="button" class="btn btn-sm" id="dlRevealB64Btn">Download backup-reveal-ciphertext-*.b64 (Text)</button>
-            </div>
-            <div id="resPrivacyBackupBlock" class="hidden" style="margin-top:14px;">
-              <div class="sub-label">backup-private-msg-ciphertext-*.enc / .b64 (PRIVACY_PUBKEY · Base64)</div>
-              <div class="code-box" id="resPrivacyB64"></div>
-              <div class="btn-group">
-                <button type="button" class="btn btn-sm" data-copy-target="resPrivacyB64">Copy Base64</button>
-                <button type="button" class="btn btn-sm" id="dlPrivacyBinBtn">Download backup-private-msg-ciphertext-*.enc (Binary)</button>
-                <button type="button" class="btn btn-sm" id="dlPrivacyB64Btn">Download backup-private-msg-ciphertext-*.b64 (Text)</button>
+          <div class="export-list">
+            <div class="export-row">
+              <div class="export-row-left">
+                <span class="export-step-num" aria-hidden="true">1</span>
+                <div class="export-meta">
+                  <div class="export-title">File 1 (Upload First)</div>
+                  <div class="export-filename" id="handoffAnchorFilename">1-anchor-&lt;chain&gt;-&lt;commit8&gt;.json</div>
+                  <div class="export-desc">Step 1 file — upload this one first in Card 1 of <code>online-anchor.html</code>.</div>
+                </div>
+              </div>
+              <div class="export-action">
+                <button type="button" class="btn btn-primary" id="dlEthTxBtn">Export 1-anchor-*.json</button>
               </div>
             </div>
-          </details>
-          <div class="hint">Save both JSON files without renaming them and power off immediately to clear memory. Broadcast via <code>online-anchor.html</code> only after Step 1 is Finalized + 64 blocks.</div>
-        </div>
-      </div>
 
-      <div class="banner banner-ok">
-        <strong>Locked Once Submitted:</strong> Your refund address, claimed addresses, tip preference, and waiver cannot be changed after Step 1 is submitted. Save both exported files without renaming them (and note any custom path shown above for your records), then close this page and power off the offline computer.
+            <div class="export-row">
+              <div class="export-row-left">
+                <span class="export-step-num step-2" aria-hidden="true">2</span>
+                <div class="export-meta">
+                  <div class="export-title">File 2 (Upload Second, after ~13–15 min)</div>
+                  <div class="export-filename" id="handoffRevealFilename">2-reveal-&lt;chain&gt;-&lt;commit8&gt;.json</div>
+                  <div class="export-desc">Step 2 file — upload this one in Card 5 of <code>online-anchor.html</code> only after Step 1 finishes waiting.</div>
+                  <div id="resRevealPrivacyBadge" class="hidden" style="margin-top:4px;"></div>
+                </div>
+              </div>
+              <div class="export-action">
+                <button type="button" class="btn btn-primary" id="dlRevealTxBtn">Export 2-reveal-*.json</button>
+              </div>
+            </div>
+          </div>
+
+          <div class="banner banner-warn" style="margin:12px 0 0;">
+            <strong>Do not rename either file</strong> — <code>online-anchor.html</code> checks the exact filenames (no custom names or <code>(1)</code> suffixes) to prevent uploading the wrong file at the wrong step.
+          </div>
+
+          <div class="next-steps-box">
+            <h4 class="next-steps-title">What to Do Next</h4>
+            <ol class="next-steps-list">
+              <li><strong>Close &amp; power off this offline computer</strong> right after exporting both files to your USB drive (clears your recovery phrase / key from memory).</li>
+              <li><strong>Open <code>online-anchor.html</code> on an online computer</strong> with your USB drive plugged in.</li>
+              <li><strong>Upload File 1 (<code>1-anchor-*.json</code>) first</strong> in <strong>Card 1</strong> of <code>online-anchor.html</code>, connect your New Ethereum Sender Address wallet, and confirm the transaction (0 ETH, gas fee only).</li>
+              <li><strong>Wait ~13–15 minutes, then upload File 2 (<code>2-reveal-*.json</code>):</strong> Once <code>online-anchor.html</code> says Step 1 is confirmed and ready (Ethereum Finalized + 64 blocks, ~13–15 min), upload File 2 in <strong>Card 5</strong> using your <strong>exact same New Ethereum Sender Address</strong> and confirm the transaction (0 ETH, gas fee only).</li>
+            </ol>
+          </div>
+        </div>
       </div>
     </div>
   </section>
@@ -896,10 +800,10 @@ footer.foot {
   <!-- OPTIONAL SECONDARY SECTION: STANDALONE PRIVATE MESSAGE TX -->
   <section id="panelStandalonePrivacy" class="panel">
     <details>
-      <summary style="cursor:pointer;font-weight:700;font-size:14px;">Standalone Encrypted Privacy Message (Optional · Post-Reveal Follow-up)</summary>
+      <summary style="cursor:pointer;font-weight:700;font-size:14px;">Send a Follow-Up Private Message Later (Optional — Only After Step 2)</summary>
       <div style="margin-top:12px;">
         <div class="banner banner-warn">
-          <strong>Purpose:</strong> Generate a follow-up <code>3-private-msg-&lt;chain&gt;-&lt;commit8&gt;.json</code> (<code>private_message</code>, encrypted to <code>PRIVACY_PUBKEY</code>, no <code>coin_xprv</code> or mnemonic) bound to an existing <code>ref_commit</code>, then broadcast it in Card 5 of <code>online-anchor.html</code> without renaming the file. Reuses chain, Ethereum Sender Address, and the active key input (<code>coin_xprv</code> or optional BIP-39 mnemonic) from above, plus the Verifier parameters below.
+          <strong>When to use this:</strong> Only if you need to send an additional encrypted note after completing Step 2. Export <code>3-private-msg-*.json</code> below (do not rename it) and upload it in <strong>Card 5</strong> of <code>online-anchor.html</code> using the same Ethereum wallet.
         </div>
 
         <div class="field">
@@ -930,26 +834,27 @@ footer.foot {
         <div id="standalonePrivacyErrorBox" class="alert-error hidden"></div>
 
         <div id="standalonePrivacyResults" class="results-section hidden">
-          <div class="card">
-            <div class="card-header">
-              <h3 id="resStandalonePrivacyCardTitle">3. Standalone Privacy Message Tx (3-private-msg-*.json)</h3>
-              <div class="btn-group" style="margin:0;">
-                <button type="button" class="btn btn-sm" id="dlStandalonePrivacyTxBtn">Download 3-private-msg-*.json</button>
-                <button type="button" class="btn btn-sm" data-copy-target="resStandalonePrivacyTxJson">Copy JSON</button>
-              </div>
+          <div class="card export-card">
+            <div class="export-card-header">
+              <h3>✓ Your Follow-Up Private Message File Is Ready</h3>
+              <div class="export-card-sub">Export the file below to a USB drive without renaming it, then upload it in Card 5 of <code>online-anchor.html</code>.</div>
             </div>
             <div class="card-body">
-              <div class="sub-label" id="resStandalonePrivacyTxJsonLabel">3-private-msg-*.json (13 fields · 0 ETH · submitMessage · zero plaintext secrets · do NOT rename)</div>
-              <div class="code-box light" id="resStandalonePrivacyTxJson"></div>
-              <details style="margin-top:10px;">
-                <summary style="cursor:pointer;font-size:13px;color:var(--text-muted);">Optional Raw Ciphertext Backup (Archival Only — Never Upload to online-anchor.html)</summary>
-                <div class="code-box" id="resStandalonePrivacyB64"></div>
-                <div class="btn-group">
-                  <button type="button" class="btn btn-sm" data-copy-target="resStandalonePrivacyB64">Copy Base64</button>
-                  <button type="button" class="btn btn-sm" id="dlStandalonePrivacyBinBtn">Download backup-followup-private-msg-*.enc (Binary)</button>
-                  <button type="button" class="btn btn-sm" id="dlStandalonePrivacyB64Btn">Download backup-followup-private-msg-*.b64 (Text)</button>
+              <div class="export-list">
+                <div class="export-row">
+                  <div class="export-row-left">
+                    <span class="export-step-num step-2" aria-hidden="true">3</span>
+                    <div class="export-meta">
+                      <div class="export-title">Follow-Up Private Message File</div>
+                      <div class="export-filename" id="handoffStandalonePrivacyFilename">3-private-msg-&lt;chain&gt;-&lt;commit8&gt;.json</div>
+                      <div class="export-desc">Upload this file in <strong>Card 5</strong> of <code>online-anchor.html</code> using the same Ethereum wallet — do not rename it.</div>
+                    </div>
+                  </div>
+                  <div class="export-action">
+                    <button type="button" class="btn btn-primary" id="dlStandalonePrivacyTxBtn">Export 3-private-msg-*.json</button>
+                  </div>
                 </div>
-              </details>
+              </div>
             </div>
           </div>
         </div>
@@ -957,53 +862,6 @@ footer.foot {
     </details>
   </section>
 
-  <section id="panelVerifierConfig" class="panel">
-    <div class="locked-summary">
-      <span>VERIFIER CONFIG (LOCKED)</span>
-      <span class="locked-pill">LOCKED</span>
-    </div>
-    <div style="margin-top:12px;">
-      <div class="banner banner-ok" style="margin-bottom:14px;">
-        <strong>Production Release Configuration:</strong> Verifier parameters were injected at build time from a validated <code>verifier-profile.json</code> and locked read-only. Start Block: <code>#26654597</code> · Runtime Codehash: <code>0x835fa6966dd76ef8ab5296f449a6bc761257ee7cb1f7d377028fa9ff76dced5c</code>
-      </div>
-      <div class="grid-2">
-        <div class="field">
-          <div class="field-head">
-            <label class="field-label" for="verifierPubkey">Verifier Encryption Pubkey (VERIFIER_PUBKEY · 32B X25519)</label>
-          </div>
-          <input type="text" id="verifierPubkey" value="69b37924f1a94df986ecc14e6106deea7085f8d4eec90c68600cf6f818a42130" readonly disabled autocomplete="off" spellcheck="false" style="background: var(--surface-alt); color: var(--text-muted); cursor: not-allowed;">
-          <div class="hint">Encrypts <code>reveal.enc</code> (RFC 9180 HPKE). Cross-checked against on-chain <code>verifierPubkey()</code> by <code>online-anchor.html</code>.</div>
-          <div id="verifierPubStatus"></div>
-        </div>
-        <div class="field">
-          <div class="field-head">
-            <label class="field-label" for="verifierContractAddr">Verifier Inbox Contract (VERIFIER_CONTRACT_ADDR · Locked)</label>
-          </div>
-          <input type="text" id="verifierContractAddr" value="0x6360C160d640C29Ff2bE35b1B10A15Df4cB5F419" readonly disabled required autocomplete="off" spellcheck="false" style="background: var(--surface-alt); color: var(--text-muted); cursor: not-allowed;">
-          <div class="hint">Deployed <code>SocCoinInbox</code> address (<code>to</code> target, bound into <code>commit</code> and EIP-712 signatures).</div>
-          <div id="verifierContractStatus"></div>
-        </div>
-      </div>
-      <div class="grid-2">
-        <div class="field">
-          <div class="field-head">
-            <label class="field-label" for="privacyPubkey">Verifier Privacy Pubkey (PRIVACY_PUBKEY · 32B X25519)</label>
-          </div>
-          <input type="text" id="privacyPubkey" value="2ee46a1e14076dbf3e1d28d9875b702caebe14fed7b0ce00a88caf1ec1f2c76d" readonly disabled autocomplete="off" spellcheck="false" style="background: var(--surface-alt); color: var(--text-muted); cursor: not-allowed;">
-          <div class="hint">Separate public key for optional encrypted privacy messages (must differ from <code>VERIFIER_PUBKEY</code>).</div>
-          <div id="privacyPubStatus"></div>
-        </div>
-        <div class="field">
-          <div class="field-head">
-            <label class="field-label" for="ethChainIdInput">Ethereum Chain ID (eth_chain_id · Locked #1 Mainnet)</label>
-          </div>
-          <input type="text" id="ethChainIdInput" inputmode="numeric" value="1" readonly disabled required autocomplete="off" spellcheck="false" style="background: var(--surface-alt); color: var(--text-muted); cursor: not-allowed;">
-          <div class="hint">Locked to <code>eth_chain_id = 1</code> from the published Verifier profile.</div>
-          <div id="ethChainIdStatus"></div>
-        </div>
-      </div>
-    </div>
-  </section>
 
   <footer class="foot">
     Offline Claim Tool · For physically air-gapped offline use only · Verify file SHA-256 before use
@@ -8639,7 +8497,7 @@ zoo`.split("\n"));
 </script>
 <!-- VENDOR:END -->
 
-<!-- APP:BEGIN sha256=8c6e05eb159aeef50f881d435718475dbd30d1759afebf00a1a18bd0fe45700f -->
+<!-- APP:BEGIN sha256=0220159dbab0e19a1994a8798317490bd9cea960c86aef19a83f0506d9782d19 -->
 <script>
 /*!
  * SOC-COIN-v1 first-party application bundle for offline-claim.html (unminified, deterministic build)
@@ -12985,9 +12843,141 @@ zoo`.split("\n"));
       msgJson
     );
   }
+  var MAX_TARGET_LINES_TO_INSPECT = 256;
+  function parseTargetLine(line) {
+    let addrStr, relPathStr = null;
+    const commaIdx = line.indexOf(",");
+    if (commaIdx !== -1) {
+      addrStr = line.slice(0, commaIdx).trim();
+      const afterComma = line.slice(commaIdx + 1).trim();
+      if (!afterComma) {
+        throw new Error("Empty derivation path after ',' separator");
+      }
+      relPathStr = afterComma;
+    } else {
+      const colonStart = line.toLowerCase().startsWith("kaspa:") ? 6 : 0;
+      const colonIdx = line.indexOf(":", colonStart);
+      if (colonIdx !== -1) {
+        addrStr = line.slice(0, colonIdx).trim();
+        const afterColon = line.slice(colonIdx + 1).trim();
+        if (!afterColon) {
+          throw new Error("Empty derivation path after ':' separator");
+        }
+        relPathStr = afterColon;
+      } else {
+        const parts = line.split(/\s+/);
+        addrStr = parts[0];
+        relPathStr = parts.length > 1 ? parts.slice(1).join(" ").trim() : null;
+      }
+    }
+    return { addrStr, relPathStr };
+  }
+  function validateTargetsInput(chain, rawText, rawRefundAddr) {
+    const text = typeof rawText === "string" ? rawText : "";
+    const rawLines = text.split(/\r?\n/);
+    const items = [];
+    for (let i = 0; i < rawLines.length; i++) {
+      const trimmed = rawLines[i].trim();
+      if (!trimmed) continue;
+      items.push({ lineNo: i + 1, line: trimmed });
+    }
+    if (items.length === 0) {
+      return { empty: true, ok: false, count: 0, chain: null, errors: [] };
+    }
+    let info;
+    try {
+      info = getChainInfo(chain);
+    } catch (err) {
+      return {
+        empty: false,
+        ok: false,
+        count: items.length,
+        chain: null,
+        errors: [{ lineNo: null, message: err && err.message ? err.message : String(err) }]
+      };
+    }
+    let refundSpkHex = null;
+    const trimmedRefund = typeof rawRefundAddr === "string" ? rawRefundAddr.trim() : "";
+    if (trimmedRefund) {
+      try {
+        refundSpkHex = bytesToHex(decodePayoutAddressToSpk(info.name, trimmedRefund));
+      } catch (_) {
+        refundSpkHex = null;
+      }
+    }
+    const errors = [];
+    if (items.length > MAX_TARGETS) {
+      errors.push({
+        lineNo: null,
+        message: "Too many target addresses (" + items.length + "); maximum is " + MAX_TARGETS + " per claim."
+      });
+      if (items.length > MAX_TARGET_LINES_TO_INSPECT) {
+        return {
+          empty: false,
+          ok: false,
+          count: items.length,
+          chain: info.name,
+          errors
+        };
+      }
+    }
+    const seenSpkToLine = /* @__PURE__ */ new Map();
+    for (let i = 0; i < items.length; i++) {
+      const { lineNo, line } = items[i];
+      let parsedLine;
+      try {
+        parsedLine = parseTargetLine(line);
+      } catch (err) {
+        errors.push({ lineNo, message: err && err.message ? err.message : String(err) });
+        continue;
+      }
+      const { addrStr, relPathStr } = parsedLine;
+      if (!addrStr) {
+        errors.push({ lineNo, message: "Empty target address" });
+        continue;
+      }
+      let spk;
+      try {
+        spk = decodeTargetAddressToSpk(info.name, addrStr);
+      } catch (err) {
+        errors.push({ lineNo, message: err && err.message ? err.message : String(err) });
+        continue;
+      }
+      const spkHex = bytesToHex(spk);
+      const dupLine = seenSpkToLine.get(spkHex);
+      if (dupLine !== void 0) {
+        errors.push({
+          lineNo,
+          message: "Duplicate target address (same as line " + dupLine + ")"
+        });
+      } else {
+        seenSpkToLine.set(spkHex, lineNo);
+        if (refundSpkHex !== null && spkHex === refundSpkHex) {
+          errors.push({
+            lineNo,
+            message: "Matches your Refund Address (must differ from refund address)"
+          });
+        }
+      }
+      if (relPathStr !== null) {
+        try {
+          parseRelPath(info.name, relPathStr);
+        } catch (err) {
+          errors.push({ lineNo, message: err && err.message ? err.message : String(err) });
+        }
+      }
+    }
+    return {
+      empty: false,
+      ok: errors.length === 0,
+      count: items.length,
+      chain: info.name,
+      errors
+    };
+  }
   function normalizeTargetEntries(chain, rawTargets) {
     if (!Array.isArray(rawTargets) || rawTargets.length === 0) {
-      throw new Error("At least one compromised target address K is required");
+      throw new Error("At least one affected target address K is required");
     }
     const nonEmptyItems = [];
     for (let i = 0; i < rawTargets.length; i++) {
@@ -13003,7 +12993,7 @@ zoo`.split("\n"));
       }
     }
     if (nonEmptyItems.length === 0) {
-      throw new Error("At least one compromised target address K is required");
+      throw new Error("At least one affected target address K is required");
     }
     if (nonEmptyItems.length > MAX_TARGETS) {
       throw new Error(
@@ -13017,30 +13007,12 @@ zoo`.split("\n"));
       const origIdx = nonEmptyItems[i].index;
       let addrStr, relPathStr = null;
       if (typeof item === "string") {
-        const line = item;
-        const commaIdx = line.indexOf(",");
-        if (commaIdx !== -1) {
-          addrStr = line.slice(0, commaIdx).trim();
-          const afterComma = line.slice(commaIdx + 1).trim();
-          if (!afterComma) {
-            throw new Error("Empty derivation path after ',' separator in target entry: " + line);
-          }
-          relPathStr = afterComma;
-        } else {
-          const colonStart = line.toLowerCase().startsWith("kaspa:") ? 6 : 0;
-          const colonIdx = line.indexOf(":", colonStart);
-          if (colonIdx !== -1) {
-            addrStr = line.slice(0, colonIdx).trim();
-            const afterColon = line.slice(colonIdx + 1).trim();
-            if (!afterColon) {
-              throw new Error("Empty derivation path after ':' separator in target entry: " + line);
-            }
-            relPathStr = afterColon;
-          } else {
-            const parts = line.split(/\s+/);
-            addrStr = parts[0];
-            relPathStr = parts.length > 1 ? parts.slice(1).join(" ").trim() : null;
-          }
+        try {
+          const parsedLine = parseTargetLine(item);
+          addrStr = parsedLine.addrStr;
+          relPathStr = parsedLine.relPathStr;
+        } catch (err) {
+          throw new Error((err && err.message ? err.message : String(err)) + " in target entry: " + item);
         }
       } else {
         addrStr = (item.address || "").trim();
@@ -13092,7 +13064,7 @@ zoo`.split("\n"));
       for (let i = 0; i < entries.length; i++) {
         const e = entries[i];
         if (e.spkHex === payoutSpkHex) {
-          throw new Error("REFUND_ADDR must differ from every compromised target address K");
+          throw new Error("REFUND_ADDR must differ from every affected target address K");
         }
         if (e.explicitRelPath) {
           const parsed = parseRelPath(chain, e.explicitRelPath);
@@ -13769,7 +13741,7 @@ zoo`.split("\n"));
       ethChainIdValidPrefix: "✓ Valid eth_chain_id = ",
       ethChainIdMainnetNote: " (Ethereum Mainnet)",
       verifierPubValid: "✓ Valid 32-byte X25519 pubkey (offline RFC 9180 HPKE key)",
-      verifierPubSwappedErr: "✗ This looks like a 20-byte Ethereum address (0x...), not a 32-byte X25519 pubkey. Paste it into VERIFIER_CONTRACT_ADDR (or Your Ethereum Sender Address); this field expects 64 hex chars.",
+      verifierPubSwappedErr: "✗ This looks like a 20-byte Ethereum address (0x...), not a 32-byte X25519 pubkey. Paste it into VERIFIER_CONTRACT_ADDR (or Your New Ethereum Sender Address); this field expects 64 hex chars.",
       verifierContractRequiredHint: "⚠ Required: enter the Verifier's published SocCoinInbox contract address (VERIFIER_CONTRACT_ADDR)",
       verifierContractValidPrefix: "✓ Valid EIP-55 contract address (SocCoinInbox): ",
       verifierContractSwappedErr: "✗ This looks like a 32-byte (64-hex) X25519 pubkey. Paste it into VERIFIER_PUBKEY instead; this field expects a 42-char 0x... Ethereum contract address.",
@@ -13780,39 +13752,23 @@ zoo`.split("\n"));
       privacyMsgTooLongErr: "✗ Privacy message exceeds 8,190 UTF-8 byte limit (currently {bytes} bytes).",
       privacyMsgOuterSizeWarn: "⚠ Combined TX2 reveal + padded privacy message (~{estBytes} B) may exceed the 16,384 B on-chain limit with {targets} target(s). Shorten this note or send it separately as a standalone 3-private-msg-*.json.",
       passphraseNewlineErr: "✗ Pasted text contained line breaks (CR/LF), which are not supported in this single-line BIP-39 passphrase field. Paste rejected — verify your passphrase has no newlines.",
-      resPrivacyIncludedSummary: "✓ Encrypted & attached ({bytes} bytes padded HPKE ciphertext under PRIVACY_PUBKEY)",
-      resPrivacyIncludedBadge: "✓ This {file} includes privacy_b64 encrypted under PRIVACY_PUBKEY ({bytes} bytes padded HPKE ciphertext, zero plaintext)",
-      resPrivacyNotIncludedBadge: "ℹ No privacy message attached (standard 4-key reveal message; you can send a follow-up private_message below later)",
-      revealTxJsonLabel: "{file} (12 fields · 0 ETH · submitMessage(address,bytes32,string,bytes) = 0x0deda8fe · zero plaintext secrets)",
-      revealTxJsonLabel13: "{file} (13 fields incl. privacy_pubkey · 0 ETH · submitMessage(address,bytes32,string,bytes) = 0x0deda8fe · zero plaintext secrets)",
-      standalonePrivacyTxJsonLabel: "{file} (13 fields · 0 ETH · submitMessage · zero plaintext secrets · do NOT rename)",
+      resPrivacyIncludedBadge: "✓ Your encrypted private note is included in this file",
       standaloneRefCommitValid: "✓ Valid 32-byte ref_commit",
       proverEthValidPrefix: "✓ Valid EIP-55 sender address (tx.from): ",
       proverEthSwappedErr: "✗ This looks like a 32-byte (64-hex) X25519 pubkey. Paste it into VERIFIER_PUBKEY instead; this field expects your own 42-char 0x... Ethereum EOA address.",
-      proverEthEqualsContractErr: "✗ Your Ethereum Sender Address cannot equal VERIFIER_CONTRACT_ADDR! Enter your own Ethereum EOA sender address, not the Verifier's SocCoinInbox contract address.",
+      proverEthEqualsContractErr: "✗ Your New Ethereum Sender Address cannot equal VERIFIER_CONTRACT_ADDR! Enter your own new Ethereum EOA sender address, not the Verifier's SocCoinInbox contract address.",
       coinXprvValid: "✓ Valid depth-2 single-chain coin_xprv ({chain} · {path} · Base58Check OK)",
       coinXprvPlaceholderKaspa: "xprv... (single-chain key for Kaspa m/44'/111111')",
       coinXprvPlaceholderBtc: "xprv... (single-chain key for BTC Taproot m/86'/0')",
       mnemonicValid: "✓ Valid {count}-word BIP-39 mnemonic (derives {chain} · {path} locally)",
+      targetsValidSingle: "✓ 1 valid target address ({chain})",
+      targetsValidPlural: "✓ {count} valid target addresses ({chain})",
+      targetsMoreErrorsSingle: "… and 1 more error",
+      targetsMoreErrorsPlural: "… and {count} more errors",
       showBtn: "Show",
       hideBtn: "Hide",
       refundAddrPlaceholderKaspa: "kaspa:q... or kaspa:p... (your new refund address)",
       refundAddrPlaceholderBtc: "bc1p... / bc1q... / 3... / 1... (your new refund address)",
-      summaryTitle: "Local Verification Passed: All targets matched & refund address passed bounded old-wallet isolation check",
-      summaryTitleBip86Only: "Local Verification Passed: All targets matched (BTC scan covers m/86'/0' only — confirm independent new wallet)",
-      summaryTitlePartialP2sh: "Local Verification Passed: All targets matched (BTC P2SH refund address scanned for nested P2SH-P2WPKH under m/86'/0' only — verify independent wallet manually)",
-      summaryTitlePartialBudgetExceeded: "Local Verification Passed: All targets matched (refund-address isolation scan hit the 4,096-derivation budget — partial coverage; verify independent wallet manually)",
-      summaryTitlePartialBudgetExceededPriority: "Local Verification Passed: All targets matched (refund-address isolation scan hit the 4,096-derivation budget during the priority-window phase — partial coverage; verify independent wallet manually)",
-      summaryTitleUnscannedScriptHash: "Local Verification Passed: All targets matched (script-hash refund address cannot be auto-scanned — verify independent wallet manually)",
-      payoutWarnBip86Only: "<strong>Refund-Address Isolation Coverage Notice (BTC BIP-86 Only):</strong> The single-chain <code>coin_xprv</code> covers <code>m/86'/0'</code> (Taproot) only and does NOT scan <code>m/84'/0'</code>, <code>m/49'/0'</code>, or <code>m/44'/0'</code> under the same mnemonic. Confirm your refund address comes from a physically separate new hardware wallet.",
-      payoutWarnPartialP2sh: "<strong>Refund-Address Isolation Coverage Notice (BTC P2SH):</strong> Your refund address is Bitcoin P2SH (<code>3...</code>). Local scanning only checks nested P2SH-P2WPKH under <code>m/86'/0'</code>; arbitrary/multisig redeem scripts and <code>m/49'/0'</code>/<code>m/84'/0'</code>/<code>m/44'/0'</code> branches are unscanned. Manually verify this address originates from an independent new hardware wallet.",
-      payoutWarnPartialBudgetExceeded: "<strong>Refund-Address Isolation Coverage Notice (Derivation Budget Reached):</strong> Because a claimed target path has a high index, the local refund-address isolation scan hit the <code>4,096</code>-derivation budget after checking priority windows <code>0..20</code> and <code>claimed &plusmn; 20</code> per account, so intermediate gap indices were only partially scanned (partial coverage). Manually verify this refund address originates from a physically separate new hardware wallet.",
-      payoutWarnPartialBudgetExceededPriority: "<strong>Refund-Address Isolation Coverage Notice (Derivation Budget Reached During Priority Phase):</strong> Local refund-address isolation scanning exhausted the <code>4,096</code>-derivation budget during the <strong>priority-window phase</strong>, so even priority windows <code>0..20</code> and <code>claimed &plusmn; 20</code> per account were only partially checked. Manually verify this refund address originates from a physically separate new hardware wallet.",
-      payoutWarnUnscannedScriptHash: "<strong>Refund-Address Isolation Coverage Notice (Script-Hash Address):</strong> Your refund address is a script-hash output (BTC P2WSH <code>bc1q...</code> 32B or Kaspa ver=8 <code>kaspa:p...</code>) and cannot be derived-scanned from leaf public keys. Manually verify this address originates from an independent new hardware wallet.",
-      matchedOk: "✓ Matched",
-      ethDataLabel: "Contract Calldata ({bytes} bytes · anchor(address,bytes32,string,bytes) = 0x4437220f)",
-      copyCalldataBtn: "Copy Calldata (0x...)",
-      card1Hint: "<strong>Recommended:</strong> Load <code>{anchor_file}</code> (do NOT rename) into Card 1 of <code>online-anchor.html</code> on your online device. It automatically checks <code>eth_chain_id={chain_id}</code>, your Ethereum Sender Address, Direct EOA (<code>eth_getCode</code> / no EIP-7702 delegation), and on-chain <code>verifierPubkey()</code> (plus optional <code>privacyPubkey()</code>) before broadcasting, then tracks <strong>Ethereum Finalized</strong> (~13 min).<br>Manual send: broadcast exactly <strong>1</strong> 0 ETH tx on <code>eth_chain_id={chain_id}</code> from your Ethereum Sender Address to <code>VERIFIER_CONTRACT_ADDR</code> with the calldata above. <strong>Do NOT submit a second different anchor commit</strong> for the same <code>coin_xprv</code>.",
       copyBtn: "Copy",
       copiedBtn: "Copied ✓",
       addrCheckPrefix: "Verify entire address character-by-character: ",
@@ -13842,67 +13798,6 @@ zoo`.split("\n"));
     }
     function escapeHtml(s) {
       return String(s).replace(/&/g, "&amp;").replace(/</g, "&lt;").replace(/>/g, "&gt;").replace(/"/g, "&quot;");
-    }
-    function renderPayoutCoverageUI(coverage, priorityPhaseCompleted) {
-      const titleEl = $("resSummaryTitle");
-      const warnBanner = $("payoutCoverageWarnBanner");
-      if (coverage === "bip86_only_bounded") {
-        titleEl.textContent = t("summaryTitleBip86Only");
-        warnBanner.innerHTML = t("payoutWarnBip86Only");
-        warnBanner.classList.remove("hidden");
-      } else if (coverage === "partial_p2sh_nested_only") {
-        titleEl.textContent = t("summaryTitlePartialP2sh");
-        warnBanner.innerHTML = t("payoutWarnPartialP2sh");
-        warnBanner.classList.remove("hidden");
-      } else if (coverage === "partial_budget_exceeded") {
-        const priorityDone = priorityPhaseCompleted !== false;
-        titleEl.textContent = t(
-          priorityDone ? "summaryTitlePartialBudgetExceeded" : "summaryTitlePartialBudgetExceededPriority"
-        );
-        warnBanner.innerHTML = t(
-          priorityDone ? "payoutWarnPartialBudgetExceeded" : "payoutWarnPartialBudgetExceededPriority"
-        );
-        warnBanner.classList.remove("hidden");
-      } else if (coverage === "unscanned_script_hash") {
-        titleEl.textContent = t("summaryTitleUnscannedScriptHash");
-        warnBanner.innerHTML = t("payoutWarnUnscannedScriptHash");
-        warnBanner.classList.remove("hidden");
-      } else {
-        titleEl.textContent = t("summaryTitle");
-        warnBanner.innerHTML = "";
-        warnBanner.classList.add("hidden");
-      }
-    }
-    function renderTargetsTable(targets, chain) {
-      const tbody = $("resTargetsTbody");
-      tbody.innerHTML = "";
-      const outOfWindow = [];
-      for (let i = 0; i < targets.length; i++) {
-        const tr = document.createElement("tr");
-        let isOow = false;
-        if (chain) {
-          try {
-            const p = parseRelPath(chain, targets[i].rel_path);
-            if (p.acct > 9 || p.chg > 1 || p.idx > 49) {
-              isOow = true;
-              outOfWindow.push(targets[i].address + ":" + targets[i].rel_path);
-            }
-          } catch (_) {
-          }
-        }
-        tr.innerHTML = "<td>" + escapeHtml(targets[i].address) + "</td><td>" + escapeHtml(targets[i].rel_path) + (isOow ? ' <span class="badge badge-warn">outside default window</span>' : "") + '</td><td style="color:var(--ok);font-family:var(--sans);font-weight:600;">' + escapeHtml(t("matchedOk")) + "</td>";
-        tbody.appendChild(tr);
-      }
-      const oowBanner = $("outOfWindowRelPathWarn");
-      if (oowBanner) {
-        if (outOfWindow.length > 0) {
-          oowBanner.textContent = "Out-of-window target path(s) detected (beyond default scan window acct 0..9 / chg 0..1 / idx 0..49). Before powering off, write down these address:rel_path mappings offline for your personal records: " + outOfWindow.join(" , ");
-          oowBanner.classList.remove("hidden");
-        } else {
-          oowBanner.textContent = "";
-          oowBanner.classList.add("hidden");
-        }
-      }
     }
     function getActiveEthChainId() {
       return EMBEDDED_PROFILE ? ethChainIdToBigInt(EMBEDDED_PROFILE.eth_chain_id, "eth_chain_id") : 1n;
@@ -13937,73 +13832,26 @@ zoo`.split("\n"));
       if (!box) return;
       box.innerHTML = '<div class="badge badge-ok">' + escapeHtml(t("ethChainIdValidPrefix") + formatEthChainIdDisplay(getActiveEthChainId())) + "</div>";
     }
-    function renderCard1Hint(ethChainId, anchorFile) {
-      const el = $("resCard1Hint");
-      if (!el) return;
-      const cidStr = ethChainId !== void 0 && ethChainId !== null ? String(ethChainId) : "1";
-      const fileLabel = anchorFile || "1-anchor-*.json";
-      el.innerHTML = t("card1Hint").replace(/\{chain_id\}/g, escapeHtml(cidStr)).replace(/\{anchor_file\}/g, escapeHtml(fileLabel));
-    }
     function updatePrepDownloadLabels(res) {
       const hasRes = Boolean(res && res.chain && res.commitHex);
       const anchorFile = hasRes ? anchorTxFilename(res.chain, res.commitHex) : "1-anchor-*.json";
       const revealFile = hasRes ? revealTxFilename(res.chain, res.commitHex) : "2-reveal-*.json";
-      const revBinFile = hasRes ? backupRevealEncFilename(res.chain, res.commitHex) : "backup-reveal-ciphertext-*.enc";
-      const revB64File = hasRes ? backupRevealB64Filename(res.chain, res.commitHex) : "backup-reveal-ciphertext-*.b64";
-      const privBinFile = hasRes ? backupPrivacyEncFilename(res.chain, res.commitHex) : "backup-private-msg-ciphertext-*.enc";
-      const privB64File = hasRes ? backupPrivacyB64Filename(res.chain, res.commitHex) : "backup-private-msg-ciphertext-*.b64";
       if ($("handoffAnchorFilename")) {
         $("handoffAnchorFilename").textContent = hasRes ? anchorFile : "1-anchor-<chain>-<commit8>.json";
       }
       if ($("handoffRevealFilename")) {
         $("handoffRevealFilename").textContent = hasRes ? revealFile : "2-reveal-<chain>-<commit8>.json";
       }
-      if ($("resAnchorCardTitle")) {
-        $("resAnchorCardTitle").textContent = "1. On-Chain Anchor Tx (" + anchorFile + ")";
-      }
-      if ($("resRevealCardTitle")) {
-        $("resRevealCardTitle").textContent = "2. On-Chain Encrypted Reveal Tx (" + revealFile + " · After Finalized)";
-      }
-      if ($("dlEthTxBtn")) $("dlEthTxBtn").textContent = "Download " + anchorFile;
-      if ($("dlRevealTxBtn")) $("dlRevealTxBtn").textContent = "Download " + revealFile;
-      if ($("dlRevealBinBtn")) $("dlRevealBinBtn").textContent = "Download " + revBinFile + " (Binary)";
-      if ($("dlRevealB64Btn")) $("dlRevealB64Btn").textContent = "Download " + revB64File + " (Text)";
-      if ($("dlPrivacyBinBtn")) $("dlPrivacyBinBtn").textContent = "Download " + privBinFile + " (Binary)";
-      if ($("dlPrivacyB64Btn")) $("dlPrivacyB64Btn").textContent = "Download " + privB64File + " (Text)";
+      if ($("dlEthTxBtn")) $("dlEthTxBtn").textContent = "Export " + anchorFile;
+      if ($("dlRevealTxBtn")) $("dlRevealTxBtn").textContent = "Export " + revealFile;
     }
     function updateStandaloneDownloadLabels(res) {
       const hasRes = Boolean(res && res.chain && res.refCommitHex);
       const pmFile = hasRes ? privateMsgTxFilename(res.chain, res.refCommitHex) : "3-private-msg-*.json";
-      const pmBinFile = hasRes ? backupFollowupPrivacyEncFilename(res.chain, res.refCommitHex) : "backup-followup-private-msg-*.enc";
-      const pmB64File = hasRes ? backupFollowupPrivacyB64Filename(res.chain, res.refCommitHex) : "backup-followup-private-msg-*.b64";
-      if ($("resStandalonePrivacyCardTitle")) {
-        $("resStandalonePrivacyCardTitle").textContent = "3. Standalone Privacy Message Tx (" + pmFile + ")";
+      if ($("handoffStandalonePrivacyFilename")) {
+        $("handoffStandalonePrivacyFilename").textContent = hasRes ? pmFile : "3-private-msg-<chain>-<commit8>.json";
       }
-      if ($("resStandalonePrivacyTxJsonLabel")) {
-        $("resStandalonePrivacyTxJsonLabel").textContent = t("standalonePrivacyTxJsonLabel").replace("{file}", pmFile);
-      }
-      if ($("dlStandalonePrivacyTxBtn")) $("dlStandalonePrivacyTxBtn").textContent = "Download " + pmFile;
-      if ($("dlStandalonePrivacyBinBtn")) {
-        $("dlStandalonePrivacyBinBtn").textContent = "Download " + pmBinFile + " (Binary)";
-      }
-      if ($("dlStandalonePrivacyB64Btn")) {
-        $("dlStandalonePrivacyB64Btn").textContent = "Download " + pmB64File + " (Text)";
-      }
-    }
-    function renderStep2Calldata(res) {
-      const rawHex = res.anchorCalldataHex.slice(2);
-      const totalBytes = rawHex.length / 2;
-      const selHex = rawHex.slice(0, 8);
-      const tagWordHex = rawHex.slice(8, 72);
-      const commitWordHex = rawHex.slice(72, 136);
-      const midAbiHex = rawHex.slice(136, rawHex.length - 192);
-      const sigHex = rawHex.slice(rawHex.length - 192, rawHex.length - 62);
-      const sigPadHex = rawHex.slice(rawHex.length - 62);
-      $("resCalldataRaw").textContent = res.anchorCalldataHex;
-      $("resCalldataHtml").innerHTML = '0x<span class="seg-selector">' + escapeHtml(selHex) + '</span><span class="seg-tag">' + escapeHtml(tagWordHex) + '</span><span class="seg-commit">' + escapeHtml(commitWordHex) + '</span><span class="seg-abi">' + escapeHtml(midAbiHex) + '</span><span class="seg-sig">' + escapeHtml(sigHex) + '</span><span class="seg-abi">' + escapeHtml(sigPadHex) + "</span>";
-      $("resEthDataLabel").textContent = t("ethDataLabel").replace("{bytes}", String(totalBytes));
-      $("copyCalldataBtn").textContent = t("copyCalldataBtn");
-      renderCard1Hint(res.ethChainId, anchorTxFilename(res.chain, res.commitHex));
+      if ($("dlStandalonePrivacyTxBtn")) $("dlStandalonePrivacyTxBtn").textContent = "Export " + pmFile;
     }
     let isPrepComputing = false;
     function isPrepFormReady() {
@@ -14015,7 +13863,7 @@ zoo`.split("\n"));
       try {
         const chain = $("prepChain").value;
         getChainInfo(chain);
-        const rawVPub = EMBEDDED_PROFILE ? EMBEDDED_PROFILE.verifier_pubkey : $("verifierPubkey").value.trim();
+        const rawVPub = EMBEDDED_PROFILE ? EMBEDDED_PROFILE.verifier_pubkey : $("verifierPubkey") ? $("verifierPubkey").value.trim() : "";
         const vPub32 = validateX25519Pubkey32(rawVPub, "VERIFIER_PUBKEY");
         const vPubHex = bytesToHex(vPub32);
         const rawPrivPub = EMBEDDED_PROFILE ? EMBEDDED_PROFILE.privacy_pubkey : $("privacyPubkey") ? $("privacyPubkey").value.trim() : "";
@@ -14028,7 +13876,7 @@ zoo`.split("\n"));
           if (!rawPrivPub) return false;
           if (utf8ByteLengthChecked(rawPrivMsg) > MAX_PRIVACY_PLAINTEXT_BYTES) return false;
         }
-        const rawContract = EMBEDDED_PROFILE ? EMBEDDED_PROFILE.verifier_contract_addr : $("verifierContractAddr").value.trim();
+        const rawContract = EMBEDDED_PROFILE ? EMBEDDED_PROFILE.verifier_contract_addr : $("verifierContractAddr") ? $("verifierContractAddr").value.trim() : "";
         const contractNorm = validateEthAddress(rawContract);
         const proverNorm = validateEthAddress($("proverEthAddrInput").value.trim());
         if (proverNorm.toLowerCase() === contractNorm.toLowerCase()) return false;
@@ -14064,45 +13912,15 @@ zoo`.split("\n"));
     const PREP_HIDE_IDS = [
       "prepResults",
       "prepErrorBox",
-      "payoutCoverageWarnBanner",
-      "resPrivacyPubkeyKey",
-      "resPrivacyPubkey",
-      "resPrivacyMsgStatusKey",
-      "resPrivacyMsgStatus",
-      "resPrivacyBackupBlock",
-      "fillRefCommitFromPrepBtn",
-      "outOfWindowRelPathWarn"
+      "resRevealPrivacyBadge",
+      "fillRefCommitFromPrepBtn"
     ];
     const PREP_CLEAR_TEXT_IDS = [
       "prepErrorBox",
-      "prepProgressText",
-      "outOfWindowRelPathWarn",
-      "resEthChainId",
-      "resEthChainIdCard",
-      "resVerifierContractAddr",
-      "resPrivacyPubkey",
-      "resPrivacyMsgStatus",
-      "resPrivacyB64",
-      "resCoinRootId",
-      "resPTag",
-      "resCommit",
-      "resAnchorSig",
-      "resProverEthAddr",
-      "resAffectedAddrs",
-      "resRefundAddr",
-      "resTipPct",
-      "resWaiver",
-      "resEthFrom",
-      "resEthTo",
-      "resCalldataRaw",
-      "resRevealTxJson",
-      "resRevealB64"
+      "prepProgressText"
     ];
     const PREP_CLEAR_HTML_IDS = [
-      "payoutCoverageWarnBanner",
-      "resRevealPrivacyBadge",
-      "resTargetsTbody",
-      "resCalldataHtml"
+      "resRevealPrivacyBadge"
     ];
     function invalidatePrepResults(showStaleHint) {
       prepGenToken += 1;
@@ -14121,9 +13939,6 @@ zoo`.split("\n"));
         const el = $(PREP_CLEAR_HTML_IDS[i]);
         if (el) el.innerHTML = "";
       }
-      if ($("resRevealTxJsonLabel")) {
-        $("resRevealTxJsonLabel").textContent = t("revealTxJsonLabel").replace("{file}", "2-reveal-*.json");
-      }
       updatePrepDownloadLabels(null);
       refreshGenerateBtnState();
       if (showStaleHint && hadResult) {
@@ -14133,95 +13948,60 @@ zoo`.split("\n"));
       }
     }
     function refreshVerifierPreview() {
-      const rawPub = $("verifierPubkey").value.trim();
-      const rawContract = $("verifierContractAddr").value.trim();
+      const pubEl = $("verifierPubkey");
+      const contractEl = $("verifierContractAddr");
       const pubBox = $("verifierPubStatus");
       const contractBox = $("verifierContractStatus");
-      pubBox.innerHTML = "";
-      contractBox.innerHTML = "";
-      if (rawPub) {
-        if (looksLikeEthAddress(rawPub)) {
-          pubBox.innerHTML = '<div class="badge badge-err">' + escapeHtml(t("verifierPubSwappedErr")) + "</div>";
-        } else {
-          try {
-            validateX25519Pubkey32(rawPub);
-            pubBox.innerHTML = '<div class="badge badge-ok">' + escapeHtml(t("verifierPubValid")) + "</div>";
-          } catch (err) {
-            pubBox.innerHTML = '<div class="badge badge-err">✗ ' + escapeHtml(err.message) + "</div>";
+      if (!pubEl && !contractEl && !pubBox && !contractBox) return;
+      const rawPub = EMBEDDED_PROFILE ? EMBEDDED_PROFILE.verifier_pubkey : pubEl ? pubEl.value.trim() : "";
+      const rawContract = EMBEDDED_PROFILE ? EMBEDDED_PROFILE.verifier_contract_addr : contractEl ? contractEl.value.trim() : "";
+      if (pubBox) {
+        pubBox.innerHTML = "";
+        if (rawPub) {
+          if (looksLikeEthAddress(rawPub)) {
+            pubBox.innerHTML = '<div class="badge badge-err">' + escapeHtml(t("verifierPubSwappedErr")) + "</div>";
+          } else {
+            try {
+              validateX25519Pubkey32(rawPub);
+              pubBox.innerHTML = '<div class="badge badge-ok">' + escapeHtml(t("verifierPubValid")) + "</div>";
+            } catch (err) {
+              pubBox.innerHTML = '<div class="badge badge-err">✗ ' + escapeHtml(err.message) + "</div>";
+            }
           }
         }
       }
-      if (rawContract) {
-        if (looksLikeX25519Pubkey(rawContract)) {
-          contractBox.innerHTML = '<div class="badge badge-err">' + escapeHtml(t("verifierContractSwappedErr")) + "</div>";
-        } else {
-          try {
-            const contractNorm = validateEthAddress(rawContract);
-            contractBox.innerHTML = '<div class="badge badge-ok">' + escapeHtml(t("verifierContractValidPrefix") + contractNorm) + "</div>";
-          } catch (err) {
-            contractBox.innerHTML = '<div class="badge badge-err">✗ ' + escapeHtml(err.message) + "</div>";
+      if (contractBox) {
+        contractBox.innerHTML = "";
+        if (rawContract) {
+          if (looksLikeX25519Pubkey(rawContract)) {
+            contractBox.innerHTML = '<div class="badge badge-err">' + escapeHtml(t("verifierContractSwappedErr")) + "</div>";
+          } else {
+            try {
+              const contractNorm = validateEthAddress(rawContract);
+              contractBox.innerHTML = '<div class="badge badge-ok">' + escapeHtml(t("verifierContractValidPrefix") + contractNorm) + "</div>";
+            } catch (err) {
+              contractBox.innerHTML = '<div class="badge badge-err">✗ ' + escapeHtml(err.message) + "</div>";
+            }
           }
+        } else if (rawPub) {
+          contractBox.innerHTML = '<div class="badge badge-warn">' + escapeHtml(t("verifierContractRequiredHint")) + "</div>";
         }
-      } else if (rawPub) {
-        contractBox.innerHTML = '<div class="badge badge-warn">' + escapeHtml(t("verifierContractRequiredHint")) + "</div>";
       }
     }
     function renderPrepPrivacyUI(res) {
-      const pubKeyEl = $("resPrivacyPubkeyKey");
-      const pubValEl = $("resPrivacyPubkey");
-      const msgKeyEl = $("resPrivacyMsgStatusKey");
-      const msgValEl = $("resPrivacyMsgStatus");
       const badgeEl = $("resRevealPrivacyBadge");
-      const lblEl = $("resRevealTxJsonLabel");
-      const backupBlock = $("resPrivacyBackupBlock");
-      const b64El = $("resPrivacyB64");
       const fillCommitBtn = $("fillRefCommitFromPrepBtn");
       if (fillCommitBtn) {
         if (res && res.commitHex) fillCommitBtn.classList.remove("hidden");
         else fillCommitBtn.classList.add("hidden");
       }
-      if (pubKeyEl && pubValEl) {
-        if (res && res.privacyPubkeyHex) {
-          pubValEl.textContent = res.privacyPubkeyHex;
-          pubKeyEl.classList.remove("hidden");
-          pubValEl.classList.remove("hidden");
+      if (badgeEl) {
+        if (res && res.hasPrivacyMessage && res.privacyEncBytes && res.privacyEncB64) {
+          badgeEl.innerHTML = '<div class="badge badge-ok">' + escapeHtml(t("resPrivacyIncludedBadge")) + "</div>";
+          badgeEl.classList.remove("hidden");
         } else {
-          pubValEl.textContent = "";
-          pubKeyEl.classList.add("hidden");
-          pubValEl.classList.add("hidden");
-        }
-      }
-      const revealFile = res && res.chain && res.commitHex ? revealTxFilename(res.chain, res.commitHex) : "2-reveal-*.json";
-      if (lblEl) {
-        const tpl = res && res.privacyPubkeyHex ? t("revealTxJsonLabel13") : t("revealTxJsonLabel");
-        lblEl.textContent = tpl.replace("{file}", revealFile);
-      }
-      if (res && res.hasPrivacyMessage && res.privacyEncBytes && res.privacyEncB64) {
-        const byteLen = String(res.privacyEncBytes.length);
-        if (msgKeyEl && msgValEl) {
-          msgValEl.textContent = t("resPrivacyIncludedSummary").replace("{bytes}", byteLen);
-          msgKeyEl.classList.remove("hidden");
-          msgValEl.classList.remove("hidden");
-        }
-        if (badgeEl) {
-          badgeEl.innerHTML = '<div class="badge badge-ok">' + escapeHtml(t("resPrivacyIncludedBadge").replace("{file}", revealFile).replace("{bytes}", byteLen)) + "</div>";
-        }
-        if (backupBlock && b64El) {
-          b64El.textContent = res.privacyEncB64;
-          backupBlock.classList.remove("hidden");
-        }
-      } else {
-        if (msgKeyEl && msgValEl) {
-          msgValEl.textContent = "";
-          msgKeyEl.classList.add("hidden");
-          msgValEl.classList.add("hidden");
-        }
-        if (badgeEl) {
-          badgeEl.innerHTML = '<div class="badge badge-info">' + escapeHtml(t("resPrivacyNotIncludedBadge")) + "</div>";
-        }
-        if (backupBlock && b64El) {
-          b64El.textContent = "";
-          backupBlock.classList.add("hidden");
+          badgeEl.innerHTML = "";
+          badgeEl.classList.add("hidden");
         }
       }
     }
@@ -14230,7 +14010,7 @@ zoo`.split("\n"));
       const box = $("privacyPubStatus");
       if (!inp || !box) return;
       const rawPrivPub = inp.value.trim();
-      const rawVerifierPub = $("verifierPubkey") ? $("verifierPubkey").value.trim() : "";
+      const rawVerifierPub = EMBEDDED_PROFILE ? EMBEDDED_PROFILE.verifier_pubkey : $("verifierPubkey") ? $("verifierPubkey").value.trim() : "";
       const rawPrivMsg = $("privacyMessageInput") ? $("privacyMessageInput").value : "";
       box.innerHTML = "";
       if (!rawPrivPub) {
@@ -14310,10 +14090,11 @@ zoo`.split("\n"));
         counter.style.color = bytesLen > MAX_PRIVACY_PLAINTEXT_BYTES ? "var(--danger)" : "";
       }
       if (statusBox) {
+        const activePrivPub = EMBEDDED_PROFILE ? EMBEDDED_PROFILE.privacy_pubkey : $("privacyPubkey") ? $("privacyPubkey").value.trim() : "";
         statusBox.innerHTML = "";
         if (bytesLen > MAX_PRIVACY_PLAINTEXT_BYTES) {
           statusBox.innerHTML = '<div class="badge badge-err">' + escapeHtml(t("privacyMsgTooLongErr").replace("{bytes}", String(bytesLen))) + "</div>";
-        } else if (checkPrivPub && bytesLen > 0 && !($("privacyPubkey") && $("privacyPubkey").value.trim())) {
+        } else if (checkPrivPub && bytesLen > 0 && !activePrivPub) {
           statusBox.innerHTML = '<div class="badge badge-err">' + escapeHtml(t("privacyPubRequiredForMsgErr")) + "</div>";
         } else if (checkOuterSize && bytesLen > 0) {
           const rawTargets = $("targetsInput") ? $("targetsInput").value : "";
@@ -14363,14 +14144,13 @@ zoo`.split("\n"));
         $("standalonePrivacyErrorBox").classList.add("hidden");
         $("standalonePrivacyErrorBox").textContent = "";
       }
-      if ($("resStandalonePrivacyTxJson")) $("resStandalonePrivacyTxJson").textContent = "";
-      if ($("resStandalonePrivacyB64")) $("resStandalonePrivacyB64").textContent = "";
       updateStandaloneDownloadLabels(null);
     }
     function refreshProverEthPreview() {
       const raw = $("proverEthAddrInput").value.trim();
-      const rawContract = $("verifierContractAddr").value.trim();
+      const rawContract = EMBEDDED_PROFILE ? EMBEDDED_PROFILE.verifier_contract_addr : $("verifierContractAddr") ? $("verifierContractAddr").value.trim() : "";
       const box = $("proverEthStatus");
+      if (!box) return;
       box.innerHTML = "";
       if (!raw) return;
       if (looksLikeX25519Pubkey(raw)) {
@@ -14513,6 +14293,36 @@ zoo`.split("\n"));
       }
       refreshGenerateBtnState();
     }
+    const MAX_TARGET_ERRORS_SHOWN = 5;
+    function refreshTargetsStatus() {
+      const inp = $("targetsInput");
+      const box = $("targetsStatus");
+      if (!inp || !box) return;
+      const chain = $("prepChain") ? $("prepChain").value : "";
+      const rawRefund = $("refundAddrInput") ? $("refundAddrInput").value : "";
+      const res = validateTargetsInput(chain, inp.value, rawRefund);
+      box.innerHTML = "";
+      if (res.empty) return;
+      if (res.ok) {
+        const tpl = res.count === 1 ? t("targetsValidSingle") : t("targetsValidPlural");
+        const msg = tpl.replace("{count}", String(res.count)).replace("{chain}", res.chain);
+        box.innerHTML = '<div class="badge badge-ok">' + escapeHtml(msg) + "</div>";
+        return;
+      }
+      const shown = [];
+      const limit = Math.min(res.errors.length, MAX_TARGET_ERRORS_SHOWN);
+      for (let i = 0; i < limit; i++) {
+        const e = res.errors[i];
+        const prefix = e.lineNo !== null ? "✗ Line " + e.lineNo + ": " : "✗ ";
+        shown.push(escapeHtml(prefix + e.message));
+      }
+      const remaining = res.errors.length - limit;
+      if (remaining > 0) {
+        const moreTpl = remaining === 1 ? t("targetsMoreErrorsSingle") : t("targetsMoreErrorsPlural");
+        shown.push(escapeHtml(moreTpl.replace("{count}", String(remaining))));
+      }
+      box.innerHTML = '<div class="badge badge-err">' + shown.join("<br>") + "</div>";
+    }
     function refreshAddressHighlight(chain, rawAddr, container) {
       container.innerHTML = "";
       const s = (rawAddr || "").trim();
@@ -14553,15 +14363,16 @@ zoo`.split("\n"));
       if (c === "kaspa-mainnet") {
         $("coinXprvInput").placeholder = t("coinXprvPlaceholderKaspa");
         $("refundAddrInput").placeholder = t("refundAddrPlaceholderKaspa");
-        $("targetsInput").placeholder = "kaspa:qq...\nkaspa:qq...:0'/0/0\nkaspa:qq..., 0'/0/0";
+        $("targetsInput").placeholder = "kaspa:q... (one address per line)";
       } else {
         $("coinXprvInput").placeholder = t("coinXprvPlaceholderBtc");
         $("refundAddrInput").placeholder = t("refundAddrPlaceholderBtc");
-        $("targetsInput").placeholder = "bc1p...\nbc1p...:0'/0/0\nbc1p..., 0'/0/0";
+        $("targetsInput").placeholder = "bc1p... (one address per line)";
       }
       refreshCoinXprvStatus();
       refreshMnemonicStatus();
       refreshAddressHighlight(c, $("refundAddrInput").value, $("refundAddrPreview"));
+      refreshTargetsStatus();
     }
     function bindInvalidate(ids, fn) {
       for (let i = 0; i < ids.length; i++) {
@@ -14623,10 +14434,12 @@ zoo`.split("\n"));
       $("tipPctInput").addEventListener("input", refreshTipPctDisplay);
       $("tipPctInput").addEventListener("change", refreshTipPctDisplay);
     }
-    $("verifierPubkey").addEventListener("input", function() {
-      refreshVerifierPreview();
-      refreshPrivacyPubPreview();
-    });
+    if ($("verifierPubkey")) {
+      $("verifierPubkey").addEventListener("input", function() {
+        refreshVerifierPreview();
+        refreshPrivacyPubPreview();
+      });
+    }
     if ($("privacyPubkey")) {
       $("privacyPubkey").addEventListener("input", refreshPrivacyMsgCounter);
     }
@@ -14634,7 +14447,10 @@ zoo`.split("\n"));
       $("privacyMessageInput").addEventListener("input", refreshPrivacyMsgCounter);
     }
     if ($("targetsInput")) {
-      $("targetsInput").addEventListener("input", refreshPrivacyMsgCounter);
+      $("targetsInput").addEventListener("input", function() {
+        refreshTargetsStatus();
+        refreshPrivacyMsgCounter();
+      });
     }
     if ($("passphraseInput")) {
       $("passphraseInput").addEventListener("paste", function(ev) {
@@ -14659,10 +14475,12 @@ zoo`.split("\n"));
     if ($("standalonePrivacyMsgInput")) {
       $("standalonePrivacyMsgInput").addEventListener("input", refreshStandalonePrivacyCounter);
     }
-    $("verifierContractAddr").addEventListener("input", function() {
-      refreshVerifierPreview();
-      refreshProverEthPreview();
-    });
+    if ($("verifierContractAddr")) {
+      $("verifierContractAddr").addEventListener("input", function() {
+        refreshVerifierPreview();
+        refreshProverEthPreview();
+      });
+    }
     $("proverEthAddrInput").addEventListener("input", refreshProverEthPreview);
     $("coinXprvInput").addEventListener("input", refreshCoinXprvStatus);
     if ($("mnemonicInput")) {
@@ -14680,6 +14498,7 @@ zoo`.split("\n"));
     }
     $("refundAddrInput").addEventListener("input", function() {
       refreshAddressHighlight($("prepChain").value, this.value, $("refundAddrPreview"));
+      refreshTargetsStatus();
     });
     $("toggleCoinXprvVisBtn").addEventListener("click", function() {
       const inp = $("coinXprvInput");
@@ -14768,8 +14587,8 @@ zoo`.split("\n"));
             throw new Error("Invalid tip_pct: expected integer in [0, " + MAX_TIP_PCT + "]");
           }
           const tipPctVal = validateTipPct(Number(rawTipStr));
-          const rawVerifierPubVal = EMBEDDED_PROFILE ? EMBEDDED_PROFILE.verifier_pubkey : $("verifierPubkey").value.trim();
-          const rawVerifierContractVal = EMBEDDED_PROFILE ? EMBEDDED_PROFILE.verifier_contract_addr : $("verifierContractAddr").value.trim();
+          const rawVerifierPubVal = EMBEDDED_PROFILE ? EMBEDDED_PROFILE.verifier_pubkey : $("verifierPubkey") ? $("verifierPubkey").value.trim() : "";
+          const rawVerifierContractVal = EMBEDDED_PROFILE ? EMBEDDED_PROFILE.verifier_contract_addr : $("verifierContractAddr") ? $("verifierContractAddr").value.trim() : "";
           const rawPrivacyPubVal = EMBEDDED_PROFILE ? EMBEDDED_PROFILE.privacy_pubkey : $("privacyPubkey") ? $("privacyPubkey").value.trim() : "";
           const rawPrivacyMsgVal = $("privacyMessageInput") ? $("privacyMessageInput").value : "";
           const prepOpts = {
@@ -14828,27 +14647,8 @@ zoo`.split("\n"));
             ethRevealTxJson: res.ethRevealTxJson,
             ethTxJson: res.ethTxJson
           };
-          renderPayoutCoverageUI(lastPrepResult.payoutScanCoverage, lastPrepResult.payoutScanPriorityPhaseCompleted);
           renderPrepPrivacyUI(lastPrepResult);
           updatePrepDownloadLabels(lastPrepResult);
-          $("resEthChainId").textContent = formatEthChainIdDisplay(lastPrepResult.ethChainId);
-          if ($("resVerifierContractAddr")) $("resVerifierContractAddr").textContent = lastPrepResult.verifierContractAddr;
-          $("resCoinRootId").textContent = lastPrepResult.coinRootIdHex;
-          $("resPTag").textContent = lastPrepResult.pTag;
-          $("resCommit").textContent = lastPrepResult.commitHex;
-          $("resAnchorSig").textContent = lastPrepResult.anchorSigHex;
-          $("resProverEthAddr").textContent = lastPrepResult.proverEthAddr;
-          if ($("resAffectedAddrs")) $("resAffectedAddrs").textContent = lastPrepResult.affectedAddrs.join(", ");
-          $("resRefundAddr").textContent = lastPrepResult.refundAddr;
-          if ($("resTipPct")) $("resTipPct").textContent = String(lastPrepResult.tipPct) + "%";
-          if ($("resWaiver")) $("resWaiver").textContent = lastPrepResult.waiver;
-          renderTargetsTable(lastPrepResult.targets, lastPrepResult.chain);
-          $("resEthChainIdCard").textContent = formatEthChainIdDisplay(lastPrepResult.ethChainId);
-          $("resEthFrom").textContent = lastPrepResult.proverEthAddr;
-          $("resEthTo").textContent = lastPrepResult.verifierContractAddr;
-          renderStep2Calldata(lastPrepResult);
-          if ($("resRevealTxJson")) $("resRevealTxJson").textContent = lastPrepResult.ethRevealTxJson;
-          $("resRevealB64").textContent = lastPrepResult.revealEncBase64;
           resSection.classList.remove("hidden");
         } catch (err) {
           if (myToken !== prepGenToken) {
@@ -14886,46 +14686,6 @@ zoo`.split("\n"));
         return lastPrepResult && lastPrepResult.ethRevealTxJson + "\n";
       }
     );
-    bindDownloadBtn(
-      "dlRevealBinBtn",
-      function() {
-        return lastPrepResult && backupRevealEncFilename(lastPrepResult.chain, lastPrepResult.commitHex);
-      },
-      "application/octet-stream",
-      function() {
-        return lastPrepResult && lastPrepResult.revealEncBytes;
-      }
-    );
-    bindDownloadBtn(
-      "dlRevealB64Btn",
-      function() {
-        return lastPrepResult && backupRevealB64Filename(lastPrepResult.chain, lastPrepResult.commitHex);
-      },
-      "text/plain",
-      function() {
-        return lastPrepResult && lastPrepResult.revealEncBase64 + "\n";
-      }
-    );
-    bindDownloadBtn(
-      "dlPrivacyBinBtn",
-      function() {
-        return lastPrepResult && backupPrivacyEncFilename(lastPrepResult.chain, lastPrepResult.commitHex);
-      },
-      "application/octet-stream",
-      function() {
-        return lastPrepResult && lastPrepResult.privacyEncBytes;
-      }
-    );
-    bindDownloadBtn(
-      "dlPrivacyB64Btn",
-      function() {
-        return lastPrepResult && backupPrivacyB64Filename(lastPrepResult.chain, lastPrepResult.commitHex);
-      },
-      "text/plain",
-      function() {
-        return lastPrepResult && lastPrepResult.privacyEncB64 && lastPrepResult.privacyEncB64 + "\n";
-      }
-    );
     if ($("fillRefCommitFromPrepBtn")) {
       $("fillRefCommitFromPrepBtn").addEventListener("click", function() {
         if (!lastPrepResult || !lastPrepResult.commitHex || !$("standaloneRefCommitInput")) return;
@@ -14950,8 +14710,8 @@ zoo`.split("\n"));
           const pmOpts = {
             chain: $("prepChain").value,
             ethChainId: getActiveEthChainId(),
-            verifierContractAddr: EMBEDDED_PROFILE ? EMBEDDED_PROFILE.verifier_contract_addr : $("verifierContractAddr").value.trim(),
-            verifierPubkeyHex: EMBEDDED_PROFILE ? EMBEDDED_PROFILE.verifier_pubkey : $("verifierPubkey").value.trim(),
+            verifierContractAddr: EMBEDDED_PROFILE ? EMBEDDED_PROFILE.verifier_contract_addr : $("verifierContractAddr") ? $("verifierContractAddr").value.trim() : "",
+            verifierPubkeyHex: EMBEDDED_PROFILE ? EMBEDDED_PROFILE.verifier_pubkey : $("verifierPubkey") ? $("verifierPubkey").value.trim() : "",
             privacyPubkeyHex: EMBEDDED_PROFILE ? EMBEDDED_PROFILE.privacy_pubkey : $("privacyPubkey") ? $("privacyPubkey").value.trim() : "",
             proverEthAddr: $("proverEthAddrInput").value.trim(),
             refCommitHex: $("standaloneRefCommitInput") ? $("standaloneRefCommitInput").value.trim() : "",
@@ -14973,12 +14733,6 @@ zoo`.split("\n"));
             refCommitHex: res.refCommitHex
           };
           updateStandaloneDownloadLabels(lastStandalonePrivacyResult);
-          if ($("resStandalonePrivacyTxJson")) {
-            $("resStandalonePrivacyTxJson").textContent = lastStandalonePrivacyResult.privacyTxJson;
-          }
-          if ($("resStandalonePrivacyB64")) {
-            $("resStandalonePrivacyB64").textContent = lastStandalonePrivacyResult.privacyEncB64;
-          }
           if (resBox) resBox.classList.remove("hidden");
         } catch (err) {
           invalidateStandalonePrivacyResults();
@@ -14999,26 +14753,6 @@ zoo`.split("\n"));
         return lastStandalonePrivacyResult && lastStandalonePrivacyResult.privacyTxJson + "\n";
       }
     );
-    bindDownloadBtn(
-      "dlStandalonePrivacyBinBtn",
-      function() {
-        return lastStandalonePrivacyResult && backupFollowupPrivacyEncFilename(lastStandalonePrivacyResult.chain, lastStandalonePrivacyResult.refCommitHex);
-      },
-      "application/octet-stream",
-      function() {
-        return lastStandalonePrivacyResult && lastStandalonePrivacyResult.privacyEncBytes;
-      }
-    );
-    bindDownloadBtn(
-      "dlStandalonePrivacyB64Btn",
-      function() {
-        return lastStandalonePrivacyResult && backupFollowupPrivacyB64Filename(lastStandalonePrivacyResult.chain, lastStandalonePrivacyResult.refCommitHex);
-      },
-      "text/plain",
-      function() {
-        return lastStandalonePrivacyResult && lastStandalonePrivacyResult.privacyEncB64 && lastStandalonePrivacyResult.privacyEncB64 + "\n";
-      }
-    );
     if ($("clearStandalonePrivacyBtn")) {
       $("clearStandalonePrivacyBtn").addEventListener("click", function() {
         if ($("standaloneRefCommitInput")) $("standaloneRefCommitInput").value = "";
@@ -15032,10 +14766,10 @@ zoo`.split("\n"));
       if (EMBEDDED_PROFILE) {
         applyEmbeddedProfileToInputs();
       } else {
-        $("ethChainIdInput").value = "1";
-        $("verifierPubkey").value = "";
+        if ($("ethChainIdInput")) $("ethChainIdInput").value = "1";
+        if ($("verifierPubkey")) $("verifierPubkey").value = "";
         if ($("privacyPubkey")) $("privacyPubkey").value = "";
-        $("verifierContractAddr").value = "";
+        if ($("verifierContractAddr")) $("verifierContractAddr").value = "";
       }
       $("proverEthAddrInput").value = "";
       $("coinXprvInput").value = "";
@@ -15068,6 +14802,7 @@ zoo`.split("\n"));
       refreshProverEthPreview();
       refreshCoinXprvStatus();
       refreshMnemonicStatus();
+      refreshTargetsStatus();
       refreshStandaloneRefCommitStatus();
       refreshStandalonePrivacyCounter();
       $("refundAddrPreview").innerHTML = "";
@@ -15110,7 +14845,6 @@ zoo`.split("\n"));
     refreshProverEthPreview();
     refreshStandaloneRefCommitStatus();
     refreshStandalonePrivacyCounter();
-    renderCard1Hint(String(getActiveEthChainId()));
     setMnemonicMasked(true);
     setSecretInputMode("coinXprv", false);
     updateChainPlaceholders();
@@ -15239,6 +14973,7 @@ zoo`.split("\n"));
     encodeAnchorMsgJson,
     parseAnchorMsgJson,
     normalizeTargetEntries,
+    validateTargetsInput,
     computeCoinRootId,
     computeCommit,
     signAnchor,
