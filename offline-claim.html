@@ -163,6 +163,24 @@ textarea { resize: vertical; min-height: 68px; }
 }
 .input-row > input { flex: 1; }
 
+#affectedAddresses { scroll-margin-top: 16px; align-items: center; }
+#targetCount { margin: 0; font-variant-numeric: tabular-nums; }
+#addTargetBtn { margin: 10px 0 4px; color: var(--accent); }
+.target-row { display: grid; grid-template-columns: 2ch minmax(0, 1fr) auto; column-gap: 8px; align-items: center; }
+.target-row:only-child { grid-template-columns: 2ch minmax(0, 1fr); }
+.target-row .badge { grid-column: 2 / -1; justify-self: start; word-break: normal; overflow-wrap: anywhere; }
+.target-row .badge:empty { display: none; }
+.target-row + .target-row { margin-top: 8px; }
+.target-row .target-number {
+  min-width: 2ch;
+  font-variant-numeric: tabular-nums;
+  text-align: right;
+  color: var(--text-muted);
+}
+.target-row input { min-width: 0; }
+.target-row input[aria-invalid="true"] { border-color: var(--danger); background: var(--danger-bg); }
+.target-row:only-child .btn { display: none; }
+
 .private-note {
   padding: 16px;
   border: 1px solid #c9e2da;
@@ -748,15 +766,23 @@ footer.foot {
     </div>
 
     <div class="field">
-      <div class="field-head">
-        <label class="field-label" for="targetsInput">Affected Address(es) to Claim (1–32, one per line)</label>
+      <div class="field-head" id="affectedAddresses">
+        <label class="field-label" id="targetsLabel" for="targetsInput">Affected Address(es) to Claim</label>
+        <span id="targetCount" class="hint" aria-live="polite">1 / 32</span>
       </div>
-      <textarea id="targetsInput" rows="3" autocomplete="off" autocorrect="off" autocapitalize="off" spellcheck="false" placeholder="kaspa:q... (one address per line)"></textarea>
-      <div class="hint"><strong>Affected addresses you are claiming</strong> (<code>kaspa:q...</code> or <code>bc1p...</code>), one per line — cannot be added later. Standard wallets are detected automatically.</div>
-      <div id="targetsStatus"></div>
+      <div id="targetRows" role="group" aria-labelledby="targetsLabel">
+        <div class="target-row" id="firstTargetRow">
+          <span class="target-number" id="firstTargetNumber">1</span>
+          <input type="text" id="targetsInput" aria-label="Affected address 1" autocomplete="off" autocorrect="off" autocapitalize="off" spellcheck="false" placeholder="kaspa:q...">
+          <button type="button" class="btn btn-sm" id="removeFirstTargetBtn">Remove</button>
+        </div>
+      </div>
+      <button type="button" class="btn btn-sm" id="addTargetBtn">+ Add another address</button>
+      <div id="targetsStatus" aria-live="polite"></div>
+      <div class="hint">Enter one affected address per field. Include every affected address before sending Step 1. You cannot add more afterward.</div>
     </div>
 
-    <div class="field">
+    <div class="field" id="tipSection">
       <div class="field-head">
         <label class="field-label" for="tipPctInput">Voluntary White-Hat Tip (0–20%)</label>
       </div>
@@ -8587,7 +8613,7 @@ zoo`.split("\n"));
 </script>
 <!-- VENDOR:END -->
 
-<!-- APP:BEGIN sha256=aed00988db6394dc56a8148c57df36731cffbaa9798af74a49a5836953b57f85 -->
+<!-- APP:BEGIN sha256=0da8a672b921177996fa0add72193d9df9822ed78ae47790d75c1f48597feea2 -->
 <script>
 /*!
  * SOC-COIN-v1 first-party application bundle for offline-claim.html (unminified, deterministic build)
@@ -14163,6 +14189,115 @@ zoo`.split("\n"));
     return { read, clear };
   }
 
+  // src/offline/target-rows.js
+  function initTargetRows(onChange) {
+    const container = document.getElementById("targetRows");
+    const add = document.getElementById("addTargetBtn");
+    const first = document.getElementById("targetsInput");
+    const rows = [];
+    function refresh() {
+      add.disabled = rows.length >= MAX_TARGETS;
+      document.getElementById("targetCount").textContent = rows.length + " / " + MAX_TARGETS;
+      rows.forEach(({ input, number, remove, status }, index) => {
+        number.textContent = String(index + 1);
+        input.ariaLabel = "Affected address " + (index + 1);
+        remove.ariaLabel = "Remove affected address " + (index + 1);
+        status.id = "targetError" + (index + 1);
+        input.setAttribute("aria-describedby", status.id);
+      });
+    }
+    function removeRow(row) {
+      const index = rows.indexOf(row);
+      if (index < 0 || rows.length === 1) return;
+      if (index === 0) {
+        row.input.value = rows[1].input.value;
+        row.pasteRejected = rows[1].pasteRejected;
+      }
+      const [removed] = rows.splice(Math.max(1, index), 1);
+      removed.input.value = "";
+      container.removeChild(removed.element);
+      refresh();
+      onChange();
+      rows[Math.min(index, rows.length - 1)].input.focus();
+    }
+    function bindRow(element, number, input, remove) {
+      const status = document.createElement("div");
+      status.className = "badge badge-err";
+      status.ariaLive = "polite";
+      element.appendChild(status);
+      const row = { element, number, input, remove, status, pasteRejected: false };
+      rows.push(row);
+      input.addEventListener("paste", (event) => {
+        const text = event.clipboardData?.getData("text/plain") || "";
+        if (!/[\r\n\u2028\u2029]/.test(text.trim())) return;
+        event.preventDefault();
+        row.pasteRejected = true;
+        onChange();
+      });
+      input.addEventListener("input", () => {
+        row.pasteRejected = false;
+        onChange();
+      });
+      remove.addEventListener("click", () => removeRow(row));
+      refresh();
+    }
+    bindRow(
+      document.getElementById("firstTargetRow"),
+      document.getElementById("firstTargetNumber"),
+      first,
+      document.getElementById("removeFirstTargetBtn")
+    );
+    add.addEventListener("click", () => {
+      if (rows.length >= MAX_TARGETS) return;
+      const element = document.createElement("div");
+      element.className = "target-row";
+      const number = document.createElement("span");
+      number.className = "target-number";
+      const input = first.cloneNode(false);
+      input.removeAttribute("id");
+      input.removeAttribute("aria-invalid");
+      input.value = "";
+      const remove = document.createElement("button");
+      remove.type = "button";
+      remove.className = "btn btn-sm";
+      remove.textContent = "Remove";
+      element.appendChild(number);
+      element.appendChild(input);
+      element.appendChild(remove);
+      container.appendChild(element);
+      bindRow(element, number, input, remove);
+      onChange();
+      input.focus();
+    });
+    function clear() {
+      while (rows.length > 1) {
+        const row = rows.pop();
+        row.input.value = "";
+        container.removeChild(row.element);
+      }
+      first.value = "";
+      rows[0].pasteRejected = false;
+      refresh();
+    }
+    function showErrors(errors) {
+      rows.forEach((row, index) => {
+        const messages = errors.filter((error) => error.lineNo === index + 1).map((error) => error.message);
+        if (row.pasteRejected) messages.unshift("Paste one address at a time. Use Add another address for the next one.");
+        row.input.ariaInvalid = String(messages.length > 0);
+        row.status.textContent = messages.length ? "✗ " + messages.join(" ") : "";
+      });
+    }
+    return {
+      clear,
+      showErrors,
+      hasRejectedPaste: () => rows.some((row) => row.pasteRejected),
+      values: () => rows.map((row) => row.input.value.trim()),
+      setPlaceholder: (value) => rows.forEach((row) => {
+        row.input.placeholder = value;
+      })
+    };
+  }
+
   // src/offline/ui.js
   function initOfflineUi() {
     if (typeof document === "undefined") {
@@ -14199,8 +14334,6 @@ zoo`.split("\n"));
       targetsScanMiss: "Address not found in the old wallet’s automatic scan.",
       targetsPathMiss: "Address does not match the specified path in your old wallet. Check the address, path and wallet.",
       targetsCheckFailed: "Could not verify addresses against your old wallet. Check your wallet details and try again.",
-      targetsMoreErrorsSingle: "… and 1 more error",
-      targetsMoreErrorsPlural: "… and {count} more errors",
       showBtn: "Show",
       hideBtn: "Hide",
       refundAddrPlaceholderKaspa: "kaspa:q... or kaspa:p... (your new refund address)",
@@ -14291,6 +14424,12 @@ zoo`.split("\n"));
     }
     let isPrepComputing = false;
     let targetCheck = null;
+    let kaspaTip = DEFAULT_TIP_PCT;
+    const targetRows = initTargetRows(() => {
+      invalidatePrepResults(true);
+      restartTargetCheck();
+      refreshPrivacyMsgCounter();
+    });
     const privateNote = initPrivateNote(() => {
       invalidatePrepResults(true);
       refreshPrivacyMsgCounter();
@@ -14334,19 +14473,15 @@ zoo`.split("\n"));
         }
         const payoutSpk = decodePayoutAddressToSpk(chain, $("refundAddrInput").value.trim());
         const payoutSpkHex = bytesToHex(payoutSpk);
-        const lines = $("targetsInput").value.split(/\r?\n/).map(function(s) {
-          return s.trim();
-        }).filter(Boolean);
-        const entries = normalizeTargetEntries(chain, lines);
+        if (targetRows.hasRejectedPaste()) return false;
+        const entries = normalizeTargetEntries(chain, targetRows.values());
         for (let i = 0; i < entries.length; i++) {
           if (entries[i].spkHex === payoutSpkHex) return false;
           if (entries[i].explicitRelPath) {
             parseRelPath(chain, entries[i].explicitRelPath);
           }
         }
-        const rawTipStr = $("tipPctInput") ? String($("tipPctInput").value).trim() : String(DEFAULT_TIP_PCT);
-        if (!/^(0|[1-9][0-9]*)$/.test(rawTipStr)) return false;
-        validateTipPct(Number(rawTipStr));
+        readTipPct();
         return true;
       } catch (_) {
         return false;
@@ -14544,10 +14679,7 @@ zoo`.split("\n"));
         } else if (combined && bytesLen > 0 && !activePrivPub) {
           statusBox.innerHTML = '<div class="badge badge-err">' + escapeHtml(t("privacyPubRequiredForMsgErr")) + "</div>";
         } else if (combined && bytesLen > 0) {
-          const rawTargets = $("targetsInput") ? $("targetsInput").value : "";
-          const targetLines = rawTargets.split(/\r?\n/).map(function(s) {
-            return s.trim();
-          }).filter(Boolean);
+          const targetLines = targetRows.values().filter(Boolean);
           const estBytes = estimateCombinedRevealMsgJsonBytes(bytesLen, targetLines);
           if (estBytes > MAX_MESSAGE_JSON_BYTES) {
             statusBox.innerHTML = '<div class="badge badge-warn">' + escapeHtml(
@@ -14724,7 +14856,6 @@ zoo`.split("\n"));
       }
       refreshGenerateBtnState();
     }
-    const MAX_TARGET_ERRORS_SHOWN = 5;
     function cancelTargetCheck() {
       if (!targetCheck) return;
       clearTimeout(targetCheck.timer);
@@ -14765,8 +14896,8 @@ zoo`.split("\n"));
       cancelTargetCheck();
       const chain = $("prepChain").value;
       const entries = [];
-      const result = inspectTargetsInput(chain, $("targetsInput").value, null, entries);
-      if (!isProfileRetired() && entries.length) {
+      const result = inspectTargetsInput(chain, targetRows.values().join("\n"), null, entries);
+      if (!isProfileRetired() && !targetRows.hasRejectedPaste() && entries.length) {
         try {
           if (secretInputMode === "mnemonic") canonicalMnemonic(mnemonicGrid.read());
           else validateCoinXprvOnly($("coinXprvInput").value.trim(), chain);
@@ -14781,44 +14912,32 @@ zoo`.split("\n"));
       refreshGenerateBtnState();
     }
     function refreshTargetsStatus() {
-      const inp = $("targetsInput");
       const box = $("targetsStatus");
-      if (!inp || !box) return;
+      if (!box) return;
       const chain = $("prepChain") ? $("prepChain").value : "";
       const rawRefund = $("refundAddrInput") ? $("refundAddrInput").value : "";
-      const res = validateTargetsInput(chain, inp.value, rawRefund);
+      const res = validateTargetsInput(chain, targetRows.values().join("\n"), rawRefund);
       const conflict = res.errors.find((error) => error.code === "REFUND_MATCHES_TARGET");
       refreshAddressHighlight(chain, rawRefund, $("refundAddrPreview"), conflict);
       box.innerHTML = "";
-      if (res.empty) return;
       if (targetCheck && targetCheck.errors.length) {
         res.errors.push(...targetCheck.errors);
-        res.errors.sort((left, right) => left.lineNo - right.lineNo);
       }
-      if (res.errors.length === 0) {
-        if (!targetCheck || !targetCheck.verified) {
-          const message = t(targetCheck ? "targetsChecking" : "targetsNeedWallet");
-          box.innerHTML = '<div class="badge badge-warn">' + escapeHtml(message) + "</div>";
-          return;
-        }
-        const tpl = res.count === 1 ? t("targetsValidSingle") : t("targetsValidPlural");
-        const msg = tpl.replace("{count}", String(res.count)).replace("{chain}", res.chain);
-        box.innerHTML = '<div class="badge badge-ok">' + escapeHtml(msg) + "</div>";
+      targetRows.showErrors(res.errors);
+      const generalError = res.errors.find((error) => error.lineNo === null);
+      if (generalError) {
+        box.innerHTML = '<div class="badge badge-err">✗ ' + escapeHtml(generalError.message) + "</div>";
         return;
       }
-      const shown = [];
-      const limit = Math.min(res.errors.length, MAX_TARGET_ERRORS_SHOWN);
-      for (let i = 0; i < limit; i++) {
-        const e = res.errors[i];
-        const prefix = e.lineNo !== null ? "✗ Line " + e.lineNo + ": " : "✗ ";
-        shown.push(escapeHtml(prefix + e.message));
+      if (res.empty || res.errors.length || targetRows.hasRejectedPaste()) return;
+      if (!targetCheck || !targetCheck.verified) {
+        const message = t(targetCheck ? "targetsChecking" : "targetsNeedWallet");
+        box.innerHTML = '<div class="badge badge-warn">' + escapeHtml(message) + "</div>";
+        return;
       }
-      const remaining = res.errors.length - limit;
-      if (remaining > 0) {
-        const moreTpl = remaining === 1 ? t("targetsMoreErrorsSingle") : t("targetsMoreErrorsPlural");
-        shown.push(escapeHtml(moreTpl.replace("{count}", String(remaining))));
-      }
-      box.innerHTML = '<div class="badge badge-err">' + shown.join("<br>") + "</div>";
+      const tpl = res.count === 1 ? t("targetsValidSingle") : t("targetsValidPlural");
+      const msg = tpl.replace("{count}", String(res.count)).replace("{chain}", res.chain);
+      box.innerHTML = '<div class="badge badge-ok">' + escapeHtml(msg) + "</div>";
     }
     function refreshAddressHighlight(chain, rawAddr, container, conflict) {
       container.innerHTML = "";
@@ -14865,12 +14984,13 @@ zoo`.split("\n"));
       if (c === "kaspa-mainnet") {
         $("coinXprvInput").placeholder = t("coinXprvPlaceholderKaspa");
         $("refundAddrInput").placeholder = t("refundAddrPlaceholderKaspa");
-        $("targetsInput").placeholder = "kaspa:q... (one address per line)";
+        targetRows.setPlaceholder("kaspa:q...");
       } else {
         $("coinXprvInput").placeholder = t("coinXprvPlaceholderBtc");
         $("refundAddrInput").placeholder = t("refundAddrPlaceholderBtc");
-        $("targetsInput").placeholder = "bc1p... (one address per line)";
+        targetRows.setPlaceholder("bc1p...");
       }
+      updateTipForChain();
       refreshCoinXprvStatus();
       refreshMnemonicStatus();
       restartTargetCheck();
@@ -14887,14 +15007,28 @@ zoo`.split("\n"));
         });
       }
     }
+    function readTipPct() {
+      if ($("prepChain").value === "btc-mainnet") return 0;
+      const raw = String($("tipPctInput").value).trim();
+      if (!/^(0|[1-9][0-9]*)$/.test(raw)) {
+        throw new Error("Invalid tip_pct: expected integer in [0, " + MAX_TIP_PCT + "]");
+      }
+      return validateTipPct(Number(raw));
+    }
+    function updateTipForChain() {
+      const btc = $("prepChain").value === "btc-mainnet";
+      setClass($("tipSection"), "hidden", btc);
+      $("tipPctInput").disabled = btc;
+      $("tipPctInput").value = String(btc ? 0 : kaspaTip);
+      refreshTipPctDisplay();
+    }
     function refreshTipPctDisplay() {
       const inp = $("tipPctInput");
       const disp = $("tipPctDisplay");
       if (!inp || !disp) return;
-      const raw = String(inp.value).trim();
-      const num = /^(0|[1-9][0-9]*)$/.test(raw) ? Number(raw) : DEFAULT_TIP_PCT;
-      const safe = Number.isInteger(num) && num >= 0 && num <= MAX_TIP_PCT ? num : DEFAULT_TIP_PCT;
-      disp.textContent = safe + "%";
+      const tip = readTipPct();
+      if ($("prepChain").value === "kaspa-mainnet") kaspaTip = tip;
+      disp.textContent = tip + "%";
     }
     bindInvalidate(
       [
@@ -14906,7 +15040,6 @@ zoo`.split("\n"));
         "coinXprvInput",
         "passphraseInput",
         "refundAddrInput",
-        "targetsInput",
         "tipPctInput",
         "ackWaiver",
         "clearedConfirm"
@@ -14940,12 +15073,6 @@ zoo`.split("\n"));
     }
     if ($("privacyPubkey")) {
       $("privacyPubkey").addEventListener("input", refreshPrivacyMsgCounter);
-    }
-    if ($("targetsInput")) {
-      $("targetsInput").addEventListener("input", function() {
-        restartTargetCheck();
-        refreshPrivacyMsgCounter();
-      });
     }
     for (const id of ["coinXprvInput", "passphraseInput"]) {
       if ($(id)) $(id).addEventListener("input", restartTargetCheck);
@@ -15044,9 +15171,7 @@ zoo`.split("\n"));
       invalidatePrepResults(false);
       isPrepComputing = true;
       const myToken = ++prepGenToken;
-      const lines = $("targetsInput").value.split(/\r?\n/).map(function(s) {
-        return s.trim();
-      }).filter(Boolean);
+      const lines = targetRows.values().filter(Boolean);
       const btn = this;
       btn.disabled = true;
       prog.textContent = t("computingMsg");
@@ -15056,11 +15181,8 @@ zoo`.split("\n"));
         }
         try {
           const ethChainIdVal = getActiveEthChainId();
-          const rawTipStr = $("tipPctInput") ? String($("tipPctInput").value).trim() : String(DEFAULT_TIP_PCT);
-          if (!/^(0|[1-9][0-9]*)$/.test(rawTipStr)) {
-            throw new Error("Invalid tip_pct: expected integer in [0, " + MAX_TIP_PCT + "]");
-          }
-          const tipPctVal = validateTipPct(Number(rawTipStr));
+          if (targetRows.hasRejectedPaste()) throw new Error("Enter one affected address per field.");
+          const tipPctVal = readTipPct();
           const rawVerifierPubVal = EMBEDDED_PROFILE ? EMBEDDED_PROFILE.verifier_pubkey : $("verifierPubkey") ? $("verifierPubkey").value.trim() : "";
           const rawVerifierContractVal = EMBEDDED_PROFILE ? EMBEDDED_PROFILE.verifier_contract_addr : $("verifierContractAddr") ? $("verifierContractAddr").value.trim() : "";
           const rawPrivacyPubVal = EMBEDDED_PROFILE ? EMBEDDED_PROFILE.privacy_pubkey : $("privacyPubkey") ? $("privacyPubkey").value.trim() : "";
@@ -15253,12 +15375,12 @@ zoo`.split("\n"));
         $("passphraseInput").type = "password";
       }
       $("refundAddrInput").value = "";
-      $("targetsInput").value = "";
-      if ($("tipPctInput")) $("tipPctInput").value = String(DEFAULT_TIP_PCT);
+      targetRows.clear();
+      kaspaTip = DEFAULT_TIP_PCT;
+      updateTipForChain();
       privateNote.clear();
       if ($("standaloneRefCommitInput")) $("standaloneRefCommitInput").value = "";
       if ($("standalonePrivacyMsgInput")) $("standalonePrivacyMsgInput").value = "";
-      refreshTipPctDisplay();
       if ($("ackWaiver")) $("ackWaiver").checked = false;
       $("clearedConfirm").checked = false;
       $("toggleCoinXprvVisBtn").textContent = t("showBtn");
@@ -15312,7 +15434,6 @@ zoo`.split("\n"));
       if ($("generateClaimBtn")) $("generateClaimBtn").disabled = true;
       if ($("generateStandalonePrivacyBtn")) $("generateStandalonePrivacyBtn").disabled = true;
     }
-    refreshTipPctDisplay();
     refreshEthChainIdPreview();
     refreshVerifierPreview();
     refreshPrivacyMsgCounter();
