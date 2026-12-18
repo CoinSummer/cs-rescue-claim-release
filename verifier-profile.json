@@ -1,0 +1,14 @@
+{
+  "protocol": "SOC-COIN-v1",
+  "type": "SOC-COIN-v1/verifier-profile",
+  "eth_chain_id": 1,
+  "verifier_contract_addr": "0x6360C160d640C29Ff2bE35b1B10A15Df4cB5F419",
+  "verifier_pubkey": "69b37924f1a94df986ecc14e6106deea7085f8d4eec90c68600cf6f818a42130",
+  "privacy_pubkey": "2ee46a1e14076dbf3e1d28d9875b702caebe14fed7b0ce00a88caf1ec1f2c76d",
+  "start_block": 26654597,
+  "runtime_codehash": "0x835fa6966dd76ef8ab5296f449a6bc761257ee7cb1f7d377028fa9ff76dced5c",
+  "status_registry_addr": "0x4cbd9f197dC5bd16cd1e0d493c390aE277F89Ea0",
+  "status_registry_start_block": 26654707,
+  "status_registry_runtime_codehash": "0x8bad4aac6987d1fe7f8694989d8714b6cac5be611f9d537b60255ac044556b04",
+  "status_publisher_addr": "0xC66873E23c03C5757f9D13D13Ba30A971116fdbe"
+}
