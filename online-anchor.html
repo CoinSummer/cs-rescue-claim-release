@@ -4,66 +4,98 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'unsafe-inline'; style-src 'unsafe-inline'; connect-src 'none'; img-src data:; base-uri 'none'; form-action 'none'">
-<link rel="icon" href="data:,">
-<title>On-Chain Broadcast Tool</title>
+<meta name="color-scheme" content="dark">
+<link rel="icon" type="image/svg+xml" href="data:image/svg+xml,%3Csvg%20xmlns='http%3A//www.w3.org/2000/svg'%20viewBox='0%200%2064%2064'%20fill='none'%3E%3Cstyle%3E.tag%7Bfill%3A%237cc79b%7D.hole%7Bfill%3A%23141310%7D.line%7Bstroke%3A%23141310%7D.str%7Bstroke%3A%237cc79b%7D%3C/style%3E%3Cpath%20class='str'%20d='M33%2017C33%206%2049%203%2054%2012'%20stroke-width='3.2'%20stroke-linecap='round'/%3E%3Cpath%20class='tag'%20fill-rule='evenodd'%20d='M19%2012h26l8%209v33a5%205%200%200%201-5%205H16a5%205%200%200%201-5-5V21l8-9zm13%206.2a3.4%203.4%200%201%200%200%206.8%203.4%203.4%200%200%200%200-6.8z'/%3E%3Cpath%20class='line'%20d='M19%2036h26M19%2043h26M19%2050h15'%20stroke-width='2.4'%20stroke-linecap='round'/%3E%3C/svg%3E">
+<title>Register Claim · On-Chain Broadcast Tool</title>
 <style>
 :root {
-  --bg: #f4f6f9;
-  --surface: #ffffff;
-  --surface-alt: #f8fafc;
-  --border: #d8e0ea;
-  --border-strong: #b8c4d4;
-  --text: #16202e;
-  --text-muted: #526175;
-  --accent: #1d4ed8;
-  --accent-hover: #1e40af;
-  --accent-soft: #eff6ff;
-  --accent-border: #bfdbfe;
-  --ok: #15803d;
-  --ok-bg: #f0fdf4;
-  --ok-border: #bbf7d0;
-  --warn: #b45309;
-  --warn-bg: #fffbeb;
-  --warn-border: #fde68a;
-  --danger: #b91c1c;
-  --danger-bg: #fef2f2;
-  --danger-border: #fecaca;
-  --mono: ui-monospace, SFMono-Regular, Menlo, Monaco, Consolas, "Liberation Mono", monospace;
-  --sans: system-ui, -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif;
-  --radius: 10px;
+  color-scheme: only dark;
+  --paper: #131210;
+  --paper-2: #1c1b16;
+  --surface: #1a1914;
+  --surface-alt: #151410;
+  --border: #2d2a21;
+  --border-strong: #5b5646;
+  --text: #ece6d4;
+  --text-muted: #a8a18b;
+  --accent: #7cc79b;
+  --accent-hover: #91d5ad;
+  --accent-ink: #0f1510;
+  --accent-soft: #172419;
+  --accent-border: #2d4e36;
+  --blue: #7ab3f5;
+  --blue-soft: #172536;
+  --blue-border: #2d4b6e;
+  --ok: #7cc79b;
+  --ok-bg: #172419;
+  --ok-border: #2d4e36;
+  --warn: #f2c46d;
+  --warn-bg: #2b2210;
+  --warn-border: #6a5122;
+  --danger: #f9b4ae;
+  --danger-bg: #311716;
+  --danger-border: #7a3430;
+  --serif: "New York", "Iowan Old Style", "Palatino Linotype", Palatino, Georgia, serif;
+  --mono: ui-monospace, "SF Mono", SFMono-Regular, Menlo, Monaco, Consolas, "Liberation Mono", monospace;
+  --sans: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, "Helvetica Neue", sans-serif;
+  --radius: 12px;
 }
 * { box-sizing: border-box; }
 html, body {
   margin: 0;
   padding: 0;
-  background: var(--bg);
+  background: var(--paper);
   color: var(--text);
   font-family: var(--sans);
   font-size: 14px;
-  line-height: 1.55;
+  line-height: 1.6;
+  -webkit-font-smoothing: antialiased;
 }
 .container {
   max-width: 960px;
   margin: 0 auto;
-  padding: 20px 16px 48px;
+  padding: 20px 16px 56px;
 }
+
 header.topbar {
   display: flex;
   flex-wrap: wrap;
   justify-content: space-between;
   align-items: center;
   gap: 12px;
+  padding-bottom: 16px;
   margin-bottom: 16px;
+  border-bottom: 1px solid var(--border);
 }
+.brand-wrap {
+  display: flex;
+  align-items: center;
+  gap: 11px;
+  min-width: 0;
+}
+.brand-mark {
+  flex: none;
+  width: 34px;
+  height: 34px;
+  display: block;
+}
+.brand-mark .tag { fill: var(--accent); }
+.brand-mark .str { stroke: var(--accent); }
+.brand-mark .line { stroke: #141310; }
 .brand h1 {
   margin: 0;
-  font-size: 20px;
+  font-family: var(--serif);
+  font-size: 21px;
   font-weight: 700;
-  letter-spacing: -0.01em;
+  letter-spacing: -0.015em;
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 8px;
 }
 .brand .subtitle {
   margin-top: 2px;
-  font-size: 12px;
+  font-size: 12.5px;
   color: var(--text-muted);
 }
 .topbar-actions {
@@ -76,11 +108,11 @@ header.topbar {
   display: inline-flex;
   align-items: center;
   gap: 6px;
-  padding: 5px 10px;
+  padding: 5px 11px;
   border-radius: 999px;
   font-size: 12px;
   font-weight: 600;
-  border: 1px solid var(--border);
+  border: 1px solid var(--border-strong);
   background: var(--surface);
   color: var(--text-muted);
 }
@@ -89,7 +121,7 @@ header.topbar {
   height: 8px;
   border-radius: 50%;
   display: inline-block;
-  background: #94a3b8;
+  background: var(--text-muted);
 }
 .pill.connected { background: var(--ok-bg); border-color: var(--ok-border); color: var(--ok); }
 .pill.connected .dot { background: var(--ok); }
@@ -97,37 +129,112 @@ header.topbar {
 .pill.warn .dot { background: var(--warn); }
 .pill.err { background: var(--danger-bg); border-color: var(--danger-border); color: var(--danger); }
 .pill.err .dot { background: var(--danger); }
+.pill-safe {
+  display: inline-flex;
+  align-items: center;
+  gap: 5px;
+  padding: 2px 9px;
+  border-radius: 999px;
+  font-family: var(--sans);
+  font-size: 11px;
+  font-weight: 600;
+  background: var(--ok-bg);
+  border: 1px solid var(--ok-border);
+  color: var(--ok);
+}
 
 .banner {
   padding: 12px 14px;
   border-radius: var(--radius);
-  margin-bottom: 12px;
+  margin-bottom: 14px;
   border: 1px solid;
   font-size: 13px;
 }
 .banner-info {
-  background: var(--accent-soft);
-  border-color: var(--accent-border);
-  color: #1e3a8a;
+  background: var(--blue-soft);
+  border-color: var(--blue-border);
+  color: var(--text);
 }
 .banner-warn {
   background: var(--warn-bg);
   border-color: var(--warn-border);
-  color: #78350f;
+  color: var(--warn);
 }
 .banner-danger {
   background: var(--danger-bg);
   border-color: var(--danger-border);
-  color: #7f1d1d;
+  color: var(--danger);
   font-weight: 600;
 }
 .banner strong { font-weight: 700; }
 .banner code {
   font-family: var(--mono);
   font-size: 12px;
-  background: rgba(15, 23, 42, 0.06);
+  background: rgba(255, 255, 255, 0.08);
+  padding: 1px 5px;
+  border-radius: 4px;
+}
+
+.workflow-banner {
+  background: var(--surface);
+  border: 1px solid var(--border);
+  border-radius: var(--radius);
+  padding: 14px 16px;
+  margin-bottom: 14px;
+}
+.workflow-banner-head {
+  font-size: 13px;
+  font-weight: 700;
+  color: var(--text);
+  margin-bottom: 10px;
+}
+.workflow-steps {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: 10px;
+}
+@media (max-width: 720px) {
+  .workflow-steps { grid-template-columns: 1fr; }
+}
+.wf-step {
+  border: 1px solid var(--border);
+  border-radius: 10px;
+  padding: 11px 13px;
+  background: var(--surface-alt);
+  font-size: 12.5px;
+  line-height: 1.5;
+}
+.wf-step.active {
+  background: var(--ok-bg);
+  border-color: var(--accent);
+}
+.wf-step.done {
+  background: var(--ok-bg);
+  border-color: var(--ok-border);
+}
+.wf-step-title {
+  font-weight: 700;
+  font-size: 13px;
+  color: var(--text);
+  margin-bottom: 4px;
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 6px;
+}
+.wf-step.active .wf-step-title,
+.wf-step.done .wf-step-title { color: var(--ok); }
+.wf-step-desc {
+  color: var(--text-muted);
+  font-size: 12px;
+}
+.wf-step-desc code {
+  font-family: var(--mono);
+  font-size: 11.5px;
+  background: rgba(255, 255, 255, 0.07);
   padding: 1px 4px;
   border-radius: 4px;
+  color: var(--text);
 }
 
 .wallet-bar {
@@ -141,7 +248,6 @@ header.topbar {
   border: 1px solid var(--border);
   border-radius: var(--radius);
   margin-bottom: 16px;
-  box-shadow: 0 1px 2px rgba(15, 23, 42, 0.04);
 }
 .wallet-meta {
   display: flex;
@@ -163,6 +269,7 @@ header.topbar {
 .wallet-meta-val {
   font-family: var(--mono);
   font-size: 12px;
+  color: var(--text);
   word-break: break-all;
 }
 .wallet-actions {
@@ -172,10 +279,10 @@ header.topbar {
   flex-wrap: wrap;
 }
 .wallet-select {
-  padding: 5px 10px;
+  padding: 6px 10px;
   border: 1px solid var(--border-strong);
-  border-radius: 7px;
-  background: var(--surface);
+  border-radius: 8px;
+  background: var(--paper);
   color: var(--text);
   font-family: var(--sans);
   font-size: 12px;
@@ -185,18 +292,16 @@ header.topbar {
 .wallet-select:focus {
   outline: none;
   border-color: var(--accent);
-  box-shadow: 0 0 0 3px rgba(29, 78, 216, 0.14);
 }
 
 .hidden { display: none !important; }
 
 .card {
   border: 1px solid var(--border);
-  border-radius: var(--radius);
+  border-radius: 14px;
   background: var(--surface);
   margin-bottom: 16px;
   overflow: hidden;
-  box-shadow: 0 1px 2px rgba(15, 23, 42, 0.04);
 }
 .card-header {
   display: flex;
@@ -204,32 +309,33 @@ header.topbar {
   align-items: center;
   flex-wrap: wrap;
   gap: 8px;
-  padding: 12px 16px;
-  background: var(--surface-alt);
+  padding: 13px 16px;
+  background: var(--paper-2);
   border-bottom: 1px solid var(--border);
 }
 .card-title-wrap {
   display: flex;
   align-items: center;
-  gap: 9px;
+  gap: 10px;
 }
 .step-num {
   display: inline-flex;
   align-items: center;
   justify-content: center;
-  width: 22px;
-  height: 22px;
+  width: 24px;
+  height: 24px;
   border-radius: 999px;
   background: var(--accent);
-  color: #fff;
+  color: var(--accent-ink);
   font-size: 12px;
   font-weight: 700;
   flex: none;
 }
 .card-header h2 {
   margin: 0;
-  font-size: 14px;
+  font-size: 14.5px;
   font-weight: 700;
+  color: var(--text);
 }
 .card-body { padding: 16px; }
 
@@ -255,29 +361,29 @@ label.field-label {
 }
 .hint code {
   font-family: var(--mono);
-  font-size: 11px;
-  background: var(--surface-alt);
+  font-size: 11.5px;
+  background: var(--paper-2);
   border: 1px solid var(--border);
   padding: 0 4px;
   border-radius: 4px;
+  color: var(--text);
 }
 input[type="text"],
 textarea {
   width: 100%;
   padding: 9px 11px;
   border: 1px solid var(--border-strong);
-  border-radius: 7px;
-  background: #fff;
+  border-radius: 8px;
+  background: var(--paper);
   color: var(--text);
   font-family: var(--mono);
   font-size: 12.5px;
   line-height: 1.45;
-  transition: border-color 0.12s, box-shadow 0.12s;
 }
 input:focus, textarea:focus {
   outline: none;
   border-color: var(--accent);
-  box-shadow: 0 0 0 3px rgba(29, 78, 216, 0.14);
+  box-shadow: 0 0 0 2px var(--accent-soft);
 }
 textarea { resize: vertical; min-height: 92px; }
 .input-row {
@@ -290,9 +396,9 @@ textarea { resize: vertical; min-height: 92px; }
 
 .dropzone {
   border: 2px dashed var(--border-strong);
-  border-radius: 9px;
+  border-radius: 11px;
   background: var(--surface-alt);
-  padding: 18px 16px;
+  padding: 22px 16px;
   text-align: center;
   cursor: pointer;
   transition: border-color 0.14s, background 0.14s;
@@ -300,17 +406,21 @@ textarea { resize: vertical; min-height: 92px; }
 }
 .dropzone:hover, .dropzone.dragover {
   border-color: var(--accent);
-  background: var(--accent-soft);
+  background: var(--ok-bg);
+}
+.dropzone.locked-hint {
+  border-color: var(--warn-border);
+  background: rgba(43, 34, 16, 0.35);
 }
 .dropzone-title {
-  font-weight: 600;
-  font-size: 13px;
+  font-weight: 700;
+  font-size: 13.5px;
   color: var(--text);
 }
 .dropzone-sub {
   font-size: 12px;
   color: var(--text-muted);
-  margin-top: 4px;
+  margin-top: 5px;
 }
 .file-input-hidden {
   position: absolute;
@@ -323,34 +433,34 @@ textarea { resize: vertical; min-height: 92px; }
 .btn {
   appearance: none;
   border: 1px solid var(--border-strong);
-  background: var(--surface);
+  background: var(--paper-2);
   color: var(--text);
   font-family: var(--sans);
   font-size: 13px;
   font-weight: 600;
   padding: 8px 14px;
-  border-radius: 7px;
+  border-radius: 8px;
   cursor: pointer;
   display: inline-flex;
   align-items: center;
   gap: 6px;
   white-space: nowrap;
 }
-.btn:hover:not(:disabled) { background: var(--surface-alt); border-color: #94a3b8; }
-.btn:disabled { opacity: 0.55; cursor: not-allowed; }
+.btn:hover:not(:disabled) { border-color: var(--accent); color: var(--accent); }
+.btn:disabled { opacity: 0.45; cursor: not-allowed; }
 .btn-primary {
   background: var(--accent);
   border-color: var(--accent);
-  color: #fff;
+  color: var(--accent-ink);
   padding: 9px 18px;
   font-size: 13.5px;
 }
-.btn-primary:hover:not(:disabled) { background: var(--accent-hover); border-color: var(--accent-hover); }
-.btn-sm { padding: 5px 10px; font-size: 12px; }
+.btn-primary:hover:not(:disabled) { background: var(--accent-hover); border-color: var(--accent-hover); color: var(--accent-ink); }
+.btn-sm { padding: 5px 11px; font-size: 12px; }
 .btn-warn-outline { color: var(--warn); border-color: var(--warn-border); background: var(--warn-bg); }
-.btn-warn-outline:hover:not(:disabled) { background: #fef3c7; }
-.btn-danger-outline { color: var(--danger); border-color: var(--danger-border); }
-.btn-danger-outline:hover:not(:disabled) { background: var(--danger-bg); }
+.btn-warn-outline:hover:not(:disabled) { border-color: var(--warn); color: var(--warn); }
+.btn-danger-outline { color: var(--danger); border-color: var(--danger-border); background: transparent; }
+.btn-danger-outline:hover:not(:disabled) { background: var(--danger-bg); color: var(--danger); border-color: var(--danger); }
 .btn-group {
   display: flex;
   flex-wrap: wrap;
@@ -363,9 +473,9 @@ textarea { resize: vertical; min-height: 92px; }
   display: inline-flex;
   align-items: center;
   gap: 5px;
-  padding: 4px 9px;
-  border-radius: 6px;
-  font-size: 12px;
+  padding: 3px 9px;
+  border-radius: 999px;
+  font-size: 11.5px;
   font-weight: 600;
   border: 1px solid transparent;
   word-break: break-word;
@@ -373,14 +483,14 @@ textarea { resize: vertical; min-height: 92px; }
 .badge-ok { background: var(--ok-bg); border-color: var(--ok-border); color: var(--ok); }
 .badge-warn { background: var(--warn-bg); border-color: var(--warn-border); color: var(--warn); }
 .badge-err { background: var(--danger-bg); border-color: var(--danger-border); color: var(--danger); }
-.badge-info { background: var(--accent-soft); border-color: var(--accent-border); color: #1e40af; }
-.badge-muted { background: var(--surface-alt); border-color: var(--border); color: var(--text-muted); }
+.badge-info { background: var(--blue-soft); border-color: var(--blue-border); color: var(--blue); }
+.badge-muted { background: var(--paper-2); border-color: var(--border); color: var(--text-muted); }
 
 .summary-box {
   background: var(--surface-alt);
   border: 1px solid var(--border);
-  border-radius: 8px;
-  padding: 12px 14px;
+  border-radius: 10px;
+  padding: 13px 15px;
   margin-top: 12px;
 }
 .summary-box.ok {
@@ -389,7 +499,7 @@ textarea { resize: vertical; min-height: 92px; }
 }
 .summary-box h3 {
   margin: 0 0 8px;
-  font-size: 13px;
+  font-size: 13.5px;
   font-weight: 700;
   color: var(--text);
 }
@@ -397,7 +507,7 @@ textarea { resize: vertical; min-height: 92px; }
 
 .kv-grid {
   display: grid;
-  grid-template-columns: 190px 1fr;
+  grid-template-columns: 195px 1fr;
   gap: 6px 12px;
   font-size: 12.5px;
 }
@@ -411,7 +521,7 @@ textarea { resize: vertical; min-height: 92px; }
 .check-list {
   display: flex;
   flex-direction: column;
-  gap: 10px;
+  gap: 8px;
 }
 .check-row {
   display: flex;
@@ -420,15 +530,15 @@ textarea { resize: vertical; min-height: 92px; }
   align-items: center;
   gap: 10px;
   padding: 10px 12px;
-  border-radius: 8px;
+  border-radius: 9px;
   border: 1px solid var(--border);
   background: var(--surface-alt);
 }
 .check-row.ok { background: var(--ok-bg); border-color: var(--ok-border); }
 .check-row.warn { background: var(--warn-bg); border-color: var(--warn-border); }
 .check-row.err { background: var(--danger-bg); border-color: var(--danger-border); }
-.check-left { flex: 1; min-width: 240px; }
-.check-title { font-weight: 700; font-size: 13px; }
+.check-left { flex: 1; min-width: 220px; }
+.check-title { font-weight: 700; font-size: 13px; color: var(--text); }
 .check-detail {
   font-size: 12px;
   color: var(--text-muted);
@@ -436,16 +546,16 @@ textarea { resize: vertical; min-height: 92px; }
   font-family: var(--mono);
   word-break: break-all;
 }
-.check-row.ok .check-detail { color: #166534; }
-.check-row.warn .check-detail { color: #92400e; }
-.check-row.err .check-detail { color: #991b1b; }
+.check-row.ok .check-detail { color: var(--ok); }
+.check-row.warn .check-detail { color: var(--warn); }
+.check-row.err .check-detail { color: var(--danger); }
 .check-guidance {
   margin-top: 6px;
   padding: 7px 10px;
   border-radius: 6px;
-  background: rgba(185, 28, 28, 0.08);
+  background: rgba(244, 132, 122, 0.12);
   border: 1px solid var(--danger-border);
-  color: #7f1d1d;
+  color: var(--danger);
   font-size: 12px;
   font-weight: 600;
   font-family: var(--sans);
@@ -454,27 +564,27 @@ textarea { resize: vertical; min-height: 92px; }
 .alert-box {
   margin-top: 10px;
   padding: 10px 13px;
-  border-radius: 8px;
+  border-radius: 9px;
   font-size: 13px;
   white-space: pre-wrap;
   word-break: break-word;
   border: 1px solid;
 }
 .alert-err { background: var(--danger-bg); border-color: var(--danger-border); color: var(--danger); }
-.alert-ok { background: var(--ok-bg); border-color: var(--ok-border); color: #14532d; }
+.alert-ok { background: var(--ok-bg); border-color: var(--ok-border); color: var(--ok); }
 
 .progress-wrap {
   margin-top: 12px;
-  padding: 12px 14px;
-  border-radius: 8px;
+  padding: 13px 15px;
+  border-radius: 10px;
   border: 1px solid var(--border);
   background: var(--surface-alt);
 }
 .progress-bar-track {
   width: 100%;
-  height: 9px;
+  height: 8px;
   border-radius: 999px;
-  background: #e2e8f0;
+  background: var(--border);
   overflow: hidden;
   margin: 10px 0 8px;
 }
@@ -482,125 +592,45 @@ textarea { resize: vertical; min-height: 92px; }
   height: 100%;
   width: 0%;
   border-radius: 999px;
-  background: var(--accent);
+  background: var(--blue);
   transition: width 0.25s ease;
 }
 .progress-bar-fill.done { background: var(--ok); }
 .progress-bar-fill.err { background: var(--danger); }
 
-.code-box {
-  background: #0f172a;
-  color: #e2e8f0;
-  border-radius: 7px;
-  padding: 11px 13px;
-  font-family: var(--mono);
-  font-size: 12px;
-  line-height: 1.5;
-  overflow-x: auto;
-  word-break: break-all;
-  white-space: pre-wrap;
-  margin: 8px 0 0;
-}
-
-.reminder-list {
-  margin: 4px 0 0;
-  padding-left: 18px;
-}
-.reminder-list li { margin: 4px 0; }
-
-.workflow-banner {
-  background: var(--surface);
-  border: 1px solid var(--accent-border);
-  border-radius: var(--radius);
-  padding: 14px 16px;
-  margin-bottom: 14px;
-  box-shadow: 0 1px 2px rgba(15, 23, 42, 0.04);
-}
-.workflow-banner-head {
-  font-size: 13px;
-  font-weight: 700;
-  color: #1e3a8a;
-  margin-bottom: 10px;
-}
-.workflow-steps {
-  display: grid;
-  grid-template-columns: repeat(2, minmax(0, 1fr));
-  gap: 10px;
-}
-@media (max-width: 720px) {
-  .workflow-steps { grid-template-columns: 1fr; }
-}
-.wf-step {
-  border: 1px solid var(--border);
-  border-radius: 8px;
-  padding: 10px 12px;
-  background: var(--surface-alt);
-  font-size: 12.5px;
-  line-height: 1.45;
-}
-.wf-step.active {
-  background: var(--accent-soft);
-  border-color: var(--accent);
-}
-.wf-step.done {
-  background: var(--ok-bg);
-  border-color: var(--ok-border);
-}
-.wf-step-title {
-  font-weight: 700;
-  font-size: 12.5px;
-  color: var(--text);
-  margin-bottom: 4px;
-  display: flex;
-  align-items: center;
-  justify-content: space-between;
-  gap: 6px;
-}
-.wf-step.active .wf-step-title { color: #1e3a8a; }
-.wf-step.done .wf-step-title { color: var(--ok); }
-.wf-step-desc {
-  color: var(--text-muted);
-  font-size: 12px;
-}
-.wf-step-desc code {
-  font-family: var(--mono);
-  font-size: 11px;
-  background: rgba(15, 23, 42, 0.06);
-  padding: 0 4px;
-  border-radius: 4px;
-}
 .card5-lock-banner {
   padding: 11px 14px;
-  border-radius: 8px;
+  border-radius: 9px;
   margin-bottom: 12px;
   border: 1px solid;
-  font-size: 13px;
+  font-size: 12.5px;
 }
 .card5-lock-banner.locked {
   background: var(--warn-bg);
   border-color: var(--warn-border);
-  color: #78350f;
+  color: var(--warn);
 }
 .card5-lock-banner.unlocked {
   background: var(--ok-bg);
   border-color: var(--ok-border);
-  color: #14532d;
+  color: var(--ok);
 }
 .card5-lock-banner code {
   font-family: var(--mono);
-  font-size: 12px;
-  background: rgba(15, 23, 42, 0.06);
+  font-size: 11.5px;
+  background: rgba(255, 255, 255, 0.08);
   padding: 1px 4px;
   border-radius: 4px;
 }
+
 .resume-optin-box {
   display: flex;
   gap: 10px;
   align-items: flex-start;
   padding: 11px 13px;
-  border-radius: 8px;
-  background: var(--surface-alt);
-  border: 1px solid var(--border-strong);
+  border-radius: 9px;
+  background: var(--blue-soft);
+  border: 1px solid var(--blue-border);
   margin-bottom: 12px;
   cursor: pointer;
   font-size: 12.5px;
@@ -616,18 +646,21 @@ textarea { resize: vertical; min-height: 92px; }
 .resume-optin-box code {
   font-family: var(--mono);
   font-size: 11.5px;
-  background: rgba(15, 23, 42, 0.06);
+  background: rgba(255, 255, 255, 0.08);
   padding: 0 4px;
   border-radius: 4px;
 }
-.dropzone.locked-hint {
-  border-color: var(--warn-border);
-  background: #fffdf5;
+
+.reminder-list {
+  margin: 6px 0 0;
+  padding-left: 18px;
 }
+.reminder-list li { margin: 4px 0; }
+
 details.advanced-details {
   margin-top: 10px;
   border: 1px solid var(--border);
-  border-radius: 8px;
+  border-radius: 9px;
   padding: 8px 12px;
   background: var(--surface-alt);
 }
@@ -638,12 +671,42 @@ details.advanced-details summary {
   color: var(--text-muted);
 }
 details.advanced-details summary:hover {
+  color: var(--accent);
+}
+
+details.legal-drawer {
+  margin-top: 18px;
+  border: 1px solid var(--border);
+  border-radius: var(--radius);
+  background: var(--surface);
+  padding: 10px 14px;
+  font-size: 12.5px;
+  color: var(--text-muted);
+}
+details.legal-drawer summary {
+  cursor: pointer;
+  font-weight: 600;
   color: var(--text);
+}
+details.legal-drawer summary:hover { color: var(--accent); }
+details.legal-drawer ul { margin: 8px 0 2px; padding-left: 18px; }
+details.legal-drawer li { margin: 5px 0; }
+
+.inline-note {
+  padding: 10px 13px;
+  border-radius: 9px;
+  border: 1px solid var(--warn-border);
+  background: var(--warn-bg);
+  color: var(--warn);
+  font-size: 12.5px;
+  margin-bottom: 12px;
 }
 .mono { font-family: var(--mono); }
 
 footer.foot {
   margin-top: 24px;
+  padding-top: 16px;
+  border-top: 1px solid var(--border);
   text-align: center;
   font-size: 12px;
   color: var(--text-muted);
@@ -653,9 +716,19 @@ footer.foot {
 <body>
 <div id="appRoot" class="container">
   <header class="topbar">
-    <div class="brand">
-      <h1>On-Chain Broadcast Tool</h1>
-      <div class="subtitle">Connect your browser wallet to submit Step 1 and Step 2 on Ethereum</div>
+    <div class="brand-wrap">
+      <svg class="brand-mark" viewBox="0 0 64 64" fill="none" aria-hidden="true" focusable="false">
+        <path class="str" d="M33 17C33 6 49 3 54 12" stroke-width="3.2" stroke-linecap="round"/>
+        <path class="tag" fill-rule="evenodd" d="M19 12h26l8 9v33a5 5 0 0 1-5 5H16a5 5 0 0 1-5-5V21l8-9zm13 6.2a3.4 3.4 0 1 0 0 6.8 3.4 3.4 0 0 0 0-6.8z"/>
+        <path class="line" d="M19 36h26M19 43h26M19 50h15" stroke-width="2.4" stroke-linecap="round"/>
+      </svg>
+      <div class="brand">
+        <h1>
+          <span>Register Claim</span>
+          <span class="pill-safe">Never asks for seed or old keys</span>
+        </h1>
+        <div class="subtitle">Connect your browser wallet to submit Step 1 and Step 2 on Ethereum (0 ETH, gas fee only)</div>
+      </div>
     </div>
     <div class="topbar-actions">
       <span id="walletPill" class="pill">
@@ -669,36 +742,25 @@ footer.foot {
     <strong>⚠ CLICKJACKING PROTECTION — BROADCAST DISABLED:</strong> This page is running inside an embedded frame (<code>iframe</code>). Transaction broadcasting is disabled to protect against clickjacking. Open <code>online-anchor.html</code> directly in a top-level browser tab.
   </div>
 
-  <div class="banner banner-info">
-    <strong>What This Page Does:</strong> Used online to upload and send your Step 1 file (<code>1-anchor-*.json</code>), wait ~13–15 min for Ethereum confirmation, and then upload and send your Step 2 file (<code>2-reveal-*.json</code>, or optional <code>3-private-msg-*.json</code>). It <strong>never</strong> asks for your recovery phrase or private keys — only connect your browser wallet (a normal personal wallet like MetaMask or a hardware wallet, not a smart-contract wallet or exchange; 0 ETH, gas fee only).
-  </div>
 
-  <div id="keyExposureBanner" class="banner banner-warn">
-    <strong>⚠ Important Warnings &amp; Disclaimer (Read Before Sending):</strong>
-    <ul class="reminder-list">
-      <li><strong>All private keys for the selected chain (Kaspa or Bitcoin) may become public:</strong> Sending Step 2 (<code>2-reveal-*.json</code>) hands over the old wallet's key for that chain. Once sent, assume <strong>every address (past, present, and future) for that chain under your old recovery phrase may have its private key exposed publicly</strong> and its full history linked. Never send funds to any address under your old wallet again — any funds left on or sent to those addresses can be taken immediately and cannot be recovered. <strong>If you have any concerns, do NOT use this tool.</strong></li>
-      <li><strong>Permanent on-chain record:</strong> Your New Refund Address, Affected Addresses, Voluntary White-Hat Tip preference, Legal Waiver, and encrypted data are written permanently to Ethereum and cannot be changed or deleted.</li>
-      <li><strong>Disclaimer (AS IS):</strong> Provided <strong>AS IS</strong> without warranty of any kind (express or implied), and is not legal, financial, or security advice. Generating or broadcasting materials does not guarantee eligibility, review, approval, confidentiality, timing, or return; all review, handling, and any return are governed solely by the Verifier's published notice and rules, which may be applied or updated at the Verifier's discretion. You assume all operational, gas, cryptographic, and financial risk, and the authors and operators disclaim all liability to the fullest extent permitted by law.</li>
-    </ul>
-  </div>
 
-  <!-- Step-by-Step Workflow Banner -->
+  <!-- Clean 2-Step Roadmap -->
   <section id="workflowBanner" class="workflow-banner" aria-label="Step-by-Step Workflow">
-    <div class="workflow-banner-head">Follow These Exact Steps in Order (Do NOT Rename Exported Files)</div>
+    <div class="workflow-banner-head">Submit in 2 on-chain steps (do NOT rename exported files)</div>
     <div class="workflow-steps">
       <div id="wfStep1" class="wf-step active">
         <div class="wf-step-title">
           <span>Step 1 · Send File 1 (Cards 1–4)</span>
           <span id="wfStep1Badge" class="badge badge-info">Current</span>
         </div>
-        <div class="wf-step-desc">Upload <code>1-anchor-*.json</code> → Connect your New Ethereum Sender Address &amp; send (0 ETH, gas fee only) → Wait ~13–15 min for <strong>Ethereum Finalized + 64 blocks</strong>.</div>
+        <div class="wf-step-desc">Upload <code>1-anchor-*.json</code> → Connect your Ethereum sender wallet &amp; send (0 ETH, gas fee only) → Wait for <strong>Ethereum Finalized + 64 blocks</strong> (~13–15 min). Locks your refund address.</div>
       </div>
       <div id="wfStep2" class="wf-step">
         <div class="wf-step-title">
           <span>Step 2 · Send File 2 (Card 5)</span>
           <span id="wfStep2Badge" class="badge badge-muted">Locked</span>
         </div>
-        <div class="wf-step-desc">Only <strong>AFTER</strong> Step 1 finishes waiting, upload the matching <code>2-reveal-*.json</code> (same <code>&lt;chain&gt;-&lt;commit8&gt;</code>) → Send (0 ETH, gas fee only).</div>
+        <div class="wf-step-desc">Only <strong>AFTER</strong> Step 1 finishes waiting and rechecking, upload matching <code>2-reveal-*.json</code> from the same sender wallet → Send (0 ETH, gas fee only). Completes all user actions.</div>
       </div>
     </div>
     <div class="hint" style="margin-top:8px;">Optional follow-up note: only if needed after Step 2, you can upload <code>3-private-msg-*.json</code> in Card 5.</div>
@@ -739,14 +801,10 @@ footer.foot {
       <button type="button" id="clearEthTxBtn" class="btn btn-sm btn-danger-outline">Clear</button>
     </div>
     <div class="card-body">
-      <div class="banner banner-info" style="margin-bottom:12px;">
-        <strong>Start here — upload ONLY <code>1-anchor-&lt;chain&gt;-&lt;commit8&gt;.json</code></strong> (do not rename it or add <code>(1)</code> suffixes). Save <code>2-reveal-*.json</code> for Card 5 after Step 1 finishes (~13–15 min). Never upload recovery phrases or private keys here.
-      </div>
-
       <div id="ethTxDropzone" class="dropzone" tabindex="0" role="button">
         <input type="file" id="ethTxFileInput" class="file-input-hidden" accept=".json,application/json">
         <div class="dropzone-title">Click or drag &amp; drop 1-anchor-&lt;chain&gt;-&lt;commit8&gt;.json</div>
-        <div class="dropzone-sub">Exact unmodified File 1 exported from offline-claim.html (e.g. 1-anchor-kaspa-a1b2c3d4.json) — do not rename</div>
+        <div class="dropzone-sub">Exact unmodified File 1 exported from offline-claim.html (no custom names or “(1)” suffixes). Save 2-reveal-*.json for Card 5.</div>
       </div>
 
       <details class="advanced-details">
@@ -769,11 +827,11 @@ footer.foot {
           <div class="v" id="sumChainVal"></div>
           <div class="k">Ethereum Network</div>
           <div class="v" id="sumEthChainIdVal"></div>
-          <div class="k">Your New Ethereum Sender Address</div>
+          <div class="k">Ethereum Sender Address</div>
           <div class="v" id="sumFromVal"></div>
           <div class="k">Affected Addresses</div>
           <div class="v" id="sumAffectedAddrsVal"></div>
-          <div class="k">Your New Refund Address</div>
+          <div class="k">New Refund Address</div>
           <div class="v" id="sumRefundAddrVal"></div>
           <div class="k">Voluntary White-Hat Tip</div>
           <div class="v" id="sumTipPctVal"></div>
@@ -795,7 +853,6 @@ footer.foot {
     </div>
     <div class="card-body">
       <div class="check-list">
-        <!-- Check A: Chain ID -->
         <div id="checkChainRow" class="check-row">
           <div class="check-left">
             <div class="check-title">Ethereum Network</div>
@@ -807,10 +864,9 @@ footer.foot {
           </div>
         </div>
 
-        <!-- Check B: Account Match -->
         <div id="checkAccountRow" class="check-row">
           <div class="check-left">
-            <div class="check-title">Ethereum Wallet Address</div>
+            <div class="check-title">Ethereum Sender Address</div>
             <div id="checkAccountDetail" class="check-detail"></div>
           </div>
           <div>
@@ -818,10 +874,9 @@ footer.foot {
           </div>
         </div>
 
-        <!-- Check C: Personal Wallet Check (Direct EOA) -->
         <div id="checkEoaRow" class="check-row">
           <div class="check-left">
-            <div class="check-title">Personal Wallet Check</div>
+            <div class="check-title">Personal Wallet Check (Direct EOA)</div>
             <div id="checkEoaDetail" class="check-detail"></div>
             <div id="checkEoaGuidance" class="check-guidance hidden"></div>
           </div>
@@ -830,7 +885,6 @@ footer.foot {
           </div>
         </div>
 
-        <!-- Check D: Official Verifier Contract Check -->
         <div id="checkContractRow" class="check-row">
           <div class="check-left">
             <div class="check-title">Official Verifier Contract Check</div>
@@ -855,14 +909,8 @@ footer.foot {
       <span id="broadcastReadyBadge" class="badge badge-muted"></span>
     </div>
     <div class="card-body">
-      <div class="banner banner-warn" style="margin-bottom:14px;">
-        <strong>Before You Send:</strong>
-        <ul class="reminder-list">
-          <li><strong>Keep secrets offline:</strong> This page never needs your recovery phrase or private keys — never enter them online or share them with anyone.</li>
-          <li><strong>Submit Step 1 once:</strong> Never send a second different Step 1 file — it cannot change your original terms and may delay, suspend, or block processing (subject to the Verifier's published notice and rules).</li>
-          <li><strong>Wait before Step 2:</strong> Wait ~13–15 minutes (Ethereum Finalized + 64 blocks) before uploading File 2 in Card 5 from your exact same New Ethereum Sender Address.</li>
-          <li><strong>0 ETH transfer (gas fee only):</strong> Use your New Ethereum Sender Address from an independent normal personal wallet (like MetaMask or a hardware wallet, not a smart-contract wallet or exchange).</li>
-        </ul>
+      <div class="inline-note">
+        <strong>Final check:</strong> Submit Step 1 only once — never send a second different Step 1 file. After confirmation, wait for Ethereum Finalized + 64 blocks (~13–15 min) before Card 5.
       </div>
 
       <div id="firstAnchorBanner" class="banner banner-warn hidden" style="margin-bottom:14px;"></div>
@@ -923,7 +971,6 @@ footer.foot {
         </div>
       </div>
 
-      <!-- Step 1 Confirmed Handoff -->
       <div id="anchorRecordBox" class="summary-box ok hidden" style="margin-top:14px;">
         <h3>✓ Step 1 Confirmed — Proceed to Step 2 Below</h3>
         <div class="kv-grid" style="margin-top:6px;">
@@ -933,8 +980,8 @@ footer.foot {
         <div class="btn-group">
           <button type="button" id="copyAnchorTxHashBtn" class="btn btn-sm">Copy Tx Hash</button>
         </div>
-        <div class="hint" style="margin-top:10px;color:#14532d;">
-          Save this transaction hash for your records, then upload <strong id="anchorNextRevealFileHint" class="mono">2-reveal-&lt;chain&gt;-&lt;commit8&gt;.json</strong> in <strong>Card 5</strong> below using your <strong>exact same New Ethereum Sender Address</strong>.
+        <div class="hint" style="margin-top:10px;color:var(--ok);">
+          Save this transaction hash for your records, then upload <strong id="anchorNextRevealFileHint" class="mono">2-reveal-&lt;chain&gt;-&lt;commit8&gt;.json</strong> in <strong>Card 5</strong> below using your <strong>exact same Ethereum Sender Address</strong>.
         </div>
       </div>
     </div>
@@ -954,17 +1001,13 @@ footer.foot {
     </div>
     <div class="card-body">
       <div id="card5LockBanner" class="card5-lock-banner locked">
-        <strong>Locked — Complete Step 1 First:</strong> Upload and send <code>1-anchor-*.json</code> in Cards 1–4 and wait ~13–15 minutes until <strong>Ethereum Finalized + 64 blocks</strong> before uploading <code>2-reveal-*.json</code> here.
+        <strong>Locked — Complete Step 1 First:</strong> Upload and send <code>1-anchor-*.json</code> in Cards 1–4 and wait until <strong>Ethereum Finalized + 64 blocks</strong> (~13–15 min) before uploading <code>2-reveal-*.json</code> here.
       </div>
 
       <label id="resumeStep2Wrap" class="resume-optin-box">
         <input type="checkbox" id="resumeStep2Confirm">
-        <span>I already completed Step 1 (<code>1-anchor-*.json</code>) in an earlier session and waited ~13–15 min for Ethereum Finalized + 64 blocks — unlock Card 5 to upload Step 2 (or an optional follow-up <code>3-private-msg-*.json</code>)</span>
+        <span>I already completed Step 1 (<code>1-anchor-*.json</code>) in an earlier session and waited for Ethereum Finalized + 64 blocks — unlock Card 5 to upload Step 2 (or an optional follow-up <code>3-private-msg-*.json</code>)</span>
       </label>
-
-      <div class="banner banner-warn" style="margin-bottom:12px;">
-        <strong>Wait Before Sending:</strong> Card 5 stays blocked until Step 1 reaches <strong>Ethereum Finalized + 64 blocks</strong> (~13–15 min), and must be sent from your <strong>exact same New Ethereum Sender Address</strong>. Re-sending the exact same Step 2 file is safe if a transaction gets stuck, but sending a different Step 2 file cannot change your terms and may delay, suspend, or block processing.
-      </div>
 
       <div id="revealTxDropzone" class="dropzone locked-hint" tabindex="0" role="button">
         <input type="file" id="revealTxFileInput" class="file-input-hidden" accept=".json,application/json">
@@ -994,12 +1037,11 @@ footer.foot {
           <div class="v" id="revSumChainVal"></div>
           <div class="k">Ethereum Network</div>
           <div class="v" id="revSumEthChainIdVal"></div>
-          <div class="k">Your New Ethereum Sender Address</div>
+          <div class="k">Ethereum Sender Address</div>
           <div class="v" id="revSumFromVal"></div>
         </div>
       </div>
 
-      <!-- Step 2 Safety & Confirmation Check -->
       <div class="check-list" style="margin-top:12px;margin-bottom:12px;">
         <div id="checkRevealGateRow" class="check-row">
           <div class="check-left">
@@ -1023,7 +1065,6 @@ footer.foot {
       <div id="sendRevealErrorBox" class="alert-box alert-err hidden"></div>
       <div id="sendRevealSuccessBox" class="alert-box alert-ok hidden"></div>
 
-      <!-- Resume & Track Step 2 Transaction -->
       <details class="advanced-details" style="margin-top:14px;">
         <summary>Already sent this transaction? Resume tracking with tx hash</summary>
         <div class="field" style="margin-top:10px;">
@@ -1065,6 +1106,16 @@ footer.foot {
       </div>
     </div>
   </section>
+
+  <!-- Quiet Collapsible Full Warnings & AS IS Disclaimer (preserves #keyExposureBanner & all disclosures) -->
+  <details id="keyExposureBanner" class="legal-drawer">
+    <summary>⚠ Important Warnings &amp; Disclaimer (AS IS · Single-Chain Key Audit Notice)</summary>
+    <ul class="reminder-list">
+      <li><strong>All private keys for the selected chain (Kaspa or Bitcoin) may become public:</strong> Sending Step 2 (<code>2-reveal-*.json</code>) hands over the old wallet's key for that chain. Once sent, assume <strong>every address (past, present, and future) for that chain under your old recovery phrase may have its private key exposed publicly</strong> and its full history linked. Make sure all funds across every chain under the old recovery phrase were emptied first and never send funds to any address under your old wallet again. <strong>If you have any concerns, do NOT use this tool.</strong></li>
+      <li><strong>Permanent on-chain record:</strong> Your New Refund Address, Affected Addresses, Voluntary White-Hat Tip preference, Legal Waiver, and encrypted data are written permanently to Ethereum and cannot be changed or deleted.</li>
+      <li><strong>Disclaimer (AS IS):</strong> Provided <strong>AS IS</strong> without warranty of any kind (express or implied), and is not legal, financial, or security advice. Generating or broadcasting materials does not guarantee eligibility, review, approval, confidentiality, timing, or return; all review, handling, and any return are governed solely by the Verifier's published notice and rules, which may be applied or updated at the Verifier's discretion. You assume all operational, gas, cryptographic, and financial risk, and the authors and operators disclaim all liability to the fullest extent permitted by law.</li>
+    </ul>
+  </details>
 
   <footer class="foot">
     On-Chain Broadcast Tool · Browser wallet only · Never asks for your recovery phrase or private keys
