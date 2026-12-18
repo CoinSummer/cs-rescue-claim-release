@@ -4128,7 +4128,7 @@ footer.foot {
 </script>
 <!-- VENDOR:END -->
 
-<!-- APP:BEGIN sha256=7348a1f6a1a7b8e03cd2d9e4bbe6bb9307bb027a9b72c9204c2acf1f8689e81b -->
+<!-- APP:BEGIN sha256=0270d4c3a1bbe8ccaed77fd2e0b7fcdce953a0a9f3853b4aed0dd05743472a16 -->
 <script>
 /*!
  * SOC-COIN-v1 first-party application bundle for online-anchor.html (unminified, deterministic build)
@@ -9187,16 +9187,14 @@ footer.foot {
           allowLatestFallback: false
         });
         if (token !== state.preflightToken) return;
-        let mergedFa = faRes && faRes.ok ? Object.assign({}, faRes, { pendingFinality: false }) : faRes;
+        let mergedFa = faRes && faRes.ok ? Object.assign({}, faRes, { pendingFinality: false, latestCheckFailed: false }) : faRes;
         if (faRes && faRes.ok && (faRes.status === "unanchored" || faRes.status === "exact_replay")) {
           const latestRes = await queryLatestFirstAnchorAdvisory(provider, tx);
           if (token !== state.preflightToken) return;
-          if (latestRes && latestRes.ok) {
-            if (faRes.status === "unanchored" && latestRes.status !== "unanchored") {
-              mergedFa = Object.assign({}, latestRes, { pendingFinality: true });
-            } else if (faRes.status === "exact_replay" && latestRes.status === "already_conflicted") {
-              mergedFa = Object.assign({}, latestRes, { pendingFinality: true });
-            }
+          if (!latestRes || !latestRes.ok) {
+            mergedFa.latestCheckFailed = true;
+          } else if (faRes.status === "unanchored" && latestRes.status !== "unanchored" || faRes.status === "exact_replay" && latestRes.status === "already_conflicted") {
+            mergedFa = Object.assign({}, latestRes, { pendingFinality: true, latestCheckFailed: false });
           }
         }
         state.firstAnchor = mergedFa;
@@ -10810,7 +10808,17 @@ footer.foot {
         return;
       }
       const rec = fa.record;
-      if (fa.status === "unanchored") {
+      if (fa.status === "unanchored" && fa.latestCheckFailed) {
+        setBanner(
+          "banner-warn",
+          "⚠ No finalized Step 1 submission was found. We could not check recent unfinalized submissions right now. If you just submitted Step 1, check your wallet transaction history before sending again. Sending Step 1 is still allowed."
+        );
+      } else if (fa.status === "exact_replay" && fa.latestCheckFailed) {
+        setBanner(
+          "banner-warn",
+          "⚠ This exact Step 1 file is already confirmed on Ethereum (block #" + rec.blockNumber.toString() + "), but we could not check for recent unfinalized conflicts right now. Check your wallet transaction history before resending. Sending Step 1 is still allowed."
+        );
+      } else if (fa.status === "unanchored") {
         setBanner(
           "banner-info",
           "✓ No previous Step 1 submission found on Ethereum for this wallet — ready for first-time submission."
